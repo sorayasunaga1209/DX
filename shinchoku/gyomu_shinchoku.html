@@ -311,7 +311,7 @@ $('adminLogin').addEventListener('submit',async e=>{
 });
 $('logout').addEventListener('click',async()=>{
   if(unsub){unsub();unsub=null}
-  await signOut(auth);ready=false;all=[];picked=null;
+  await signOut(auth);all=[];picked=null;
   openResults();
 });
 
@@ -319,7 +319,7 @@ $('logout').addEventListener('click',async()=>{
 let loginP=null;
 function ensureAnswerLogin(){return loginP||(loginP=doAnswerLogin().finally(()=>{loginP=null}))}
 async function doAnswerLogin(){
-  if(!signedOk())await appsGateUI();
+  
   ready=true;
   try{
     const s=await getDoc(doc(db,COL,rid));
@@ -343,7 +343,7 @@ window.addEventListener('hashchange',()=>show(location.hash==='#results'?'result
 drawForm();
 say('準備中…');
 try{await auth.authStateReady()}catch(e){}
-if(signedOk())ready=true;
+ready=true;
 show(location.hash==='#results'?'results':'answer');
 </script>
 </body>
