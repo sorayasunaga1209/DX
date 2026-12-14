@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>アプリ一覧</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f5;color:#1d2330;font:16px/1.5 "Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif}
+header{background:#1d2330;color:#fff;padding:22px 16px}
+header h1{margin:0 auto;max-width:720px;font-size:24px;letter-spacing:.06em}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+a.card{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid #d6dbe3;border-radius:12px;padding:16px;color:inherit;text-decoration:none;min-height:76px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+a.card:hover,a.card:focus-visible{border-color:#2b5ce6;outline:none;box-shadow:0 0 0 3px rgba(43,92,230,.2)}
+.ic{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-size:22px;color:#fff;font-weight:700}
+.t b{display:block;font-size:17px}
+.t span{display:block;font-size:13px;color:#667085}
+</style>
+</head>
+<body>
+<header><h1>アプリ一覧</h1></header>
+<main>
+ <div class="grid">
+  <a class="card" href="shift/shift_manager.html"><span class="ic" style="background:#2b5ce6">シ</span><span class="t"><b>シフト管理</b><span>希望表の提出・シフト作成</span></span></a>
+  <a class="card" href="hachu/hachu.html"><span class="ic" style="background:#16a34a">発</span><span class="t"><b>発注</b><span>発注・在庫</span></span></a>
+  <a class="card" href="dakoku/dakoku.html"><span class="ic" style="background:#ea580c">打</span><span class="t"><b>打刻</b><span>出勤・退勤の記録</span></span></a>
+  <a class="card" href="laborcost/laborcost.html"><span class="ic" style="background:#7c3aed">人</span><span class="t"><b>人件費</b><span>人件費の集計</span></span></a>
+  <a class="card" href="shinchoku/gyomu_shinchoku.html"><span class="ic" style="background:#c8371e">進</span><span class="t"><b>業務進捗シート</b><span>店長の業務チェック</span></span></a>
+ </div>
+</main>
+</body>
+</html>

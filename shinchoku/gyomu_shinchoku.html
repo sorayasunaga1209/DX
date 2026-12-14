@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>業務進捗シート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211f1c);--ink:light-dark(#141210,#eeeae4);--mute:light-dark(#6b655d,#a39c92);--line:light-dark(#141210,#55504a);--soft:light-dark(#d9d5ce,#34302b);--acc:#c8371e;--acc-ink:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--ink);color:var(--bg)}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;padding-top:28px}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0 0 18px;font-weight:900;letter-spacing:.08em}
+nav{display:flex;gap:4px}
+nav button{font:inherit;font-weight:700;border:0;background:transparent;color:inherit;opacity:.65;padding:12px 18px;min-height:44px;border-radius:6px 6px 0 0;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:24px 0 56px}
+.panel{background:var(--panel);border:1.5px solid var(--line);margin-bottom:20px}
+.meta{display:grid;grid-template-columns:7em minmax(0,1fr)}
+.meta>*{padding:12px 14px;border-bottom:1.5px solid var(--line)}
+.meta>:nth-last-child(-n+2){border-bottom:0}
+.meta label,.meta .k{font-weight:700;border-right:1.5px solid var(--line);display:flex;align-items:center;justify-content:center}
+input,textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--soft);background:transparent;color:inherit;padding:8px 10px;border-radius:4px}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+table{border-collapse:collapse;width:100%}
+th,td{border:1.5px solid var(--line);padding:8px 10px;text-align:center;vertical-align:middle}
+th{font-size:14px;font-weight:700}
+td.item{text-align:left;font-weight:700;white-space:nowrap}
+table.sheet{border:0}table.sheet tr>*:first-child{border-left:0}table.sheet tr>*:last-child{border-right:0}table.sheet tr:first-child>*{border-top:0}table.sheet tr:last-child>*{border-bottom:0}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;font-weight:700;border:0;background:transparent;color:var(--ink);min-height:44px;padding:0 12px;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button.no[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+tr.miss td.item,.rowcard.miss .nm{color:var(--acc)}
+tr.total td{font-weight:900;font-size:17px;background:light-dark(#f4f2ee,#2a2723)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:20px}
+.btn{font:inherit;font-weight:700;border:0;background:var(--acc);color:var(--acc-ink);min-height:48px;padding:0 28px;border-radius:6px;cursor:pointer}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);min-height:40px;padding:0 16px}
+.note{color:var(--mute);font-size:14px;margin:6px 0}
+.msg{font-weight:700}.msg.err{color:var(--acc)}
+.tick{font-size:22px;font-weight:900;line-height:1}
+.box{display:inline-grid;place-items:center;width:28px;height:28px;border:1.5px solid var(--line)}
+.n{font-weight:900;font-size:18px}
+.n.zero{color:var(--mute);font-weight:400}
+h2{font-size:22px;line-height:1.2;margin:28px 0 10px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.person{font:inherit;text-align:left;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);padding:12px 14px;cursor:pointer;min-height:44px}
+.person b{display:block;font-size:17px}
+.person span{display:block;font-size:13px;color:var(--mute)}
+.person .sc{color:var(--ink);font-weight:700;font-size:14px;margin-top:4px}
+.person[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:-3px}
+.scroll{overflow-x:auto}
+.login{max-width:380px;padding:18px}
+.login p{margin:0 0 10px}
+.login .row{display:flex;gap:8px;margin-top:6px}
+[hidden]{display:none!important}
+.mobile-only{display:none}
+@media(max-width:640px){
+ .desk{display:none}.mobile-only{display:block}
+ .rowcard{padding:12px 14px;border-bottom:1.5px solid var(--line)}
+ .rowcard:last-child{border-bottom:0}
+ .rowcard .nm{font-weight:700;margin-bottom:8px}
+ .rowcard .segs{display:flex;flex-wrap:wrap;gap:8px}
+ th,td{padding:6px 5px}td.item{white-space:normal}th{font-size:12px}
+ .meta{grid-template-columns:5.5em minmax(0,1fr)}
+}
+@media print{header,nav,.bar,.noprint{display:none!important}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <h1>業務進捗シート</h1>
+ <nav role="tablist">
+  <button role="tab" id="tab-answer" aria-selected="true" data-view="answer">回答する</button>
+  <button role="tab" id="tab-results" aria-selected="false" data-view="results">結果</button>
+ </nav>
+</div></header>
+
+<main class="wrap">
+ <section id="view-answer">
+  <div class="panel meta">
+   <label for="store">店舗</label><div><input id="store" autocomplete="organization" placeholder="例：〇〇店"></div>
+   <label for="name">店長名</label><div><input id="name" autocomplete="name"></div>
+   <span class="k">記入日</span><div id="today"></div>
+  </div>
+  <p class="note">各項目で「できる／できない」と「やっている／やっていない」を1つずつ選んでください。記入日は送信時に自動で入ります。</p>
+  <div class="panel desk"><table class="sheet" id="grid"></table></div>
+  <div class="panel mobile-only" id="cards"></div>
+  <div class="panel meta" style="grid-template-columns:7em minmax(0,1fr)">
+   <label for="memo">備考</label><div><textarea id="memo" rows="3"></textarea></div>
+  </div>
+  <div class="bar">
+   <p class="msg" id="msg" role="status"></p>
+   <button class="btn" id="send" disabled>送信する</button>
+  </div>
+ </section>
+
+ <section id="view-results" hidden>
+  <form class="panel login" id="adminLogin" hidden>
+   <p><b>結果は管理者だけが見られます</b></p>
+   <p class="note">シフト管理アプリの管理者パスワードを入れてください。</p>
+   <input type="password" id="adminPw" autocomplete="current-password" placeholder="管理者パスワード">
+   <p class="msg err" id="adminErr" style="margin-top:6px"></p>
+   <div class="row"><button class="btn" type="submit">結果を見る</button></div>
+  </form>
+  <p class="msg" id="rmsg" role="status"></p>
+  <div id="rbody" hidden>
+   <div class="bar noprint" style="margin-top:0"><span class="note">管理者でログイン中</span><button class="btn ghost" id="logout" type="button">ログアウト</button></div>
+   <h2 id="rtitle">全体の集計</h2>
+   <p class="note">各欄の数字はその欄を選んだ人数。いちばん下の合計は「できる」「やっている」の延べ数です。</p>
+   <div class="panel scroll"><table class="sheet" id="sum"></table></div>
+   <h2>回答者ごとのシート</h2>
+   <div class="people" id="people"></div>
+   <div id="one" hidden>
+    <h2 id="onetitle"></h2>
+    <div class="panel meta" id="onemeta"></div>
+    <div class="panel scroll"><table class="sheet" id="onetable"></table></div>
+    <div class="panel meta" id="onememo"></div>
+   </div>
+  </div>
+ </section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// シフト・発注・打刻・人件費アプリと同じプロジェクト（shift-manager-df1f9）
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA3vBi-6kHgifiJfI46pQG02D2QRK2OKnA",
+  authDomain: "shift-manager-df1f9.firebaseapp.com",
+  projectId: "shift-manager-df1f9",
+  storageBucket: "shift-manager-df1f9.firebasestorage.app",
+  messagingSenderId: "649573674845",
+  appId: "1:649573674845:web:60736d9284fc0d536082b4",
+  measurementId: "G-7CD5C77ZYN"
+};
+const COL = 'shinchoku_responses';           // 回答の保存先（1端末1件）
+const APPS_EMAIL  = 'apps@shift.ykousandx.com';
+const ADMIN_EMAIL = 'admin@shift.ykousandx.com';
+const RID_KEY = 'gyomuShinchoku.rid';
+
+const fbApp = initializeApp(FIREBASE_CONFIG);
+const auth  = getAuth(fbApp);
+const db    = getFirestore(fbApp);
+
+const ITEMS=['報告LINEアップ','精算','両替','切手・印紙','用度発注','島の発注','米飯・中食の発注','新商品発注','事前発注','指定返品','仮シフト組','シフト組','給与締め'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+const ans=ITEMS.map(()=>({can:null,doing:null}));
+let ready=false;
+
+// この端末の回答ID（もう一度送ると上書き）
+let rid=localStorage.getItem(RID_KEY);
+if(!rid){rid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'');localStorage.setItem(RID_KEY,rid)}
+
+$('today').textContent=ymd(new Date())+'（自動）';
+
+const isAdmin=()=>auth.currentUser&&auth.currentUser.email===ADMIN_EMAIL;
+const signedOk=()=>auth.currentUser&&(auth.currentUser.email===ADMIN_EMAIL||auth.currentUser.email===APPS_EMAIL);
+
+// ── 合言葉（この端末で最初の1回だけ） ──
+function appsGateUI(){
+  return new Promise(resolve=>{
+    const ov=document.createElement('div');
+    ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(20,24,32,.55);display:flex;align-items:center;justify-content:center;padding:16px;';
+    ov.innerHTML='<form style="background:#fff;color:#222;border-radius:12px;padding:22px 20px;width:100%;max-width:340px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-family:inherit">'
+      +'<div style="font-weight:700;font-size:16px;margin-bottom:6px">合言葉を入れてください</div>'
+      +'<div style="font-size:12px;color:#666;margin-bottom:12px;line-height:1.6">データを守るため、この端末で最初の1回だけ必要です。わからないときは本部に聞いてください。</div>'
+      +'<input type="password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid #ccc;border-radius:8px">'
+      +'<div class="g-err" style="color:#c0392b;font-size:12px;min-height:18px;margin-top:6px"></div>'
+      +'<button type="submit" style="width:100%;padding:11px;font-size:15px;font-weight:700;border:0;border-radius:8px;background:#c8371e;color:#fff;margin-top:4px;cursor:pointer">はじめる</button></form>';
+    document.body.appendChild(ov);
+    const f=ov.querySelector('form'),inp=ov.querySelector('input'),err=ov.querySelector('.g-err'),btn=ov.querySelector('button');
+    setTimeout(()=>inp.focus(),50);
+    f.addEventListener('submit',async ev=>{
+      ev.preventDefault();
+      const pw=inp.value.trim();if(!pw)return;
+      btn.disabled=true;err.textContent='確認中…';
+      try{await signInWithEmailAndPassword(auth,APPS_EMAIL,pw);ov.remove();resolve()}
+      catch(e){
+        const c=(e&&e.code)||'';
+        err.textContent=/too-many/.test(c)?'続けて間違えたため、しばらく待ってからお試しください。':/network/.test(c)?'通信できませんでした。電波のよい所でお試しください。':'合言葉が違います。';
+        inp.value='';btn.disabled=false;inp.focus();
+      }
+    });
+  });
+}
+
+/* --- 回答フォーム --- */
+function seg(i,key,a,b){
+  const v=ans[i][key];
+  return `<span class="seg" role="group" aria-label="${esc(ITEMS[i])} ${a}／${b}">`+
+    `<button type="button" data-i="${i}" data-k="${key}" data-v="1" aria-pressed="${v===true}">${a}</button>`+
+    `<button type="button" class="no" data-i="${i}" data-k="${key}" data-v="0" aria-pressed="${v===false}">${b}</button></span>`;
+}
+function drawForm(){
+  $('grid').innerHTML='<tr><th>項目</th><th>できる／できない</th><th>やっている／やっていない</th></tr>'+
+    ITEMS.map((t,i)=>`<tr data-row="${i}"><td class="item">${esc(t)}</td><td>${seg(i,'can','できる','できない')}</td><td>${seg(i,'doing','やっている','やっていない')}</td></tr>`).join('');
+  $('cards').innerHTML=ITEMS.map((t,i)=>`<div class="rowcard" data-row="${i}"><div class="nm">${esc(t)}</div><div class="segs">${seg(i,'can','できる','できない')}${seg(i,'doing','やっている','やっていない')}</div></div>`).join('');
+  check();
+}
+function sync(i){
+  for(const k of ['can','doing'])for(const b of document.querySelectorAll(`button[data-i="${i}"][data-k="${k}"]`))
+    b.setAttribute('aria-pressed',String(ans[i][k]===(b.dataset.v==='1')));
+  for(const r of document.querySelectorAll(`[data-row="${i}"]`))r.classList.remove('miss');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-k]');if(!b)return;
+  const i=+b.dataset.i;ans[i][b.dataset.k]=b.dataset.v==='1';sync(i);check();
+});
+function missing(){return ITEMS.map((_,i)=>i).filter(i=>ans[i].can===null||ans[i].doing===null)}
+function check(){
+  const m=missing(),ok=$('store').value.trim()&&$('name').value.trim();
+  $('send').disabled=!ready;
+  if(!ready)return;
+  say(m.length?`あと ${m.length} 項目`:(ok?'送信できます':'店舗と店長名を入力してください'));
+}
+function say(t,err){$('msg').textContent=t;$('msg').className='msg'+(err?' err':'')}
+$('store').addEventListener('input',check);$('name').addEventListener('input',check);
+
+$('send').addEventListener('click',async()=>{
+  const m=missing();
+  if(!$('store').value.trim()||!$('name').value.trim()){say('店舗と店長名を入力してください',true);return}
+  if(m.length){
+    for(const i of m)for(const r of document.querySelectorAll(`[data-row="${i}"]`))r.classList.add('miss');
+    say(`未選択の項目があります：${m.map(i=>ITEMS[i]).join('、')}`,true);return;
+  }
+  $('send').disabled=true;say('送信中…');
+  const d=new Date();
+  const data={store:$('store').value.trim(),name:$('name').value.trim(),memo:$('memo').value.trim(),
+    date:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,
+    at:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`,
+    can:ans.map(a=>a.can),doing:ans.map(a=>a.doing)};
+  try{await setDoc(doc(db,COL,rid),data);say('送信しました。内容を直したいときは、もう一度送信すると上書きされます。')}
+  catch(err){console.error(err);say('送信できませんでした。通信に失敗したか、データベースの設定がまだです。',true)}
+  $('send').disabled=false;
+});
+
+/* --- 結果（管理者だけ） --- */
+let all=[],picked=null,unsub=null;
+function sheetRows(cellsFor,totalCells){
+  return '<tr><th>項目</th><th>できる</th><th>できない</th><th>やっている</th><th>やっていない</th></tr>'+
+    ITEMS.map((t,i)=>`<tr><td class="item">${esc(t)}</td>${cellsFor(i).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')+
+    `<tr class="total"><td class="item">合計</td><td>${totalCells[0]}</td><td></td><td>${totalCells[1]}</td><td></td></tr>`;
+}
+const num=v=>`<span class="n${v?'':' zero'}">${v}</span>`;
+const tick=on=>`<span class="box">${on?'<span class="tick">✓</span>':''}</span>`;
+function drawResults(){
+  if(!all.length){$('rmsg').textContent='まだ回答がありません。';$('rbody').hidden=false;$('sum').innerHTML='';$('people').innerHTML='';$('one').hidden=true;$('rtitle').textContent='全体の集計（0名）';return}
+  $('rmsg').textContent='';$('rbody').hidden=false;
+  const n=all.length;
+  const c=ITEMS.map(()=>[0,0,0,0]);
+  for(const r of all)ITEMS.forEach((_,i)=>{
+    if(r.can?.[i]===true)c[i][0]++;else if(r.can?.[i]===false)c[i][1]++;
+    if(r.doing?.[i]===true)c[i][2]++;else if(r.doing?.[i]===false)c[i][3]++;
+  });
+  const tc=c.reduce((s,x)=>s+x[0],0),td=c.reduce((s,x)=>s+x[2],0),of=ITEMS.length*n;
+  $('rtitle').textContent=`全体の集計（${n}名）`;
+  $('sum').innerHTML=sheetRows(i=>c[i].map(num),[`${tc} / ${of}`,`${td} / ${of}`]);
+  $('people').innerHTML=all.map((r,k)=>{
+    const a=(r.can||[]).filter(v=>v===true).length,b=(r.doing||[]).filter(v=>v===true).length;
+    return `<button class="person" data-p="${k}" aria-pressed="${picked===r.id}"><b>${esc(r.name)}</b><span>${esc(r.store)}・${esc(r.at||r.date)}</span><span class="sc">できる ${a}/${ITEMS.length}　やっている ${b}/${ITEMS.length}</span></button>`;
+  }).join('');
+  drawOne();
+}
+function drawOne(){
+  const r=all.find(x=>x.id===picked);
+  $('one').hidden=!r;if(!r)return;
+  const d=r.date?r.date.split('-'):null;
+  $('onetitle').textContent=`${r.name} さんのシート`;
+  $('onemeta').innerHTML=`<span class="k">店舗</span><div>${esc(r.store)}</div><span class="k">店長名</span><div>${esc(r.name)}</div><span class="k">記入日</span><div>${d?`${+d[0]}年${+d[1]}月${+d[2]}日`:''}</div>`;
+  const a=(r.can||[]).filter(v=>v===true).length,b=(r.doing||[]).filter(v=>v===true).length;
+  $('onetable').innerHTML=sheetRows(i=>[tick(r.can?.[i]===true),tick(r.can?.[i]===false),tick(r.doing?.[i]===true),tick(r.doing?.[i]===false)],[`${a} / ${ITEMS.length}`,`${b} / ${ITEMS.length}`]);
+  $('onememo').innerHTML=`<span class="k">備考</span><div>${esc(r.memo)||'<span class="note">なし</span>'}</div>`;
+}
+$('people').addEventListener('click',e=>{
+  const b=e.target.closest('.person');if(!b)return;
+  const r=all[+b.dataset.p];picked=picked===r.id?null:r.id;drawResults();
+  if(picked)$('one').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
+
+function openResults(){
+  if(!isAdmin()){
+    if(unsub){unsub();unsub=null}
+    $('rbody').hidden=true;$('rmsg').textContent='';$('adminLogin').hidden=false;
+    setTimeout(()=>$('adminPw').focus(),50);return;
+  }
+  $('adminLogin').hidden=true;
+  if(unsub)return;
+  $('rmsg').textContent='読み込み中…';
+  unsub=onSnapshot(collection(db,COL),s=>{
+    all=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>String(y.at||'').localeCompare(String(x.at||'')));
+    drawResults();
+  },err=>{console.error(err);unsub=null;$('rmsg').textContent='結果を読み込めませんでした（データベースの設定がまだの可能性があります）。'});
+}
+$('adminLogin').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const pw=$('adminPw').value;if(!pw)return;
+  $('adminErr').textContent='確認中…';
+  try{await signInWithEmailAndPassword(auth,ADMIN_EMAIL,pw);$('adminPw').value='';$('adminErr').textContent='';ready=true;check();openResults()}
+  catch(err){const c=(err&&err.code)||'';$('adminErr').textContent=/too-many/.test(c)?'続けて間違えたため、しばらく待ってください。':/network/.test(c)?'通信できませんでした。':'パスワードが違います。'}
+});
+$('logout').addEventListener('click',async()=>{
+  if(unsub){unsub();unsub=null}
+  await signOut(auth);ready=false;all=[];picked=null;
+  openResults();
+});
+
+/* --- タブ --- */
+let loginP=null;
+function ensureAnswerLogin(){return loginP||(loginP=doAnswerLogin().finally(()=>{loginP=null}))}
+async function doAnswerLogin(){
+  if(!signedOk())await appsGateUI();
+  ready=true;
+  try{
+    const s=await getDoc(doc(db,COL,rid));
+    if(s.exists()){const r=s.data();
+      $('store').value=r.store||'';$('name').value=r.name||'';$('memo').value=r.memo||'';
+      ITEMS.forEach((_,i)=>{ans[i].can=r.can?.[i]??null;ans[i].doing=r.doing?.[i]??null;sync(i)});
+    }
+  }catch(e){}
+  check();
+}
+function show(v){
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',String(b.dataset.view===v));
+  $('view-answer').hidden=v!=='answer';$('view-results').hidden=v!=='results';
+  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+  if(v==='results')openResults();
+  else if(!ready)ensureAnswerLogin();
+}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.view)});
+window.addEventListener('hashchange',()=>show(location.hash==='#results'?'results':'answer'));
+
+drawForm();
+say('準備中…');
+try{await auth.authStateReady()}catch(e){}
+if(signedOk())ready=true;
+show(location.hash==='#results'?'results':'answer');
+</script>
+</body>
+</html>

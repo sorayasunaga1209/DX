@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>新店舗人件費計算 — JR若松駅店・海老津駅前店・折尾駅店</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<style>
+  :root {
+    --bg: #F5F4F0;
+    --surface: #FFFFFF;
+    --surface2: #F0EEE9;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.14);
+    --text: #1A1916;
+    --text2: #2A2926;
+    --text3: #4A4845;
+    --accent: #2B5CE6;
+    --accent-bg: #EEF2FD;
+    --accent-text: #1A3AA0;
+    --green: #1D8A5E;
+    --green-bg: #E6F5EE;
+    --green-text: #0F5238;
+    --amber: #B06A10;
+    --amber-bg: #FDF0E0;
+    --amber-text: #7A4A0A;
+    --red: #C0392B;
+    --red-bg: #FDECEC;
+    --red-text: #8B2020;
+    --night-bg: #E9E7F5;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans JP', sans-serif; font-size: 14px; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+  .app { display: flex; height: 100vh; overflow: hidden; }
+  .sidebar { width: 220px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; }
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .content-area { flex: 1; overflow-y: auto; padding: 20px 24px; }
+
+  .sidebar-header { padding: 18px 16px; border-bottom: 1px solid var(--border); }
+  .logo { display: flex; align-items: center; gap: 8px; }
+  .logo-icon { width: 32px; height: 32px; background: var(--accent); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; flex-shrink:0; }
+  .logo-text { font-size: 13px; font-weight: 700; letter-spacing: -0.01em; }
+  .logo-sub { font-size: 10.5px; color: var(--text2); margin-top: 1px; }
+
+  .nav-section-label { font-size: 10px; font-weight: 700; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; padding: 16px 16px 6px; }
+  .store-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin: 1px 8px; border-radius: var(--radius); font-size: 13px; cursor: pointer; color: var(--text2); transition: all 0.15s; }
+  .store-item:hover { background: var(--surface2); color: var(--text); }
+  .store-item.active { background: var(--accent-bg); color: var(--accent-text); font-weight: 500; }
+  .store-item i { font-size: 16px; flex-shrink:0; }
+  .store-item .dot { width:7px; height:7px; border-radius:50%; background:var(--border2); flex-shrink:0; }
+  .store-item.active .dot { background: var(--accent); }
+
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 14px; margin: 1px 8px; border-radius: var(--radius); font-size: 13px; cursor: pointer; color: var(--text2); transition: all 0.15s; }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--accent-bg); color: var(--accent-text); font-weight: 500; }
+  .nav-item i { font-size: 16px; }
+
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; gap:12px; flex-wrap:wrap; }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .topbar-title { font-size: 15px; font-weight: 700; }
+  .topbar-sub { font-size: 11.5px; color: var(--text3); }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+  .month-nav { display:flex; align-items:center; gap:4px; background:var(--surface2); border-radius: var(--radius); padding:3px; }
+  .month-nav button { border:none; background:transparent; width:26px; height:26px; border-radius:6px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--text2); }
+  .month-nav button:hover { background:var(--surface); }
+  .month-nav .month-label { font-size:13px; font-weight:700; font-family:'DM Mono',monospace; padding:0 6px; min-width:82px; text-align:center; }
+
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid var(--border2); border-radius: var(--radius); background: var(--surface); cursor: pointer; font-size: 13px; font-family: inherit; color: var(--text); transition: all 0.15s; font-weight: 400; }
+  .btn:hover { background: var(--surface2); border-color: rgba(0,0,0,0.18); }
+  .btn:active { transform: scale(0.98); }
+  .btn i { font-size: 15px; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 500; }
+  .btn-primary:hover { background: var(--accent-text); border-color: var(--accent-text); }
+  .btn-danger { color: var(--red); }
+  .btn-danger:hover { background: var(--red-bg); border-color: rgba(192,57,43,0.3); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .save-status { font-size: 11.5px; color: var(--text3); display:flex; align-items:center; gap:5px; }
+  .save-status .dot { width:6px; height:6px; border-radius:50%; background:var(--green); }
+  .save-status.saving .dot { background: var(--amber); }
+  .save-status.err .dot { background: var(--red); }
+
+  .tabs { display: flex; background: var(--surface2); border-radius: var(--radius); padding: 3px; gap: 2px; margin-bottom:16px; width:fit-content; flex-wrap:wrap; }
+  .tab { padding: 6px 15px; border-radius: 6px; font-size: 12.5px; cursor: pointer; color: var(--text2); transition: all 0.15s; font-weight: 400; white-space:nowrap; }
+  .tab.active { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: var(--shadow); }
+  .tab .tab-count { display:inline-block; margin-left:5px; font-size:10px; color:var(--text3); }
+
+  .summary-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; box-shadow: var(--shadow); }
+  .summary-card .s-label { font-size: 11px; color: var(--text2); margin-bottom: 5px; }
+  .summary-card .s-value { font-size: 21px; font-weight: 700; font-family: 'DM Mono', monospace; letter-spacing: -0.02em; }
+  .summary-card .s-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .value-accent { color: var(--accent); }
+  .value-success { color: var(--green); }
+  .value-warning { color: var(--amber); }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow:hidden; }
+  .panel-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+  .panel-title { font-size: 13.5px; font-weight: 700; }
+  .panel-body { padding: 16px 18px; }
+
+  table.data-table { width:100%; border-collapse: collapse; font-size: 12.5px; }
+  table.data-table th { text-align:left; padding:8px 10px; background:var(--surface2); font-weight:700; font-size:11px; color:var(--text2); border-bottom:1px solid var(--border2); white-space:nowrap; }
+  table.data-table td { padding:7px 10px; border-bottom:1px solid var(--border); white-space:nowrap; }
+  table.data-table tr:last-child td { border-bottom:none; }
+  table.data-table td.right, table.data-table th.right { text-align:right; font-family:'DM Mono',monospace; }
+  table.data-table tr:hover td { background: var(--surface2); }
+
+  .form-row { display:flex; flex-direction:column; gap:4px; margin-bottom:12px; }
+  .form-row label { font-size:11.5px; font-weight:700; color:var(--text2); }
+  .form-row input, .form-row select { padding:7px 10px; border:1px solid var(--border2); border-radius:6px; font-size:13px; font-family:inherit; background:var(--surface); }
+  .form-row input:focus, .form-row select:focus { outline:none; border-color:var(--accent); }
+  .form-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 0 16px; }
+
+  .helper-text { font-size:11.5px; color:var(--text3); margin-bottom:14px; display:flex; align-items:flex-start; gap:6px; }
+  .helper-text i { margin-top:1px; flex-shrink:0; }
+
+  .empty-state { text-align:center; padding:40px 20px; color:var(--text3); font-size:13px; }
+  .empty-state i { font-size:32px; display:block; margin-bottom:10px; opacity:0.4; }
+
+  .compare-bar-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .compare-bar-label { width:120px; font-size:12px; font-weight:500; flex-shrink:0; }
+  .compare-bar-track { flex:1; background:var(--surface2); border-radius:6px; height:22px; overflow:hidden; position:relative; }
+  .compare-bar-fill { height:100%; background:var(--accent); border-radius:6px; display:flex; align-items:center; justify-content:flex-end; padding-right:8px; }
+  .compare-bar-fill span { font-size:10.5px; color:#fff; font-weight:700; font-family:'DM Mono',monospace; }
+
+  .trend-chart { display:flex; align-items:flex-end; gap:6px; height:140px; padding:10px 4px 0; }
+  .trend-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end; }
+  .trend-bars { display:flex; gap:2px; align-items:flex-end; height:110px; width:100%; justify-content:center; }
+  .trend-bar { width:9px; border-radius:2px 2px 0 0; }
+  .trend-label { font-size:9.5px; color:var(--text3); font-family:'DM Mono',monospace; }
+
+  /* 時間帯バー（シークバー）編集 */
+  .band-card { border: 1px solid var(--border2); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 12px; background: var(--surface); }
+  .band-card-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .band-time-label { font-size:15px; font-weight:700; font-family:'DM Mono',monospace; }
+  .band-time-label .arrow { color:var(--text3); font-weight:400; margin:0 4px; }
+  .band-meta { font-size:11px; color:var(--text3); margin-left:8px; }
+
+  .track-wrap { position:relative; height:26px; margin: 6px 2px 14px; }
+  .track-bg { position:absolute; top:9px; left:0; right:0; height:8px; border-radius:4px; background:var(--surface2); overflow:hidden; display:flex; }
+  .track-bg .zone-day { background: var(--accent-bg); }
+  .track-bg .zone-night { background: var(--night-bg); }
+  .track-hl { position:absolute; top:9px; height:8px; border-radius:4px; background:var(--accent); opacity:0.85; pointer-events:none; }
+  .seek-range { position:absolute; top:0; left:0; width:100%; height:26px; margin:0; -webkit-appearance:none; appearance:none; background:transparent; pointer-events:none; }
+  .seek-range::-webkit-slider-thumb { -webkit-appearance:none; pointer-events:auto; width:18px; height:18px; border-radius:50%; background:#fff; border:2.5px solid var(--accent); box-shadow: var(--shadow); cursor:grab; margin-top:0; position:relative; z-index:5; }
+  .seek-range::-webkit-slider-thumb:active { cursor:grabbing; background: var(--accent-bg); }
+  .seek-range::-moz-range-thumb { pointer-events:auto; width:18px; height:18px; border-radius:50%; background:#fff; border:2.5px solid var(--accent); box-shadow: var(--shadow); cursor:grab; }
+  .seek-range::-webkit-slider-runnable-track { background:transparent; height:26px; }
+  .seek-range::-moz-range-track { background:transparent; height:26px; }
+  .track-ticks { display:flex; justify-content:space-between; font-size:9px; color:var(--text3); font-family:'DM Mono',monospace; margin-top:-8px; padding:0 1px; }
+
+  .band-fields { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px; }
+  .band-field { display:flex; flex-direction:column; gap:3px; }
+  .band-field label { font-size:10.5px; color:var(--text3); font-weight:700; }
+  .band-field input { padding:6px 8px; border:1px solid var(--border2); border-radius:6px; font-size:12.5px; font-family:'DM Mono',monospace; }
+  .band-stats { display:flex; gap:14px; font-size:11.5px; color:var(--text2); border-top:1px dashed var(--border2); padding-top:9px; flex-wrap:wrap; }
+  .band-stats b { font-family:'DM Mono',monospace; color:var(--text); }
+  .band-remove { background:none; border:none; color:var(--text3); cursor:pointer; font-size:15px; padding:4px; border-radius:6px; }
+  .band-remove:hover { color:var(--red); background:var(--red-bg); }
+
+  .day-summary { display:flex; gap:16px; margin-bottom:16px; flex-wrap:wrap; }
+  .day-summary .chip { background:var(--surface2); border-radius: var(--radius); padding:8px 14px; font-size:12px; }
+  .day-summary .chip b { font-family:'DM Mono',monospace; }
+
+  .tl-bar { cursor: grab; touch-action: none; user-select: none; }
+  .tl-bar:active { cursor: grabbing; }
+  .tl-handle { position:absolute; top:0; bottom:0; width:10px; cursor: ew-resize; touch-action:none; }
+  .tl-handle-left { left:0; }
+  .tl-handle-right { right:0; }
+
+  ::-webkit-scrollbar { width:8px; height:8px; }
+  ::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.18); border-radius:4px; }
+
+  @media (max-width: 900px) {
+    .summary-row { grid-template-columns: repeat(2,1fr); }
+    .form-grid, .band-fields { grid-template-columns: 1fr; }
+    .sidebar { width:170px; }
+  }
+
+  /* PDF資料（別タブを開かず、このページ内で直接印刷する） */
+  #print-report { display:none; }
+  .report-header { margin-bottom:18px; }
+  .report-title { font-size:20px; font-weight:800; }
+  .report-sub { font-size:12.5px; color:var(--text3); margin-top:6px; line-height:1.8; }
+  .report-section-title { font-size:14px; font-weight:700; margin:22px 0 10px; }
+  @media print {
+    @page { size: A4 landscape; margin: 12mm; }
+    body.printing-report > .app { display:none !important; }
+    body.printing-report #print-report { display:block !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon"><i class="ti ti-calculator"></i></div>
+        <div>
+          <div class="logo-text">新店舗人件費計算</div>
+          <div class="logo-sub">買収検討3店舗</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-section-label">店舗</div>
+    <div id="store-list"></div>
+    <div class="nav-section-label">メニュー</div>
+    <div id="nav-list"></div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div>
+          <div class="topbar-title" id="topbar-title">—</div>
+          <div class="topbar-sub" id="topbar-sub">—</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="month-nav" id="month-nav-wrap">
+          <button onclick="changeMonth(-1)"><i class="ti ti-chevron-left"></i></button>
+          <div class="month-label" id="month-label">—</div>
+          <button onclick="changeMonth(1)"><i class="ti ti-chevron-right"></i></button>
+        </div>
+        <div class="save-status" id="save-status"><div class="dot"></div><span id="save-status-text">同期済み</span></div>
+      </div>
+    </div>
+    <div class="content-area" id="content-area">
+      <div class="empty-state"><i class="ti ti-loader-2"></i>読み込み中…</div>
+    </div>
+  </div>
+
+</div>
+
+<div id="print-report"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+// ─── Firebase 設定（shift_manager.html と同一プロジェクト。コレクションは分離） ───
+const firebaseConfig = {
+  apiKey: "AIzaSyA3vBi-6kHgifiJfI46pQG02D2QRK2OKnA",
+  authDomain: "shift-manager-df1f9.firebaseapp.com",
+  projectId: "shift-manager-df1f9",
+  storageBucket: "shift-manager-df1f9.firebasestorage.app",
+  messagingSenderId: "649573674845",
+  appId: "1:649573674845:web:60736d9284fc0d536082b4",
+  measurementId: "G-7CD5C77ZYN"
+};
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getFirestore(firebaseApp);
+// ── データベースの鍵（2026-11-20）：この端末で最初の1回だけ「合言葉」を入れる ──
+const APPS_EMAIL = 'apps@shift.ykousandx.com';
+function appsGateUI(trySignIn) {
+  return new Promise(resolve => {
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(20,24,32,.55);display:flex;align-items:center;justify-content:center;padding:16px;';
+    ov.innerHTML = '<form style="background:#fff;color:#222;border-radius:12px;padding:22px 20px;width:100%;max-width:340px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-family:inherit">'
+      + '<div style="font-weight:700;font-size:16px;margin-bottom:6px">合言葉を入れてください</div>'
+      + '<div style="font-size:12px;color:#666;margin-bottom:12px;line-height:1.6">データを守るため、この端末で最初の1回だけ必要です。わからないときは店長に聞いてください。</div>'
+      + '<input type="password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid #ccc;border-radius:8px">'
+      + '<div class="g-err" style="color:#c0392b;font-size:12px;min-height:18px;margin-top:6px"></div>'
+      + '<button type="submit" style="width:100%;padding:11px;font-size:15px;font-weight:700;border:0;border-radius:8px;background:#2b5ce6;color:#fff;margin-top:4px;cursor:pointer">はじめる</button></form>';
+    document.body.appendChild(ov);
+    const f = ov.querySelector('form'), inp = ov.querySelector('input'), err = ov.querySelector('.g-err'), btn = ov.querySelector('button');
+    setTimeout(() => inp.focus(), 50);
+    f.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const pw = inp.value.trim(); if (!pw) return;
+      btn.disabled = true; err.textContent = '確認中…';
+      try { await trySignIn(pw); ov.remove(); resolve(); }
+      catch (e) {
+        const c = (e && e.code) || '';
+        err.textContent = /too-many/.test(c) ? '続けて間違えたため、しばらく待ってからお試しください。' : /network/.test(c) ? '通信できませんでした。電波のよい所でお試しください。' : '合言葉が違います。';
+        inp.value = ''; btn.disabled = false; inp.focus();
+      }
+    });
+  });
+}
+
+{ const auth = getAuth(firebaseApp); try { await auth.authStateReady(); } catch (e) {}
+  if (!auth.currentUser || auth.currentUser.isAnonymous) await appsGateUI(pw => signInWithEmailAndPassword(auth, APPS_EMAIL, pw)); }
+function storeDoc(storeId) { return doc(db, 'laborcost', storeId, 'data', 'main'); }
+
+// ─── 店舗定義（買収検討3店舗） ───
+const STORES = [
+  { id: 'jr-wakamatsu',  name: 'JR若松駅店' },
+  { id: 'ebitsu-ekimae', name: '海老津駅前店' },
+  { id: 'orio-ekimae',   name: '折尾駅店' },
+];
+const NAV_ITEMS = [
+  { id: 'bands',    label: '時間帯設定', icon: 'ti-clock' },
+  { id: 'settings', label: '給与設定',   icon: 'ti-settings' },
+  { id: 'payroll',  label: '給与集計',   icon: 'ti-report-money' },
+];
+const NIGHT_START = 22 * 60; // 22:00
+const NIGHT_END   = 5 * 60;  // 05:00
+const WEEKDAY_JP = ['日', '月', '火', '水', '木', '金', '土'];
+const STEP = 15; // スライダーの刻み（分）
+const DAY_TYPES = [
+  { id: 'weekday', label: '平日', sub: '月〜金' },
+  { id: 'weekend', label: '週末', sub: '土・日' },
+];
+
+// ─── 状態 ───
+let currentStoreId = STORES[0].id;
+let currentNav = 'bands';
+let currentDayType = 'weekday'; // 時間帯設定タブで表示中の区分
+const today = new Date();
+let currentYear = today.getFullYear();
+let currentMonth = today.getMonth() + 1;
+
+const storeData = {};
+STORES.forEach(s => { storeData[s.id] = null; });
+let unsubscribers = {};
+
+function defaultSettings(storeId) {
+  return { nightRate: 25, dayStartHour: 5, dayEndHour: 5, minWage: 1057, businessHours: '24時間営業' };
+}
+function emptyWeekPattern() { return { weekday: [], weekend: [] }; }
+function emptyStoreData(storeId) { return { weekPattern: emptyWeekPattern(), settings: defaultSettings(storeId), savedAt: 0 }; }
+let bandUid = 1;
+function newBandId() { return 'b' + (bandUid++) + '_' + Date.now().toString(36); }
+
+// ─── ユーティリティ ───
+function fmtYen(n) { return '¥' + Math.round(n || 0).toLocaleString(); }
+function fmtH(min) { return (Math.round((min / 60) * 100) / 100).toFixed(2); }
+function fmtHM(min) { const m = Math.max(0, Math.round(min)); return Math.floor(m / 60) + ':' + pad2(m % 60); }
+function pad2(n) { return String(n).padStart(2, '0'); }
+function minToHHMM(min) {
+  const m = ((min % 1440) + 1440) % 1440;
+  return Math.floor(m / 60) + ':' + pad2(m % 60);
+}
+function daysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
+function helpEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function countDayTypeInMonth(y, m, type) {
+  const n = daysInMonth(y, m);
+  let c = 0;
+  for (let d = 1; d <= n; d++) {
+    const dow = new Date(y, m - 1, d).getDay();
+    const isWeekend = (dow === 0 || dow === 6);
+    if ((type === 'weekend') === isWeekend) c++;
+  }
+  return c;
+}
+
+function saveStatus(state) {
+  const el = document.getElementById('save-status');
+  const t = document.getElementById('save-status-text');
+  el.classList.remove('saving', 'err');
+  if (state === 'saving') { el.classList.add('saving'); t.textContent = '保存中…'; }
+  else if (state === 'err') { el.classList.add('err'); t.textContent = '保存に失敗しました'; }
+  else { t.textContent = '同期済み'; }
+}
+
+// ─── Firestore 読み込み・保存 ───
+function normalizeData(data, storeId) {
+  const wp = emptyWeekPattern();
+  const src = (data.weekPattern && typeof data.weekPattern === 'object') ? data.weekPattern : {};
+  // 旧形式（曜日別 0〜6）からの移行：月〜金→平日、土日→週末へ統合
+  const isOldFormat = ['0', '1', '2', '3', '4', '5', '6'].some(k => Array.isArray(src[k]));
+  if (isOldFormat) {
+    [1, 2, 3, 4, 5].forEach(d => { if (Array.isArray(src[d])) wp.weekday = wp.weekday.concat(src[d]); });
+    [0, 6].forEach(d => { if (Array.isArray(src[d])) wp.weekend = wp.weekend.concat(src[d]); });
+  } else {
+    ['weekday', 'weekend'].forEach(k => { wp[k] = Array.isArray(src[k]) ? src[k] : []; });
+  }
+  ['weekday', 'weekend'].forEach(k => {
+    wp[k] = wp[k].map(b => ({
+      id: b.id || newBandId(),
+      start: (typeof b.start === 'number') ? b.start : 540,
+      end: (typeof b.end === 'number') ? b.end : 1020,
+      count: Number(b.count) || 1,
+      wage: Number(b.wage) || 0,
+      label: b.label || '',
+    }));
+  });
+  return { weekPattern: wp, settings: Object.assign(defaultSettings(storeId), data.settings || {}), savedAt: data.savedAt || 0 };
+}
+async function loadStore(storeId) {
+  try {
+    const snap = await getDoc(storeDoc(storeId));
+    storeData[storeId] = normalizeData(snap.exists() ? snap.data() : {}, storeId);
+  } catch (e) {
+    console.error(e);
+    storeData[storeId] = emptyStoreData(storeId);
+  }
+  return storeData[storeId];
+}
+function watchStore(storeId) {
+  if (unsubscribers[storeId]) return;
+  unsubscribers[storeId] = onSnapshot(storeDoc(storeId), (snap) => {
+    if (!snap.exists()) return;
+    const data = snap.data();
+    if (data.savedAt && storeData[storeId] && data.savedAt <= storeData[storeId].savedAt) return;
+    storeData[storeId] = normalizeData(data, storeId);
+    if (storeId === currentStoreId && currentStoreId !== 'compare') renderContent();
+  }, () => {});
+}
+let saveTimer = null;
+async function persistStore(storeId) {
+  const sd = storeData[storeId];
+  if (!sd) return;
+  saveStatus('saving');
+  sd.savedAt = Date.now();
+  try {
+    await setDoc(storeDoc(storeId), sd, { merge: false });
+    saveStatus('ok');
+  } catch (e) {
+    console.error(e);
+    saveStatus('err');
+  }
+}
+function scheduleSave(storeId) {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => persistStore(storeId), 500);
+}
+
+// ══════════════════════════ 給与計算ロジック ══════════════════════════
+// 1人・1バー分の実働・深夜時間を算出（休憩は労基準：6h超45分/8h超60分）
+function bandDetail(band) {
+  const s = Number(band.start), e0 = Number(band.end);
+  let e = e0;
+  if (e <= s) e += 1440;
+  const gross = e - s;
+  if (gross <= 0) return null;
+  const brk = gross > 480 ? 60 : (gross > 360 ? 45 : 0);
+  const work = Math.max(0, gross - brk);
+  const factor = gross > 0 ? work / gross : 0;
+  let nightMinRaw = 0;
+  for (let m = s; m < e; m++) {
+    const mm = ((m % 1440) + 1440) % 1440;
+    if (mm >= NIGHT_START || mm < NIGHT_END) nightMinRaw++;
+  }
+  const night = Math.min(Math.round(nightMinRaw * factor), work);
+  return { gross, brk, work, night };
+}
+
+// 指定年月の人件費を平日／週末パターンから算出
+function calcPayroll(sd, year, month, wageDelta) {
+  wageDelta = Number(wageDelta) || 0;
+  const nightRate = Number(sd.settings.nightRate) || 0;
+  const byType = [];
+  let totals = { total: 0, work: 0, night: 0, basePay: 0, nightPay: 0, personHours: 0 };
+  DAY_TYPES.forEach(dt => {
+    const type = dt.id;
+    const occ = countDayTypeInMonth(year, month, type);
+    const bands = sd.weekPattern[type] || [];
+    let dayWork = 0, dayNight = 0, dayBase = 0, dayNightPay = 0, dayPersonHours = 0;
+    bands.forEach(b => {
+      const d = bandDetail(b);
+      if (!d) return;
+      const count = Number(b.count) || 0;
+      const wage = Math.max(0, (Number(b.wage) || 0) + wageDelta);
+      dayWork += d.work * count;
+      dayNight += d.night * count;
+      dayBase += wage * (d.work / 60) * count;
+      dayNightPay += wage * (nightRate / 100) * (d.night / 60) * count;
+      dayPersonHours += (d.work / 60) * count;
+    });
+    const dayTotal = dayBase + dayNightPay;
+    byType.push({
+      type, label: dt.label, occ, bandCount: bands.length,
+      workPerOcc: dayWork, nightPerOcc: dayNight, totalPerOcc: dayTotal, personHoursPerOcc: dayPersonHours,
+      monthWork: dayWork * occ, monthNight: dayNight * occ, monthTotal: dayTotal * occ, monthPersonHours: dayPersonHours * occ,
+    });
+    totals.total += dayTotal * occ;
+    totals.work += dayWork * occ;
+    totals.night += dayNight * occ;
+    totals.basePay += dayBase * occ;
+    totals.nightPay += dayNightPay * occ;
+    totals.personHours += dayPersonHours * occ;
+  });
+  return { byType, totals };
+}
+
+// ══════════════════════════ 描画：サイドバー／トップバー ══════════════════════════
+function renderSidebar() {
+  const storeList = document.getElementById('store-list');
+  storeList.innerHTML = STORES.map(s =>
+    '<div class="store-item ' + (s.id === currentStoreId ? 'active' : '') + '" onclick="switchStore(\'' + s.id + '\')">'
+    + '<div class="dot"></div><span>' + helpEsc(s.name) + '</span></div>'
+  ).join('') + '<div class="store-item ' + (currentStoreId === 'compare' ? 'active' : '') + '" onclick="switchStore(\'compare\')">'
+    + '<i class="ti ti-chart-bar"></i><span>3店舗比較</span></div>';
+
+  const navList = document.getElementById('nav-list');
+  if (currentStoreId === 'compare') { navList.innerHTML = ''; return; }
+  navList.innerHTML = NAV_ITEMS.map(n =>
+    '<div class="nav-item ' + (n.id === currentNav ? 'active' : '') + '" onclick="switchNav(\'' + n.id + '\')">'
+    + '<i class="ti ' + n.icon + '"></i><span>' + n.label + '</span></div>'
+  ).join('');
+}
+
+function renderTopbar() {
+  const store = STORES.find(s => s.id === currentStoreId);
+  document.getElementById('topbar-title').textContent = store ? store.name : '3店舗比較';
+  const navLabel = (NAV_ITEMS.find(n => n.id === currentNav) || {}).label || '';
+  document.getElementById('topbar-sub').textContent = currentStoreId === 'compare' ? '買収検討3店舗の人件費比較' : (navLabel + '（週次パターン）');
+  document.getElementById('month-label').textContent = currentYear + '年' + currentMonth + '月';
+  const showMonth = currentStoreId === 'compare' || currentNav === 'payroll';
+  document.getElementById('month-nav-wrap').style.visibility = showMonth ? 'visible' : 'hidden';
+}
+
+window.switchStore = async function (storeId) {
+  currentStoreId = storeId;
+  renderSidebar();
+  renderTopbar();
+  document.getElementById('content-area').innerHTML = '<div class="empty-state"><i class="ti ti-loader-2"></i>読み込み中…</div>';
+  if (storeId === 'compare') {
+    await Promise.all(STORES.map(s => storeData[s.id] ? Promise.resolve() : loadStore(s.id)));
+    STORES.forEach(s => watchStore(s.id));
+    renderContent();
+  } else {
+    if (!storeData[storeId]) await loadStore(storeId);
+    watchStore(storeId);
+    renderContent();
+  }
+};
+
+window.switchNav = function (navId) {
+  currentNav = navId;
+  renderSidebar();
+  renderTopbar();
+  renderContent();
+};
+
+window.changeMonth = function (delta) {
+  let m = currentMonth + delta, y = currentYear;
+  if (m < 1) { m = 12; y--; } else if (m > 12) { m = 1; y++; }
+  currentMonth = m; currentYear = y;
+  renderTopbar();
+  renderContent();
+};
+
+// ══════════════════════════ 描画：メインコンテンツ ══════════════════════════
+function renderContent() {
+  const el = document.getElementById('content-area');
+  if (currentStoreId === 'compare') { renderCompareTab(el); return; }
+  const sd = storeData[currentStoreId];
+  if (!sd) { el.innerHTML = '<div class="empty-state"><i class="ti ti-loader-2"></i>読み込み中…</div>'; return; }
+  if (currentNav === 'bands') renderBandsTab(el, sd);
+  else if (currentNav === 'settings') renderSettingsTab(el, sd);
+  else if (currentNav === 'payroll') renderPayrollTab(el, sd);
+}
+
+// ══════════════════════════ 週間タイムライン（公開シフト画面を参考にしたまとめ表示） ══════════════════════════
+const TL_TOTAL_WIDTH = 1056;
+const TIMELINE_COLORS = ['#2B5CE6', '#1D8A5E', '#B06A10', '#6B4FBB', '#0E7C86', '#C0392B', '#B4569B', '#4B5563'];
+function normalizeStartH(sd) {
+  const h = Number(sd.settings.dayStartHour);
+  return (Number.isFinite(h) && h >= 0 && h <= 23) ? h : 5;
+}
+function normalizeEndH(sd) {
+  const h = Number(sd.settings.dayEndHour);
+  return (Number.isFinite(h) && h >= 0 && h <= 23) ? h : 5;
+}
+// 表示開始時刻から表示終了時刻までの幅（時間）。開始と終了が同じ場合は24時間（1日まるごと）とみなす
+function spanHours(sd) {
+  const startH = normalizeStartH(sd), endH = normalizeEndH(sd);
+  let span = endH - startH;
+  if (span <= 0) span += 24;
+  return span;
+}
+function timelinePxPerMin(sd) { return TL_TOTAL_WIDTH / (spanHours(sd) * 60); }
+function frameOffset(min, startH) { return (((min - startH * 60) % 1440) + 1440) % 1440; }
+
+// タイムライン上のバーを直接ドラッグして編集（本体=移動、両端の取っ手=開始/終了の個別調整）
+let tlDrag = null;
+function attachTimelineDragHandlers() {
+  const container = document.getElementById('content-area');
+  if (container._tlDragAttached) return;
+  container._tlDragAttached = true;
+
+  container.addEventListener('pointerdown', e => {
+    const bar = e.target.closest('.tl-bar');
+    if (!bar) return;
+    e.preventDefault();
+    const action = e.target.closest('.tl-handle-left') ? 'resize-left' : (e.target.closest('.tl-handle-right') ? 'resize-right' : 'move');
+    const dayType = bar.dataset.daytype;
+    const id = bar.dataset.id;
+    const sd = storeData[currentStoreId];
+    const band = sd && sd.weekPattern[dayType] && sd.weekPattern[dayType].find(x => x.id === id);
+    if (!band) return;
+    const startH = normalizeStartH(sd);
+    const spanMin = spanHours(sd) * 60;
+    const pxPerMin = timelinePxPerMin(sd);
+    const s = ((Number(band.start) % 1440) + 1440) % 1440;
+    let e2 = Number(band.end); if (e2 <= s) e2 += 1440;
+    const os = frameOffset(s, startH);
+    const dur = e2 - s;
+    tlDrag = { bar, dayType, id, action, startH, spanMin, pxPerMin, startX: e.clientX, origOs: os, origDur: dur, newOs: os, newDur: dur };
+    bar.style.cursor = 'grabbing';
+    bar.style.zIndex = '10';
+    if (bar.setPointerCapture) { try { bar.setPointerCapture(e.pointerId); } catch (err) {} }
+  });
+
+  container.addEventListener('pointermove', e => {
+    if (!tlDrag) return;
+    const dxMin = (e.clientX - tlDrag.startX) / tlDrag.pxPerMin;
+    const dMin = Math.round(dxMin / STEP) * STEP;
+    const spanMin = tlDrag.spanMin;
+    let os = tlDrag.origOs, dur = tlDrag.origDur;
+    if (tlDrag.action === 'move') {
+      os = Math.max(0, Math.min(spanMin - dur, tlDrag.origOs + dMin));
+    } else if (tlDrag.action === 'resize-left') {
+      os = Math.max(0, Math.min(tlDrag.origOs + tlDrag.origDur - STEP, tlDrag.origOs + dMin));
+      dur = tlDrag.origOs + tlDrag.origDur - os;
+    } else {
+      dur = Math.max(STEP, Math.min(spanMin - tlDrag.origOs, tlDrag.origDur + dMin));
+      os = tlDrag.origOs;
+    }
+    tlDrag.newOs = os; tlDrag.newDur = dur;
+    tlDrag.bar.style.left = (os * tlDrag.pxPerMin) + 'px';
+    tlDrag.bar.style.width = Math.max(dur * tlDrag.pxPerMin, 40) + 'px';
+    const absStart = (tlDrag.startH * 60 + os) % 1440;
+    const absEnd = (tlDrag.startH * 60 + os + dur) % 1440;
+    const lblS = tlDrag.bar.querySelector('.tl-start');
+    const lblE = tlDrag.bar.querySelector('.tl-end');
+    const lblH = tlDrag.bar.querySelector('.tl-hours');
+    const lblN = tlDrag.bar.querySelector('.tl-net');
+    if (lblS) lblS.textContent = minToHHMM(absStart);
+    if (lblE) lblE.textContent = minToHHMM(absEnd);
+    if (lblH) lblH.textContent = fmtHM(dur);
+    if (lblN) {
+      const brk = dur > 480 ? 60 : (dur > 360 ? 45 : 0);
+      lblN.textContent = '(' + fmtHM(Math.max(0, dur - brk)) + ')';
+    }
+  });
+
+  function commitDrag() {
+    if (!tlDrag) return;
+    const { dayType, id, newOs, newDur, startH, bar } = tlDrag;
+    bar.style.cursor = 'grab';
+    bar.style.zIndex = '';
+    tlDrag = null;
+    const sd = storeData[currentStoreId];
+    const band = sd && sd.weekPattern[dayType] && sd.weekPattern[dayType].find(x => x.id === id);
+    if (!band) return;
+    band.start = (startH * 60 + newOs) % 1440;
+    band.end = (startH * 60 + newOs + newDur) % 1440;
+    scheduleSave(currentStoreId);
+    renderContent();
+  }
+  container.addEventListener('pointerup', commitDrag);
+  container.addEventListener('pointercancel', commitDrag);
+}
+function buildDayBars(bands, startH, spanMin) {
+  const items = bands.map((b, i) => {
+    const s = ((Number(b.start) % 1440) + 1440) % 1440;
+    let e = Number(b.end); if (e <= s) e += 1440;
+    const os = frameOffset(s, startH);
+    const dur = e - s;
+    return { b, os, oe: os + dur, idx: i };
+  }).filter(it => it.os < spanMin) // 表示範囲より後ろ（=表示開始時刻より前の時間帯）は非表示
+    .map(it => ({ ...it, oe: Math.min(it.oe, spanMin) })) // 表示終了時刻でクリップ
+    .sort((a, c) => a.os - c.os);
+  const lanes = [];
+  items.forEach(it => {
+    let placed = -1;
+    for (let li = 0; li < lanes.length; li++) { if (it.os >= lanes[li]) { placed = li; break; } }
+    if (placed === -1) { placed = lanes.length; lanes.push(0); }
+    lanes[placed] = it.oe;
+    it.lane = placed;
+  });
+  return { items, laneCount: Math.max(lanes.length, 1) };
+}
+function renderWeekTimeline(sd) {
+  const totalWidth = TL_TOTAL_WIDTH;
+  const startH = normalizeStartH(sd);
+  const span = spanHours(sd);
+  const spanMin = span * 60;
+  const pxPerMin = timelinePxPerMin(sd);
+  const ROW_H = 40;
+  const DAY_W = 74;
+  const tickEvery = span > 16 ? 2 : 1; // 表示幅が広い場合は2時間おきにラベル
+
+  let header = '<div style="display:flex;background:var(--surface2);border-bottom:1.5px solid var(--border2)">'
+    + '<div style="width:' + DAY_W + 'px;flex-shrink:0;border-right:1px solid var(--border2)"></div>'
+    + '<div style="position:relative;width:' + totalWidth + 'px;height:18px">';
+  for (let h = 0; h <= span; h++) {
+    const hour = (startH + h) % 24;
+    const left = h * 60 * pxPerMin;
+    header += '<div style="position:absolute;left:' + left + 'px;top:0;bottom:-1000px;border-left:1px solid ' + (h % tickEvery === 0 ? 'var(--border2)' : 'var(--border)') + '"></div>'
+      + (h % tickEvery === 0 ? '<div style="position:absolute;left:' + (left + 3) + 'px;top:3px;font-size:8.5px;color:var(--text3);font-family:\'DM Mono\',monospace">' + pad2(hour) + ':00</div>' : '');
+  }
+  header += '</div></div>';
+
+  let body = '';
+  DAY_TYPES.forEach(dt => {
+    const dayType = dt.id;
+    const bands = sd.weekPattern[dayType] || [];
+    if (!bands.length) {
+      body += '<div style="display:flex;border-bottom:1.5px solid var(--border2)">'
+        + '<div style="width:' + DAY_W + 'px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--surface2);border-right:1px solid var(--border2);padding:8px 4px">'
+        + '<span style="font-size:11px;font-weight:700;color:var(--text2)">' + dt.label + '</span>'
+        + '<span style="font-size:9px;color:var(--text3)">未設定</span></div>'
+        + '<div style="flex:1;height:' + ROW_H + 'px;display:flex;align-items:center;padding-left:12px;color:var(--text3);font-size:11px">時間帯なし</div>'
+        + '</div>';
+      return;
+    }
+    const { items, laneCount } = buildDayBars(bands, startH, spanMin);
+    let rows = '';
+    for (let li = 0; li < laneCount; li++) {
+      let barsHtml = '';
+      items.filter(it => it.lane === li).forEach(it => {
+        const b = it.b;
+        const d = bandDetail(b) || { work: 0, gross: 0 };
+        const left = it.os * pxPerMin;
+        const width = Math.max((it.oe - it.os) * pxPerMin, 40);
+        const color = TIMELINE_COLORS[((dt.id === 'weekend' ? 4 : 0) + it.idx) % TIMELINE_COLORS.length];
+        barsHtml += '<div class="tl-bar" data-id="' + b.id + '" data-daytype="' + dayType + '" style="position:absolute;top:4px;height:' + (ROW_H - 8) + 'px;left:' + left + 'px;width:' + width + 'px;background:' + color + ';border-radius:5px;display:flex;align-items:center;justify-content:space-between;gap:2px;box-shadow:0 1px 4px rgba(0,0,0,0.18);overflow:hidden;color:#fff">'
+          + '<div class="tl-handle tl-handle-left"></div>'
+          + '<span class="tl-start" style="flex-shrink:0;font-size:9px;font-weight:600;padding-left:8px;color:rgba(255,255,255,0.92);pointer-events:none">' + minToHHMM(b.start) + '</span>'
+          + '<span style="flex:1;min-width:0;text-align:center;overflow:hidden;pointer-events:none">'
+          + '<span style="display:block;font-size:11px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + b.count + '名 ・ <span class="tl-hours">' + fmtHM(d.gross) + '</span> <span class="tl-net" style="font-weight:600;opacity:0.85">(' + fmtHM(d.work) + ')</span></span>'
+          + '<span style="display:block;font-size:8px;font-weight:600;color:rgba(255,255,255,0.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">¥' + b.wage + '</span>'
+          + '</span>'
+          + '<span class="tl-end" style="flex-shrink:0;font-size:9px;font-weight:600;padding-right:8px;color:rgba(255,255,255,0.92);pointer-events:none">' + minToHHMM(b.end) + '</span>'
+          + '<div class="tl-handle tl-handle-right"></div>'
+          + '</div>';
+      });
+      rows += '<div style="height:' + ROW_H + 'px;position:relative">' + barsHtml + '</div>';
+    }
+    body += '<div style="display:flex;border-bottom:1.5px solid var(--border2)">'
+      + '<div style="width:' + DAY_W + 'px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--surface2);border-right:1px solid var(--border2);padding:8px 4px">'
+      + '<span style="font-size:11px;font-weight:700;color:var(--text)">' + dt.label + '</span>'
+      + '<span style="font-size:8.5px;color:var(--text3)">' + dt.sub + '</span>'
+      + '<span style="margin-top:2px;font-size:9px;font-weight:600;color:var(--text3);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1px 7px">' + bands.length + '件</span>'
+      + '</div>'
+      + '<div style="position:relative;width:' + totalWidth + 'px">' + rows + '</div>'
+      + '</div>';
+  });
+
+  return '<div class="panel" style="margin-bottom:18px"><div class="panel-header"><div class="panel-title">週間タイムライン（平日・週末まとめ）</div>'
+    + '<span style="font-size:11px;color:var(--text3)">バーをドラッグで移動／両端をドラッグで時間調整</span></div>'
+    + '<div class="panel-body" style="padding:0;overflow-x:auto">'
+    + '<div style="min-width:' + (DAY_W + totalWidth) + 'px">' + header + body + '</div>'
+    + '</div></div>';
+}
+
+// ══════════════════════════ 時間帯設定（曜日タブ＋シークバー） ══════════════════════════
+function renderBandsTab(el, sd) {
+  const dowTabs = DAY_TYPES.map(dt => {
+    const cnt = (sd.weekPattern[dt.id] || []).length;
+    return '<div class="tab ' + (dt.id === currentDayType ? 'active' : '') + '" onclick="switchDayType(\'' + dt.id + '\')">' + dt.label + '（' + dt.sub + '）'
+      + (cnt ? '<span class="tab-count">(' + cnt + ')</span>' : '') + '</div>';
+  }).join('');
+
+  const bands = sd.weekPattern[currentDayType] || [];
+  const dayCalc = calcDayFromBands(bands, sd.settings);
+
+  let bandsHtml = '';
+  if (!bands.length) {
+    bandsHtml = '<div class="empty-state"><i class="ti ti-clock-off"></i>この区分にはまだ時間帯が設定されていません</div>';
+  } else {
+    bandsHtml = bands.map((b, i) => renderBandCard(b, i)).join('');
+  }
+
+  const storeName = (STORES.find(s => s.id === currentStoreId) || {}).name || '';
+  const businessHours = sd.settings.businessHours || '未設定';
+
+  el.innerHTML =
+    '<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px">'
+    + '<span style="font-size:14px;font-weight:700">' + helpEsc(storeName) + '</span>'
+    + '<span style="font-size:12px;color:var(--text3)">営業時間：' + helpEsc(businessHours) + '</span>'
+    + '</div>'
+    + renderWeekTimeline(sd)
+    + '<div class="tabs">' + dowTabs + '</div>'
+    + '<div class="helper-text"><i class="ti ti-info-circle"></i>丸いつまみをドラッグして勤務時間帯を調整します。紫色の帯は深夜割増（22:00〜5:00）の対象時間です。平日（月〜金）／週末（土・日）でそれぞれ毎週繰り返し適用されます。</div>'
+    + '<div class="day-summary">'
+    + '<div class="chip">延べ人時（1日）: <b>' + fmtH(dayCalc.personMin) + 'h</b></div>'
+    + '<div class="chip">深夜時間（1日）: <b>' + fmtH(dayCalc.night) + 'h</b></div>'
+    + '<div class="chip">日額人件費: <b>' + fmtYen(dayCalc.total) + '</b></div>'
+    + '</div>'
+    + bandsHtml
+    + '<button class="btn btn-primary" onclick="addBand()"><i class="ti ti-plus"></i>時間帯を追加</button>';
+}
+function calcDayFromBands(bands, settings) {
+  const nightRate = Number(settings.nightRate) || 0;
+  let personMin = 0, night = 0, total = 0;
+  bands.forEach(b => {
+    const d = bandDetail(b);
+    if (!d) return;
+    const count = Number(b.count) || 0;
+    const wage = Number(b.wage) || 0;
+    personMin += d.work * count;
+    night += d.night * count;
+    total += wage * (d.work / 60) * count + wage * (nightRate / 100) * (d.night / 60) * count;
+  });
+  return { personMin, night, total };
+}
+
+function renderBandCard(b, index) {
+  const d = bandDetail(b) || { work: 0, night: 0, brk: 0 };
+  const wage = Number(b.wage) || 0;
+  const count = Number(b.count) || 0;
+  const sdCur = storeData[currentStoreId] || {};
+  const nightRate = Number(sdCur.settings && sdCur.settings.nightRate) || 0;
+  const minWage = Number(sdCur.settings && sdCur.settings.minWage) || 1057;
+  const belowMin = wage > 0 && wage < minWage;
+  const basePay = wage * (d.work / 60) * count;
+  const nightPay = wage * (nightRate / 100) * (d.night / 60) * count;
+  const trackWidth = 1440; // 分
+  const s = ((Number(b.start) % 1440) + 1440) % 1440;
+  let e = Number(b.end);
+  let eForBar = e; if (eForBar <= s) eForBar += 1440;
+  const leftPct = (s / trackWidth) * 100;
+  const widthPct = Math.min(100 - leftPct, ((eForBar - s) / trackWidth) * 100);
+  // 日跨ぎの場合、24:00で折り返した分を別バーとして描画
+  const wrapWidthPct = eForBar > 1440 ? ((eForBar - 1440) / trackWidth) * 100 : 0;
+
+  return '<div class="band-card" id="band-' + b.id + '">'
+    + '<div class="band-card-head">'
+    + '<div><span class="band-time-label">' + minToHHMM(b.start) + '<span class="arrow">→</span>' + minToHHMM(b.end) + '</span>'
+    + '<span class="band-meta">' + count + '名 ・ ' + fmtH(d.work) + 'h実働' + (d.night > 0 ? ' ・深夜' + fmtH(d.night) + 'h' : '') + '</span></div>'
+    + '<button class="band-remove" onclick="removeBand(\'' + b.id + '\')"><i class="ti ti-trash"></i></button>'
+    + '</div>'
+    + '<div class="track-wrap">'
+    + '<div class="track-bg">' + nightZonesHtml() + '</div>'
+    + '<div class="track-hl main" style="left:' + leftPct + '%; width:' + widthPct + '%"></div>'
+    + '<div class="track-hl wrap" style="left:0%; width:' + wrapWidthPct + '%; display:' + (wrapWidthPct > 0 ? 'block' : 'none') + '"></div>'
+    + '<input type="range" class="seek-range" min="0" max="1440" step="' + STEP + '" value="' + s + '" '
+    +   'oninput="onSeekInput(\'' + b.id + '\',\'start\',this.value)" onchange="onSeekChange(\'' + b.id + '\',\'start\',this.value)">'
+    + '<input type="range" class="seek-range" min="0" max="1440" step="' + STEP + '" value="' + (((Number(b.end) % 1440) + 1440) % 1440) + '" '
+    +   'oninput="onSeekInput(\'' + b.id + '\',\'end\',this.value)" onchange="onSeekChange(\'' + b.id + '\',\'end\',this.value)">'
+    + '</div>'
+    + '<div class="track-ticks"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>'
+    + '<div class="band-fields">'
+    + '<div class="band-field"><label>人数</label><input type="number" min="0" step="1" value="' + count + '" onchange="onBandField(\'' + b.id + '\',\'count\',this.value)"></div>'
+    + '<div class="band-field"><label>時給（円）</label><input type="number" min="0" step="10" value="' + wage + '" onchange="onBandField(\'' + b.id + '\',\'wage\',this.value)" style="' + (belowMin ? 'border-color:var(--red);color:var(--red)' : '') + '"></div>'
+    + '</div>'
+    + (belowMin ? '<div class="helper-text" style="color:var(--red-text);margin-bottom:8px"><i class="ti ti-alert-triangle"></i>最低賃金（' + fmtYen(minWage) + '）を下回っています</div>' : '')
+    + '<div class="band-stats"><span>人時: <b>' + fmtH(d.work * count) + 'h</b></span><span>基本給: <b>' + fmtYen(basePay) + '</b></span>'
+    + (nightPay > 0 ? '<span>深夜手当: <b>' + fmtYen(nightPay) + '</b></span>' : '')
+    + '<span>日額合計: <b>' + fmtYen(basePay + nightPay) + '</b></span></div>'
+    + '</div>';
+}
+function nightZonesHtml() {
+  // 0:00-5:00 深夜 / 5:00-22:00 日中 / 22:00-24:00 深夜
+  const p1 = (5 / 24) * 100, p2 = (17 / 24) * 100, p3 = (2 / 24) * 100;
+  return '<div class="zone-night" style="width:' + p1 + '%"></div>'
+    + '<div class="zone-day" style="width:' + p2 + '%"></div>'
+    + '<div class="zone-night" style="width:' + p3 + '%"></div>';
+}
+
+window.switchDayType = function (dayType) { currentDayType = dayType; renderContent(); };
+window.addBand = function () {
+  const sd = storeData[currentStoreId];
+  const defaultWage = Number(sd.settings.minWage) || 1057;
+  sd.weekPattern[currentDayType].push({ id: newBandId(), start: 540, end: 1020, count: 1, wage: defaultWage, label: '' });
+  scheduleSave(currentStoreId);
+  renderContent();
+};
+window.removeBand = function (id) {
+  const sd = storeData[currentStoreId];
+  sd.weekPattern[currentDayType] = sd.weekPattern[currentDayType].filter(b => b.id !== id);
+  scheduleSave(currentStoreId);
+  renderContent();
+};
+window.onBandField = function (id, key, value) {
+  const sd = storeData[currentStoreId];
+  const b = sd.weekPattern[currentDayType].find(x => x.id === id);
+  if (!b) return;
+  b[key] = Number(value) || 0;
+  scheduleSave(currentStoreId);
+  renderContent();
+};
+window.onSeekInput = function (id, which, value) {
+  applyBandSeek(id, which, value);
+  refreshBandCardVisual(id); // ドラッグ中はこのカードのDOMだけを直接更新（全体再描画はしない）
+};
+window.onSeekChange = function (id, which, value) {
+  applyBandSeek(id, which, value);
+  scheduleSave(currentStoreId);
+  renderContent(); // ドラッグ確定時（指を離した時）にサマリー等を含めて全体を更新
+};
+function applyBandSeek(id, which, value) {
+  const sd = storeData[currentStoreId];
+  const b = sd.weekPattern[currentDayType].find(x => x.id === id);
+  if (!b) return;
+  let v = Math.round(Number(value) / STEP) * STEP;
+  if (v >= 1440) v = 1440 - STEP;
+  if (which === 'start') {
+    b.start = v;
+    const eForBar = b.end <= b.start ? b.end + 1440 : b.end;
+    if (eForBar - b.start < STEP) b.end = (b.start + STEP) % 1440;
+  } else {
+    b.end = v;
+    if (v === b.start) b.end = (b.start + STEP) % 1440;
+  }
+}
+function refreshBandCardVisual(id) {
+  const sd = storeData[currentStoreId];
+  const b = sd.weekPattern[currentDayType].find(x => x.id === id);
+  const card = document.getElementById('band-' + id);
+  if (!b || !card) return;
+  const d = bandDetail(b) || { work: 0, night: 0 };
+  const wage = Number(b.wage) || 0;
+  const count = Number(b.count) || 0;
+  const nightRate = Number(sd.settings.nightRate) || 0;
+  const basePay = wage * (d.work / 60) * count;
+  const nightPay = wage * (nightRate / 100) * (d.night / 60) * count;
+
+  const s = ((Number(b.start) % 1440) + 1440) % 1440;
+  let eForBar = Number(b.end); if (eForBar <= s) eForBar += 1440;
+  const leftPct = (s / 1440) * 100;
+  const widthPct = Math.min(100 - leftPct, ((eForBar - s) / 1440) * 100);
+  const wrapWidthPct = eForBar > 1440 ? ((eForBar - 1440) / 1440) * 100 : 0;
+
+  const hlMain = card.querySelector('.track-hl.main');
+  if (hlMain) { hlMain.style.left = leftPct + '%'; hlMain.style.width = widthPct + '%'; }
+  const hlWrap = card.querySelector('.track-hl.wrap');
+  if (hlWrap) { hlWrap.style.width = wrapWidthPct + '%'; hlWrap.style.display = wrapWidthPct > 0 ? 'block' : 'none'; }
+
+  const label = card.querySelector('.band-time-label');
+  if (label) label.innerHTML = minToHHMM(b.start) + '<span class="arrow">→</span>' + minToHHMM(b.end);
+  const meta = card.querySelector('.band-meta');
+  if (meta) meta.textContent = count + '名 ・ ' + fmtH(d.work) + 'h実働' + (d.night > 0 ? ' ・深夜' + fmtH(d.night) + 'h' : '');
+  const stats = card.querySelector('.band-stats');
+  if (stats) {
+    stats.innerHTML = '<span>人時: <b>' + fmtH(d.work * count) + 'h</b></span><span>基本給: <b>' + fmtYen(basePay) + '</b></span>'
+      + (nightPay > 0 ? '<span>深夜手当: <b>' + fmtYen(nightPay) + '</b></span>' : '')
+      + '<span>日額合計: <b>' + fmtYen(basePay + nightPay) + '</b></span>';
+  }
+}
+
+// ══════════════════════════ 給与設定 ══════════════════════════
+function renderSettingsTab(el, sd) {
+  const st = sd.settings;
+  const startH = normalizeStartH(sd);
+  const endH = normalizeEndH(sd);
+  const minWage = Number(st.minWage) || 1057;
+  const businessHours = st.businessHours || '';
+  const startOptions = Array.from({ length: 24 }, (_, h) => '<option value="' + h + '"' + (h === startH ? ' selected' : '') + '>' + pad2(h) + ':00</option>').join('');
+  const endOptions = Array.from({ length: 24 }, (_, h) => '<option value="' + h + '"' + (h === endH ? ' selected' : '') + '>' + pad2(h) + ':00</option>').join('');
+  el.innerHTML =
+    '<div class="panel"><div class="panel-header"><div class="panel-title">給与計算設定</div></div>'
+    + '<div class="panel-body">'
+    + '<div class="form-grid">'
+    + '<div class="form-row"><label>営業時間（表示用）</label><input type="text" id="st-business-hours" value="' + helpEsc(businessHours) + '" placeholder="例：24時間営業／7:00〜24:00"></div>'
+    + '<div class="form-row"><label>深夜割増率（%）</label><input type="number" id="st-night" value="' + st.nightRate + '"></div>'
+    + '<div class="form-row"><label>タイムライン表示：開始時刻</label><select id="st-day-start">' + startOptions + '</select></div>'
+    + '<div class="form-row"><label>タイムライン表示：終了時刻</label><select id="st-day-end">' + endOptions + '</select></div>'
+    + '<div class="form-row"><label>最低賃金（円・福岡県）</label><input type="number" id="st-min-wage" min="0" step="1" value="' + minWage + '"></div>'
+    + '</div>'
+    + '<div class="helper-text" style="margin-top:-4px"><i class="ti ti-info-circle"></i>「営業時間」は表示用のテキストです。週間タイムラインの上部に店舗名と一緒に表示されます（人件費の計算には使用しません）。</div>'
+    + '<div class="helper-text"><i class="ti ti-info-circle"></i>22:00〜翌5:00にかかる時間に対して、時間帯ごとに設定した時給へこの割増率を上乗せして計算します。</div>'
+    + '<div class="helper-text"><i class="ti ti-info-circle"></i>週間タイムラインに表示する時間の範囲です（既定値5:00〜5:00＝24時間表示）。開始と終了が同じ時刻の場合は1日まるごと表示します。終了時刻が開始時刻より前（例：開始5:00・終了2:00）の場合は翌日の2:00までを表示し、範囲外の時間帯はタイムライン上では非表示になります（下の個別カードでは引き続き編集できます）。人件費の計算結果には影響しません。</div>'
+    + '<div class="helper-text"><i class="ti ti-info-circle"></i>「最低賃金」の初期値は福岡県の現行額（時給1,057円・2025年11月16日発効分、2026年8月時点）です。新しい時間帯を追加した際の時給の初期値として使われるほか、これを下回る時給を設定すると時間帯カードに警告が表示されます。2026年秋にも改定が見込まれているため、必要に応じて更新してください。</div>'
+    + '<button class="btn btn-primary" onclick="saveSettings()"><i class="ti ti-check"></i>設定を保存</button>'
+    + '</div></div>';
+}
+window.saveSettings = function () {
+  const sd = storeData[currentStoreId];
+  sd.settings = {
+    nightRate: Number(document.getElementById('st-night').value) || 0,
+    dayStartHour: Number(document.getElementById('st-day-start').value) || 0,
+    dayEndHour: Number(document.getElementById('st-day-end').value) || 0,
+    minWage: Number(document.getElementById('st-min-wage').value) || 0,
+    businessHours: document.getElementById('st-business-hours').value.trim(),
+  };
+  persistStore(currentStoreId);
+  alert('設定を保存しました。');
+};
+
+
+// ══════════════════════════ 給与集計 ══════════════════════════
+function renderPayrollTab(el, sd) {
+  const result = calcPayroll(sd, currentYear, currentMonth);
+  const avgWage = result.totals.work > 0 ? (result.totals.basePay + result.totals.nightPay) / (result.totals.work / 60) : 0;
+
+  const rowsHtml = result.byType.map(r =>
+    '<tr><td>' + r.label + '</td>'
+    + '<td class="right">' + r.occ + '日</td>'
+    + '<td class="right">' + r.bandCount + '件</td>'
+    + '<td class="right">' + fmtH(r.personHoursPerOcc) + 'h</td>'
+    + '<td class="right">' + fmtH(r.nightPerOcc) + 'h</td>'
+    + '<td class="right">' + fmtYen(r.totalPerOcc) + '</td>'
+    + '<td class="right" style="font-weight:700">' + fmtYen(r.monthTotal) + '</td></tr>'
+  ).join('');
+
+  el.innerHTML =
+    '<div class="summary-row">'
+    + summaryCard('月間人件費合計', fmtYen(result.totals.total), currentYear + '年' + currentMonth + '月', 'value-accent')
+    + summaryCard('延べ人時', fmtH(result.totals.work) + 'h', '深夜 ' + fmtH(result.totals.night) + 'h')
+    + summaryCard('平均時給（加重）', fmtYen(avgWage), '実働時間ベース')
+    + summaryCard('深夜手当', fmtYen(result.totals.nightPay), '基本給 ' + fmtYen(result.totals.basePay))
+    + '</div>'
+    + '<div class="panel"><div class="panel-header"><div class="panel-title">平日・週末別内訳（' + currentYear + '年' + currentMonth + '月）</div>'
+    + '<div style="display:flex;gap:8px">'
+    + '<button class="btn btn-sm" onclick="exportPayrollCsv()"><i class="ti ti-download"></i>CSV出力</button>'
+    + '<button class="btn btn-sm btn-primary" onclick="exportReportPdf()"><i class="ti ti-file-text"></i>PDF資料を作成</button>'
+    + '</div></div>'
+    + '<div class="panel-body" style="padding:0; overflow-x:auto">'
+    + '<table class="data-table"><thead><tr><th>区分</th><th class="right">日数</th><th class="right">時間帯数</th><th class="right">人時/日</th><th class="right">深夜/日</th><th class="right">人件費/日</th><th class="right">月間人件費</th></tr></thead>'
+    + '<tbody>' + rowsHtml + '<tr style="font-weight:700;background:var(--surface2)"><td>合計</td><td></td><td></td><td></td><td></td><td></td>'
+    + '<td class="right">' + fmtYen(result.totals.total) + '</td></tr></tbody></table>'
+    + '</div></div>';
+}
+function summaryCard(label, value, sub, cls) {
+  return '<div class="summary-card"><div class="s-label">' + label + '</div><div class="s-value ' + (cls || '') + '">' + value + '</div><div class="s-sub">' + (sub || '') + '</div></div>';
+}
+window.exportPayrollCsv = function () {
+  const sd = storeData[currentStoreId];
+  const result = calcPayroll(sd, currentYear, currentMonth);
+  const head = ['区分', '日数', '時間帯数', '人時/日', '深夜/日', '人件費/日', '月間人件費'];
+  const lines = [head.join(',')];
+  result.byType.forEach(r => {
+    lines.push([r.label, r.occ, r.bandCount, fmtH(r.personHoursPerOcc), fmtH(r.nightPerOcc), Math.round(r.totalPerOcc), Math.round(r.monthTotal)].join(','));
+  });
+  lines.push(['合計', '', '', '', '', '', Math.round(result.totals.total)].join(','));
+  const storeName = (STORES.find(s => s.id === currentStoreId) || {}).name || '';
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = storeName + '_人件費_' + currentYear + '-' + pad2(currentMonth) + '.csv';
+  a.click();
+};
+
+// ══════════════════════════ PDF資料（シフト配置＋月次総給与） ══════════════════════════
+// 別タブ／ポップアップは使わず、このページ内に資料を組み立てて window.print() で直接印刷する
+// （別タブ方式はブラウザによって印刷時に白紙化する問題があったため）
+window.exportReportPdf = function () {
+  const sd = storeData[currentStoreId];
+  if (!sd) return;
+  const storeName = (STORES.find(s => s.id === currentStoreId) || {}).name || '';
+  const container = document.getElementById('print-report');
+  if (!container) return;
+  container.innerHTML = buildReportBodyHtml(sd, storeName);
+  document.body.classList.add('printing-report');
+  setTimeout(() => window.print(), 50); // レイアウト確定を待ってから印刷
+};
+window.addEventListener('afterprint', () => {
+  document.body.classList.remove('printing-report');
+});
+function buildReportBodyHtml(sd, storeName) {
+  const result = calcPayroll(sd, currentYear, currentMonth);
+  const avgWage = result.totals.work > 0 ? (result.totals.basePay + result.totals.nightPay) / (result.totals.work / 60) : 0;
+  const businessHours = sd.settings.businessHours || '未設定';
+  const timelineHtml = renderWeekTimeline(sd);
+  const generatedAt = new Date().toLocaleString('ja-JP');
+
+  const rowsHtml = result.byType.map(r =>
+    '<tr><td>' + r.label + '</td>'
+    + '<td class="right">' + r.occ + '日</td>'
+    + '<td class="right">' + r.bandCount + '件</td>'
+    + '<td class="right">' + fmtH(r.personHoursPerOcc) + 'h</td>'
+    + '<td class="right">' + fmtH(r.nightPerOcc) + 'h</td>'
+    + '<td class="right">' + fmtYen(r.totalPerOcc) + '</td>'
+    + '<td class="right" style="font-weight:700">' + fmtYen(r.monthTotal) + '</td></tr>'
+  ).join('');
+
+  return '<div class="report-header">'
+    + '<div class="report-title">' + helpEsc(storeName) + '　人件費資料</div>'
+    + '<div class="report-sub">対象月：' + currentYear + '年' + currentMonth + '月　／　営業時間：' + helpEsc(businessHours) + '<br>作成日時：' + generatedAt + '</div>'
+    + '</div>'
+    + '<div class="report-section-title">シフト配置（週間タイムライン・平日／週末パターン）</div>'
+    + timelineHtml
+    + '<div class="report-section-title">月次総給与（' + currentYear + '年' + currentMonth + '月）</div>'
+    + '<div class="summary-row">'
+    + summaryCard('月間人件費合計', fmtYen(result.totals.total), currentYear + '年' + currentMonth + '月', 'value-accent')
+    + summaryCard('延べ人時', fmtH(result.totals.work) + 'h', '深夜 ' + fmtH(result.totals.night) + 'h')
+    + summaryCard('平均時給（加重）', fmtYen(avgWage), '実働時間ベース')
+    + summaryCard('深夜手当', fmtYen(result.totals.nightPay), '基本給 ' + fmtYen(result.totals.basePay))
+    + '</div>'
+    + '<div class="panel"><div class="panel-body" style="padding:0; overflow-x:auto">'
+    + '<table class="data-table"><thead><tr><th>区分</th><th class="right">日数</th><th class="right">時間帯数</th><th class="right">人時/日</th><th class="right">深夜/日</th><th class="right">人件費/日</th><th class="right">月間人件費</th></tr></thead>'
+    + '<tbody>' + rowsHtml + '<tr style="font-weight:700;background:var(--surface2)"><td>合計</td><td></td><td></td><td></td><td></td><td></td>'
+    + '<td class="right">' + fmtYen(result.totals.total) + '</td></tr></tbody></table>'
+    + '</div></div>';
+}
+
+// ══════════════════════════ 3店舗比較 ══════════════════════════
+let compareWageDelta = 0; // 3店舗比較タブの時給シミュレーション用（実データは変更しない）
+function renderCompareTab(el) {
+  el.innerHTML =
+    '<div class="panel" style="margin-bottom:16px"><div class="panel-header"><div class="panel-title">時給シミュレーション</div></div>'
+    + '<div class="panel-body">'
+    + '<div class="helper-text" style="margin-bottom:10px"><i class="ti ti-info-circle"></i>全店舗・全時間帯の時給を一律で増減させた場合の人件費への影響を試算します（保存データは変更されません）。</div>'
+    + '<div style="display:flex;align-items:center;gap:14px">'
+    + '<input type="range" id="compare-wage-adjust" min="-300" max="300" step="10" value="' + compareWageDelta + '" style="flex:1" oninput="onCompareWageAdjust(this.value)">'
+    + '<span id="compare-wage-readout" style="font-family:\'DM Mono\',monospace;font-weight:700;font-size:15px;min-width:80px;text-align:right">' + (compareWageDelta >= 0 ? '+' : '') + compareWageDelta + '円</span>'
+    + '<button class="btn btn-sm" onclick="resetCompareWageAdjust()"><i class="ti ti-refresh"></i>リセット</button>'
+    + '</div>'
+    + '</div></div>'
+    + '<div id="compare-results"></div>';
+  renderCompareResults();
+}
+window.onCompareWageAdjust = function (value) {
+  compareWageDelta = Number(value) || 0;
+  const readout = document.getElementById('compare-wage-readout');
+  if (readout) readout.textContent = (compareWageDelta >= 0 ? '+' : '') + compareWageDelta + '円';
+  renderCompareResults(); // スライダー自体は再生成しないので、ドラッグ操作は途切れない
+};
+window.resetCompareWageAdjust = function () {
+  compareWageDelta = 0;
+  const slider = document.getElementById('compare-wage-adjust');
+  if (slider) slider.value = 0;
+  const readout = document.getElementById('compare-wage-readout');
+  if (readout) readout.textContent = '+0円';
+  renderCompareResults();
+};
+function renderCompareResults() {
+  const container = document.getElementById('compare-results');
+  if (!container) return;
+  const wageDelta = compareWageDelta;
+  const results = STORES.map(s => ({ store: s, result: calcPayroll(storeData[s.id] || emptyStoreData(s.id), currentYear, currentMonth, wageDelta) }));
+  const grandTotal = results.reduce((a, r) => a + r.result.totals.total, 0);
+  const maxTotal = Math.max(1, ...results.map(r => r.result.totals.total));
+
+  const barsHtml = results.map(r => {
+    const pct = Math.max(2, Math.round((r.result.totals.total / maxTotal) * 100));
+    return '<div class="compare-bar-row"><div class="compare-bar-label">' + helpEsc(r.store.name) + '</div>'
+      + '<div class="compare-bar-track"><div class="compare-bar-fill" style="width:' + pct + '%"><span>' + fmtYen(r.result.totals.total) + '</span></div></div></div>';
+  }).join('');
+
+  const tableRows = results.map(r => {
+    const t = r.result.totals;
+    const avgWage = t.work > 0 ? (t.basePay + t.nightPay) / (t.work / 60) : 0;
+    return '<tr><td>' + helpEsc(r.store.name) + '</td>'
+      + '<td class="right">' + fmtH(t.work) + 'h</td>'
+      + '<td class="right">' + fmtH(t.night) + 'h</td>'
+      + '<td class="right">' + fmtYen(avgWage) + '</td>'
+      + '<td class="right">' + fmtYen(t.basePay) + '</td>'
+      + '<td class="right">' + fmtYen(t.nightPay) + '</td>'
+      + '<td class="right" style="font-weight:700">' + fmtYen(t.total) + '</td></tr>';
+  }).join('');
+
+  const months = [];
+  for (let i = 5; i >= 0; i--) {
+    let m = currentMonth - i, y = currentYear;
+    while (m < 1) { m += 12; y--; }
+    months.push({ y, m });
+  }
+  const monthTotals = months.map(({ y, m }) => {
+    const perStore = STORES.map(s => calcPayroll(storeData[s.id] || emptyStoreData(s.id), y, m, wageDelta).totals.total);
+    return { y, m, perStore, sum: perStore.reduce((a, b) => a + b, 0) };
+  });
+  const maxMonthSum = Math.max(1, ...monthTotals.map(x => x.sum));
+  const colors = ['#2B5CE6', '#1D8A5E', '#B06A10'];
+  const trendHtml = monthTotals.map(x => {
+    const bars = x.perStore.map((v, i) => {
+      const h = Math.max(2, Math.round((v / maxMonthSum) * 110));
+      return '<div class="trend-bar" style="height:' + h + 'px; background:' + colors[i] + '" title="' + STORES[i].name + ': ' + fmtYen(v) + '"></div>';
+    }).join('');
+    return '<div class="trend-col"><div class="trend-bars">' + bars + '</div><div class="trend-label">' + x.m + '月</div></div>';
+  }).join('');
+  const legendHtml = STORES.map((s, i) => '<span style="display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:11.5px;color:var(--text3)"><span style="width:9px;height:9px;border-radius:2px;background:' + colors[i] + ';display:inline-block"></span>' + helpEsc(s.name) + '</span>').join('');
+
+  container.innerHTML =
+    '<div class="summary-row" style="grid-template-columns: repeat(3,1fr)">'
+    + summaryCard('3店舗合計 月間人件費', fmtYen(grandTotal), currentYear + '年' + currentMonth + '月' + (wageDelta !== 0 ? '（時給' + (wageDelta >= 0 ? '+' : '') + wageDelta + '円で試算）' : ''), 'value-accent')
+    + summaryCard('延べ人時合計', fmtH(results.reduce((a, r) => a + r.result.totals.work, 0)) + 'h', '')
+    + summaryCard('深夜時間合計', fmtH(results.reduce((a, r) => a + r.result.totals.night, 0)) + 'h', '')
+    + '</div>'
+    + '<div class="panel" style="margin-bottom:16px"><div class="panel-header"><div class="panel-title">店舗別 月間人件費（' + currentYear + '年' + currentMonth + '月）</div></div>'
+    + '<div class="panel-body">' + (barsHtml || '<div class="empty-state">データがありません</div>') + '</div></div>'
+    + '<div class="panel" style="margin-bottom:16px"><div class="panel-header"><div class="panel-title">直近6ヶ月 人件費推移</div></div>'
+    + '<div class="panel-body"><div class="trend-chart">' + trendHtml + '</div><div style="margin-top:8px">' + legendHtml + '</div></div></div>'
+    + '<div class="panel"><div class="panel-header"><div class="panel-title">店舗別内訳</div></div>'
+    + '<div class="panel-body" style="padding:0; overflow-x:auto">'
+    + '<table class="data-table"><thead><tr><th>店舗</th><th class="right">延べ人時</th><th class="right">深夜</th><th class="right">平均時給</th>'
+    + '<th class="right">基本給</th><th class="right">深夜手当</th><th class="right">合計</th></tr></thead>'
+    + '<tbody>' + tableRows + '<tr style="font-weight:700;background:var(--surface2)"><td>3店舗合計</td><td></td><td></td><td></td><td></td><td></td>'
+    + '<td class="right">' + fmtYen(grandTotal) + '</td></tr></tbody></table>'
+    + '</div></div>';
+}
+
+// ══════════════════════════ 初期化 ══════════════════════════
+(async function init() {
+  renderSidebar();
+  renderTopbar();
+  attachTimelineDragHandlers();
+  await loadStore(currentStoreId);
+  watchStore(currentStoreId);
+  renderContent();
+})();
+</script>
+</body>
+</html>
