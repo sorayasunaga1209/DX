@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>業務進捗シート</title>
+<title>店長確認表</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -27,22 +27,25 @@ input,textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--sof
 input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 table{border-collapse:collapse;width:100%}
 th,td{border:1.5px solid var(--line);padding:8px 10px;text-align:center;vertical-align:middle}
-th{font-size:14px;font-weight:700}
+th{font-size:15px;font-weight:700}
 td.item{text-align:left;font-weight:700;white-space:nowrap}
 table.sheet{border:0}table.sheet tr>*:first-child{border-left:0}table.sheet tr>*:last-child{border-right:0}table.sheet tr:first-child>*{border-top:0}table.sheet tr:last-child>*{border-bottom:0}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:6px;overflow:hidden}
-.seg button{font:inherit;font-size:14px;font-weight:700;border:0;background:transparent;color:var(--ink);min-height:44px;padding:0 12px;cursor:pointer}
+.seg button{font:inherit;font-size:16px;font-weight:700;border:0;background:transparent;color:var(--ink);min-height:44px;padding:0 12px;cursor:pointer}
 .seg button+button{border-left:1.5px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.seg button.no[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+.seg button[aria-pressed=true]::before{content:"✓ "}
+.seg button.no[aria-pressed=true]{background:#5a544c;color:#fff}
 tr.miss td.item,.rowcard.miss .nm{color:var(--acc)}
+tr.miss td,.rowcard.miss{outline:3px solid var(--acc);outline-offset:-3px;background:light-dark(#fdecea,#3a1f1a)}
 tr.total td{font-weight:900;font-size:17px;background:light-dark(#f4f2ee,#2a2723)}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:20px}
 .btn{font:inherit;font-weight:700;border:0;background:var(--acc);color:var(--acc-ink);min-height:48px;padding:0 28px;border-radius:6px;cursor:pointer}
 .btn[disabled]{opacity:.5;cursor:default}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);min-height:40px;padding:0 16px}
-.note{color:var(--mute);font-size:14px;margin:6px 0}
+.note{color:var(--mute);font-size:16px;margin:6px 0}
 .msg{font-weight:700}.msg.err{color:var(--acc)}
+.msg.ok{display:block;width:100%;padding:12px 14px;border:2px solid #2e7d32;color:light-dark(#2e7d32,#7bc67e);font-size:17px;background:var(--panel)}
 .tick{font-size:22px;font-weight:900;line-height:1}
 .box{display:inline-grid;place-items:center;width:28px;height:28px;border:1.5px solid var(--line)}
 .n{font-weight:900;font-size:18px}
@@ -51,7 +54,7 @@ h2{font-size:22px;line-height:1.2;margin:28px 0 10px}
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .person{font:inherit;text-align:left;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);padding:12px 14px;cursor:pointer;min-height:44px}
 .person b{display:block;font-size:17px}
-.person span{display:block;font-size:13px;color:var(--mute)}
+.person span{display:block;font-size:15px;color:var(--mute)}
 .person .sc{color:var(--ink);font-weight:700;font-size:14px;margin-top:4px}
 .person[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:-3px}
 .scroll{overflow-x:auto}
@@ -65,19 +68,25 @@ h2{font-size:22px;line-height:1.2;margin:28px 0 10px}
  .rowcard{padding:12px 14px;border-bottom:1.5px solid var(--line)}
  .rowcard:last-child{border-bottom:0}
  .rowcard .nm{font-weight:700;margin-bottom:8px}
- .rowcard .segs{display:flex;flex-wrap:wrap;gap:8px}
- th,td{padding:6px 5px}td.item{white-space:normal}th{font-size:12px}
+ .rowcard .segs{display:flex;flex-direction:column;gap:8px}
+ .rowcard .seg{display:flex;width:100%}
+ .rowcard .seg button{flex:1;font-size:16px;min-height:48px}
+ th,td{padding:6px 5px}td.item{white-space:normal}th{font-size:14px}
  .meta{grid-template-columns:5.5em minmax(0,1fr)}
+ h1{font-size:clamp(24px,6vw,46px)}
+ header .wrap{padding-top:16px}
 }
+.onesheet+.onesheet{margin-top:28px;padding-top:4px;border-top:3px double var(--line)}
+@media print{.onesheet{break-before:page}.onesheet+.onesheet{border-top:0;margin-top:0}}
 @media print{header,nav,.bar,.noprint{display:none!important}body{background:#fff;color:#000}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
- <h1>業務進捗シート</h1>
+ <h1>店長確認表</h1>
  <nav role="tablist">
   <button role="tab" id="tab-answer" aria-selected="true" data-view="answer">回答する</button>
-  <button role="tab" id="tab-results" aria-selected="false" data-view="results">結果</button>
+  <button role="tab" id="tab-results" aria-selected="false" data-view="results">結果（本部用）</button>
  </nav>
 </div></header>
 
@@ -92,10 +101,10 @@ h2{font-size:22px;line-height:1.2;margin:28px 0 10px}
   <div class="panel desk"><table class="sheet" id="grid"></table></div>
   <div class="panel mobile-only" id="cards"></div>
   <div class="panel meta" style="grid-template-columns:7em minmax(0,1fr)">
-   <label for="memo">備考</label><div><textarea id="memo" rows="3"></textarea></div>
+   <label for="memo">メモ<br>（なくてもOK）</label><div><textarea id="memo" rows="3"></textarea></div>
   </div>
   <div class="bar">
-   <p class="msg" id="msg" role="status"></p>
+   <p class="msg" id="msg" role="status">準備中…</p>
    <button class="btn" id="send" disabled>送信する</button>
   </div>
  </section>
@@ -112,9 +121,14 @@ h2{font-size:22px;line-height:1.2;margin:28px 0 10px}
   <div id="rbody" hidden>
    <div class="bar noprint" style="margin-top:0"><span class="note">管理者でログイン中</span><button class="btn ghost" id="logout" type="button">ログアウト</button></div>
    <h2 id="rtitle">全体の集計</h2>
-   <p class="note">各欄の数字はその欄を選んだ人数。いちばん下の合計は「できる」「やっている」の延べ数です。</p>
+   <p class="note">各欄の数字はその欄を選んだ人数。いちばん下は、それぞれの欄の合計です。</p>
    <div class="panel scroll"><table class="sheet" id="sum"></table></div>
    <h2>回答者ごとのシート</h2>
+   <div class="bar noprint" style="margin:0 0 12px">
+    <button class="btn ghost" id="showAll" type="button" aria-pressed="false">全員のシートを一括表示</button>
+    <button class="btn ghost" id="printAll" type="button" hidden>印刷する</button>
+   </div>
+   <div id="allsheets" hidden></div>
    <div class="people" id="people"></div>
    <div id="one" hidden>
     <h2 id="onetitle"></h2>
@@ -126,6 +140,10 @@ h2{font-size:22px;line-height:1.2;margin:28px 0 10px}
  </section>
 </main>
 
+<script>
+// 10秒たっても準備できないとき（Firebase を読み込めない等）に知らせる
+setTimeout(function(){var m=document.getElementById('msg');if(m&&m.textContent==='準備中…'){m.textContent='読み込めませんでした。ページを開きなおしてください。';m.className='msg err'}},10000);
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -218,21 +236,31 @@ document.addEventListener('click',e=>{
   const i=+b.dataset.i;ans[i][b.dataset.k]=b.dataset.v==='1';sync(i);check();
 });
 function missing(){return ITEMS.map((_,i)=>i).filter(i=>ans[i].can===null||ans[i].doing===null)}
+let sentBefore=false;   // この端末から前に送ったことがあるか
+function setSendLabel(){$('send').textContent=sentBefore?'もう一度送信する（直す）':'送信する'}
 function check(){
   const m=missing(),ok=$('store').value.trim()&&$('name').value.trim();
   $('send').disabled=!ready;
   if(!ready)return;
-  say(m.length?`あと ${m.length} 項目`:(ok?'送信できます':'店舗と店長名を入力してください'));
+  if(m.length)say(`まだ選んでいない項目が あと ${m.length} 項目`);
+  else if(!ok)say('店舗と店長名を書いてください');
+  else say(sentBefore?'前に送った内容が入っています。直すときは選びなおして「送信する」を押してください。':'送信できます');
 }
-function say(t,err){$('msg').textContent=t;$('msg').className='msg'+(err?' err':'')}
+function say(t,kind){$('msg').textContent=t;$('msg').className='msg'+(kind===true||kind==='err'?' err':kind==='ok'?' ok':'')}
 $('store').addEventListener('input',check);$('name').addEventListener('input',check);
 
 $('send').addEventListener('click',async()=>{
   const m=missing();
-  if(!$('store').value.trim()||!$('name').value.trim()){say('店舗と店長名を入力してください',true);return}
+  if(!$('store').value.trim()||!$('name').value.trim()){
+    say('店舗と店長名を書いてください',true);
+    $(!$('store').value.trim()?'store':'name').focus();return;
+  }
   if(m.length){
     for(const i of m)for(const r of document.querySelectorAll(`[data-row="${i}"]`))r.classList.add('miss');
-    say(`未選択の項目があります：${m.map(i=>ITEMS[i]).join('、')}`,true);return;
+    say(`まだ選んでいない項目が ${m.length} 項目 あります（赤い枠の所）`,true);
+    const first=[...document.querySelectorAll(`[data-row="${m[0]}"]`)].find(r=>r.offsetParent!==null);
+    if(first)first.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    return;
   }
   $('send').disabled=true;say('送信中…');
   const d=new Date();
@@ -240,8 +268,12 @@ $('send').addEventListener('click',async()=>{
     date:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,
     at:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`,
     can:ans.map(a=>a.can),doing:ans.map(a=>a.doing)};
-  try{await setDoc(doc(db,COL,rid),data);say('送信しました。内容を直したいときは、もう一度送信すると上書きされます。')}
-  catch(err){console.error(err);say('送信できませんでした。通信に失敗したか、データベースの設定がまだです。',true)}
+  try{
+    await setDoc(doc(db,COL,rid),data);
+    sentBefore=true;setSendLabel();
+    say(`✓ 送信できました（${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}）。直したいときは、選びなおして もう一度「送信する」を押してください。前の内容と入れかわります。`,'ok');
+  }
+  catch(err){console.error(err);say('送れませんでした。電波のよい所で、もう一度「送信する」を押してください。',true)}
   $('send').disabled=false;
 });
 
@@ -250,10 +282,12 @@ let all=[],picked=null,unsub=null;
 function sheetRows(cellsFor,totalCells){
   return '<tr><th>項目</th><th>できる</th><th>できない</th><th>やっている</th><th>やっていない</th></tr>'+
     ITEMS.map((t,i)=>`<tr><td class="item">${esc(t)}</td>${cellsFor(i).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')+
-    `<tr class="total"><td class="item">合計</td><td>${totalCells[0]}</td><td></td><td>${totalCells[1]}</td><td></td></tr>`;
+    `<tr class="total"><td class="item">合計</td>${totalCells.map(c=>`<td>${c}</td>`).join('')}</tr>`;
 }
 const num=v=>`<span class="n${v?'':' zero'}">${v}</span>`;
-const tick=on=>`<span class="box">${on?'<span class="tick">✓</span>':''}</span>`;
+const tick=(on,neg)=>`<span class="box">${on?`<span class="tick"${neg?' style="color:var(--acc)"':''}>✓</span>`:''}</span>`;
+// 回答（can/doing の配列）を [できる,できない,やっている,やっていない] の数に
+const count4=r=>[(r.can||[]).filter(v=>v===true).length,(r.can||[]).filter(v=>v===false).length,(r.doing||[]).filter(v=>v===true).length,(r.doing||[]).filter(v=>v===false).length];
 function drawResults(){
   if(!all.length){$('rmsg').textContent='まだ回答がありません。';$('rbody').hidden=false;$('sum').innerHTML='';$('people').innerHTML='';$('one').hidden=true;$('rtitle').textContent='全体の集計（0名）';return}
   $('rmsg').textContent='';$('rbody').hidden=false;
@@ -263,24 +297,44 @@ function drawResults(){
     if(r.can?.[i]===true)c[i][0]++;else if(r.can?.[i]===false)c[i][1]++;
     if(r.doing?.[i]===true)c[i][2]++;else if(r.doing?.[i]===false)c[i][3]++;
   });
-  const tc=c.reduce((s,x)=>s+x[0],0),td=c.reduce((s,x)=>s+x[2],0),of=ITEMS.length*n;
+  const of=ITEMS.length*n;
   $('rtitle').textContent=`全体の集計（${n}名）`;
-  $('sum').innerHTML=sheetRows(i=>c[i].map(num),[`${tc} / ${of}`,`${td} / ${of}`]);
+  $('sum').innerHTML=sheetRows(i=>c[i].map(num),[0,1,2,3].map(k=>`${c.reduce((s,x)=>s+x[k],0)} / ${of}`));
   $('people').innerHTML=all.map((r,k)=>{
     const a=(r.can||[]).filter(v=>v===true).length,b=(r.doing||[]).filter(v=>v===true).length;
     return `<button class="person" data-p="${k}" aria-pressed="${picked===r.id}"><b>${esc(r.name)}</b><span>${esc(r.store)}・${esc(r.at||r.date)}</span><span class="sc">できる ${a}/${ITEMS.length}　やっている ${b}/${ITEMS.length}</span></button>`;
   }).join('');
   drawOne();
+  drawAll();
 }
+// 1人分のシート（一括表示用）
+function sheetHtml(r){
+  const d=r.date?r.date.split('-'):null;
+  return `<article class="onesheet"><h2>${esc(r.name)} さんのシート</h2>`+
+    `<div class="panel meta"><span class="k">店舗</span><div>${esc(r.store)}</div><span class="k">店長名</span><div>${esc(r.name)}</div><span class="k">記入日</span><div>${d?`${+d[0]}年${+d[1]}月${+d[2]}日`:''}</div></div>`+
+    `<div class="panel scroll"><table class="sheet">${sheetRows(i=>[tick(r.can?.[i]===true),tick(r.can?.[i]===false,true),tick(r.doing?.[i]===true),tick(r.doing?.[i]===false,true)],count4(r).map(v=>`${v} / ${ITEMS.length}`))}</table></div>`+
+    `<div class="panel meta"><span class="k">メモ</span><div>${esc(r.memo)||'<span class="note">なし</span>'}</div></div></article>`;
+}
+let showAll=false;
+function drawAll(){
+  $('showAll').setAttribute('aria-pressed',String(showAll));
+  $('showAll').textContent=showAll?'一括表示をやめる':'全員のシートを一括表示';
+  $('printAll').hidden=!showAll;
+  $('allsheets').hidden=!showAll;
+  $('people').hidden=showAll;
+  if(showAll){$('one').hidden=true;$('allsheets').innerHTML=all.map(sheetHtml).join('')}
+  else $('allsheets').innerHTML='';
+}
+$('showAll').addEventListener('click',()=>{showAll=!showAll;picked=null;drawResults()});
+$('printAll').addEventListener('click',()=>window.print());
 function drawOne(){
   const r=all.find(x=>x.id===picked);
   $('one').hidden=!r;if(!r)return;
   const d=r.date?r.date.split('-'):null;
   $('onetitle').textContent=`${r.name} さんのシート`;
   $('onemeta').innerHTML=`<span class="k">店舗</span><div>${esc(r.store)}</div><span class="k">店長名</span><div>${esc(r.name)}</div><span class="k">記入日</span><div>${d?`${+d[0]}年${+d[1]}月${+d[2]}日`:''}</div>`;
-  const a=(r.can||[]).filter(v=>v===true).length,b=(r.doing||[]).filter(v=>v===true).length;
-  $('onetable').innerHTML=sheetRows(i=>[tick(r.can?.[i]===true),tick(r.can?.[i]===false),tick(r.doing?.[i]===true),tick(r.doing?.[i]===false)],[`${a} / ${ITEMS.length}`,`${b} / ${ITEMS.length}`]);
-  $('onememo').innerHTML=`<span class="k">備考</span><div>${esc(r.memo)||'<span class="note">なし</span>'}</div>`;
+  $('onetable').innerHTML=sheetRows(i=>[tick(r.can?.[i]===true),tick(r.can?.[i]===false,true),tick(r.doing?.[i]===true),tick(r.doing?.[i]===false,true)],count4(r).map(v=>`${v} / ${ITEMS.length}`));
+  $('onememo').innerHTML=`<span class="k">メモ</span><div>${esc(r.memo)||'<span class="note">なし</span>'}</div>`;
 }
 $('people').addEventListener('click',e=>{
   const b=e.target.closest('.person');if(!b)return;
@@ -300,7 +354,7 @@ function openResults(){
   unsub=onSnapshot(collection(db,COL),s=>{
     all=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>String(y.at||'').localeCompare(String(x.at||'')));
     drawResults();
-  },err=>{console.error(err);unsub=null;$('rmsg').textContent='結果を読み込めませんでした（データベースの設定がまだの可能性があります）。'});
+  },err=>{console.error(err);unsub=null;$('rmsg').textContent='結果を読み込めませんでした。ページを開きなおしてください。'});
 }
 $('adminLogin').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -319,11 +373,11 @@ $('logout').addEventListener('click',async()=>{
 let loginP=null;
 function ensureAnswerLogin(){return loginP||(loginP=doAnswerLogin().finally(()=>{loginP=null}))}
 async function doAnswerLogin(){
-  
+  // 合言葉はなし（2026-12-14 ユーザー指示「合言葉機能を消して」）。回答はログインなしで送れる
   ready=true;
   try{
     const s=await getDoc(doc(db,COL,rid));
-    if(s.exists()){const r=s.data();
+    if(s.exists()){const r=s.data();sentBefore=true;setSendLabel();
       $('store').value=r.store||'';$('name').value=r.name||'';$('memo').value=r.memo||'';
       ITEMS.forEach((_,i)=>{ans[i].can=r.can?.[i]??null;ans[i].doing=r.doing?.[i]??null;sync(i)});
     }
@@ -343,7 +397,6 @@ window.addEventListener('hashchange',()=>show(location.hash==='#results'?'result
 drawForm();
 say('準備中…');
 try{await auth.authStateReady()}catch(e){}
-
 show(location.hash==='#results'?'results':'answer');
 </script>
 </body>
