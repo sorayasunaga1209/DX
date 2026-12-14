@@ -343,7 +343,7 @@ window.addEventListener('hashchange',()=>show(location.hash==='#results'?'result
 drawForm();
 say('準備中…');
 try{await auth.authStateReady()}catch(e){}
-ready=true;
+
 show(location.hash==='#results'?'results':'answer');
 </script>
 </body>
