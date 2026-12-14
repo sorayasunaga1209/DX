@@ -734,7 +734,7 @@
   #wish-time-pop .wtp-actions { display:flex; gap:8px; justify-content:space-between; margin-top:10px; }
 
 </style>
-<meta name="app-version" content="2026-12-11">
+<meta name="app-version" content="2026-12-15">
 </head>
 <body>
 
@@ -747,6 +747,37 @@
         <div class="login-logo-sub" id="login-store-label">読み込み中...</div>
       </div>
     </div>
+
+    <!-- 希望表の出し方（説明動画）2026-12-14 ユーザー指示「シフト提出方法説明動画を最初のページにつけて」 -->
+    <button type="button" id="howto-video-btn" onclick="openHowtoVideo()"
+      style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;padding:10px 12px;border-radius:10px;border:1.5px solid #2563eb;background:#eff6ff;color:#1d4ed8;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">
+      <i class="ti ti-player-play-filled" style="font-size:18px"></i>希望表の出し方（説明動画・2分半）
+    </button>
+    <div id="howto-video-ov" onclick="if(event.target===this)closeHowtoVideo()"
+      style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:12px">
+      <div style="background:#000;border-radius:12px;max-width:440px;width:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#111;color:#fff;font-size:13px;font-weight:700">
+          <span>希望表の出し方</span>
+          <button type="button" onclick="closeHowtoVideo()" style="background:none;border:none;color:#fff;font-size:20px;line-height:1;cursor:pointer;padding:2px 6px">✕</button>
+        </div>
+        <video id="howto-video" controls playsinline preload="none" style="width:100%;max-height:calc(100vh - 80px);background:#000;display:block"
+          onerror="document.getElementById('howto-video-err').style.display='block'"></video>
+        <div id="howto-video-err" style="display:none;padding:12px;color:#fff;font-size:12px;background:#111">動画を読み込めませんでした。時間をおいてもう一度開いてください。</div>
+      </div>
+    </div>
+    <script>
+      function openHowtoVideo() {
+        const ov = document.getElementById('howto-video-ov'), v = document.getElementById('howto-video');
+        document.getElementById('howto-video-err').style.display = 'none';
+        if (!v.getAttribute('src')) v.setAttribute('src', 'kibou_dashikata.mp4');
+        ov.style.display = 'flex';
+        const p = v.play(); if (p && p.catch) p.catch(() => {});
+      }
+      function closeHowtoVideo() {
+        const v = document.getElementById('howto-video'); v.pause();
+        document.getElementById('howto-video-ov').style.display = 'none';
+      }
+    </script>
 
     <div class="login-tabs">
       <button type="button" class="login-tab active" id="login-tab-staff" onclick="setLoginMode('staff')">
@@ -800,6 +831,28 @@
 
     <!-- 管理者ログイン -->
     <div id="login-admin-panel" style="display:none">
+    <!-- 店長：名前ボタン → ピンパッドで4桁（2026-12-15） -->
+    <div id="mgr-name-list" style="margin-bottom:12px"></div>
+    <div id="mgr-pin-area" style="display:none;margin-bottom:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <button type="button" onclick="cancelMgrPin()" style="background:none;border:none;color:var(--text2);font-size:13px;cursor:pointer;padding:4px 0;font-family:inherit">‹ 名前を選び直す</button>
+        <b id="mgr-pin-name" style="font-size:15px"></b>
+      </div>
+      <div style="text-align:center;font-size:12px;color:var(--text2);margin-bottom:8px">暗証番号（4桁）</div>
+      <div id="mgr-pin-dots" style="display:flex;justify-content:center;gap:14px;margin-bottom:6px"></div>
+      <div id="mgr-pin-status" style="text-align:center;font-size:12px;color:var(--text3);height:16px;margin-bottom:6px"></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:270px;margin:0 auto">
+        <button type="button" class="pin-key" onclick="pinKey(1)">1</button><button type="button" class="pin-key" onclick="pinKey(2)">2</button><button type="button" class="pin-key" onclick="pinKey(3)">3</button>
+        <button type="button" class="pin-key" onclick="pinKey(4)">4</button><button type="button" class="pin-key" onclick="pinKey(5)">5</button><button type="button" class="pin-key" onclick="pinKey(6)">6</button>
+        <button type="button" class="pin-key" onclick="pinKey(7)">7</button><button type="button" class="pin-key" onclick="pinKey(8)">8</button><button type="button" class="pin-key" onclick="pinKey(9)">9</button>
+        <span></span><button type="button" class="pin-key" onclick="pinKey(0)">0</button><button type="button" class="pin-key" onclick="pinKey('del')" aria-label="1文字消す">⌫</button>
+      </div>
+      <style>.pin-key{height:54px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:22px;font-weight:700;cursor:pointer;font-family:inherit;touch-action:manipulation}.pin-key:active{background:var(--surface2)}</style>
+    </div>
+    <div id="owner-login-link" style="display:none;text-align:center;margin-bottom:10px">
+      <a href="javascript:void(0)" onclick="showOwnerLogin()" style="font-size:11px;color:var(--text3)">オーナー（ID・パスワード）で入る</a>
+    </div>
+    <div id="owner-login-box">
     <div class="login-group">
       <label class="login-label">ログインID</label>
       <input class="login-input" id="login-id" type="text"
@@ -824,8 +877,9 @@
     </button>
 
     <!-- 開発用ログインボタンとパスワードの表示は 2026-11-20 に削除（ユーザー指示） -->
+    </div><!-- /owner-login-box -->
     </div>
-    <div data-app-version style="margin-top:14px;font-size:10px;color:var(--text3);text-align:center;font-family:'DM Mono',monospace">ver. 2026-12-11</div>
+    <div data-app-version style="margin-top:14px;font-size:10px;color:var(--text3);text-align:center;font-family:'DM Mono',monospace">ver. 2026-12-15</div>
   </div>
 </div>
 
@@ -838,7 +892,7 @@
         <div>
           <div class="logo-text">シフトマネージャー</div>
           <div class="logo-sub">コンビニ向けシフト管理</div>
-          <div class="logo-sub" data-app-version style="font-family:'DM Mono',monospace">ver. 2026-12-11</div>
+          <div class="logo-sub" data-app-version style="font-family:'DM Mono',monospace">ver. 2026-12-15</div>
         </div>
       </div>
       <div class="store-selector" style="padding:0;border:none;background:none">
@@ -937,6 +991,7 @@
     <div class="nav-item admin-only-nav"><i class="ti ti-building"></i>全店舗一覧</div>
     <div class="nav-item admin-only-nav"><i class="ti ti-settings"></i>設定</div>
     <div class="nav-item admin-only-nav" onclick="runAuthBulkSync()" title="全店舗のスタッフのログイン用の鍵をそろえる"><i class="ti ti-key"></i>ログインの鍵をそろえる</div>
+    <div class="nav-item admin-only-nav" onclick="openMgrSettings()" title="管理者（店長）の名前と暗証番号（オーナーだけ）"><i class="ti ti-users"></i>管理者の名簿</div>
     <div class="nav-item" onclick="resetAllData()" style="color:var(--red-text)" id="reset-nav" title="データをリセット">
       <i class="ti ti-database-x"></i>データリセット
     </div>
@@ -1716,7 +1771,17 @@ function staffAuthPw(pw) { return 'sm-' + String(pw == null || pw === '' ? '1234
 function loginListDoc(storeId) { return doc(db, 'stores', storeId, 'data', 'loginList'); }
 function authIndexDoc(storeId) { return doc(db, 'stores', storeId, 'data', 'authIndex'); }
 function memberDoc(uid) { return doc(db, 'members', uid); }
-function isAdminAuth() { return !!(auth.currentUser && auth.currentUser.email === ADMIN_EMAIL); }
+// 管理者（店長）を名前ごとに（2026-12-15 ユーザー指示「管理者ごとに見れる範囲を今後変えたい」）
+// オーナー＝今までの admin@（ID・パスワード）。店長＝ mgr.{key}.v{版}@…、パスワードは 4桁の暗証番号から staffAuthPw で作る
+// stores/_common/data/adminList … ログイン画面の名前ボタン用（name・key・v。だれでも読める）
+// stores/_common/data/adminIndex … key → uid（管理者だけ）／ admins/{uid} … {name,key,v,scope}（ルールが「管理者か」を判断する）
+function isOwnerAuth() { return !!(auth.currentUser && auth.currentUser.email === ADMIN_EMAIL); }
+let mgrUid = null;   // ログイン中の店長アカウント（admins/{uid} があることを確かめたもの）
+function isAdminAuth() { return isOwnerAuth() || !!(auth.currentUser && mgrUid && auth.currentUser.uid === mgrUid); }
+function mgrAuthEmail(key, v) { return `mgr.${key}.v${v || 1}${AUTH_MAIL}`.toLowerCase(); }
+function adminListDoc()  { return doc(db, 'stores', '_common', 'data', 'adminList'); }
+function adminIndexDoc() { return doc(db, 'stores', '_common', 'data', 'adminIndex'); }
+function adminDoc(uid)   { return doc(db, 'admins', uid); }
 function authErrMsg(e) {
   const c = (e && e.code) || '';
   if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return 'パスワードが正しくありません。';
@@ -4397,14 +4462,20 @@ function renderCreate() {
     // 段の区切り線（右端の「確定」ボタン列は 2026-11-18 ユーザー指示で削除。確定・解除はバーをタップ）
     let laneLines = '';
     for (let k = 1; k < totalLanes; k++) laneLines += `<div style="position:absolute;left:0;right:0;top:${k * ROW_H}px;border-top:1px solid ${C_GRID_H};pointer-events:none"></div>`;
+    // 営業時間にだれも確定していない時間を赤で（希望だけ・空き枠は数えない。応援は数える）2026-12-15
+    const coveredIv = [];
+    wishers.forEach(w => (w._show || []).forEach(sh => { if (sh._conf) { const df = defTime(sh.slot); coveredIv.push([timeToSlot(sh.start || df.s), timeToSlot(sh.end || df.e) || TL_SLOTS]); } }));
+    helpData.filter(h => !h.frame && (h.dateKey ? h.dateKey === actualDate : h.di === di)).forEach(h => coveredIv.push([timeToSlot(h.start), timeToSlot(h.end) || TL_SLOTS]));
+    const gapHtml = noStaffGapHtml(noStaffRanges(coveredIv), SW, !wishers.length);
     if (wishers.length) rows = `<div style="display:flex;background:${D_BG}">
         <div style="flex:1;position:relative;height:${ROW_H * totalLanes}px;overflow:hidden">
-          ${bg}${laneLines}${bars}
+          ${bg}${gapHtml}${laneLines}${bars}
         </div>
       </div>`;
 
     if (!wishers.length) {
-      rows = `<div style="padding:10px 12px;font-size:11px;color:${D_MUTE};background:${D_BG}">この日の希望・確定はありません。「＋スタッフ追加」で手動追加できます。</div>`;
+      rows = `<div style="display:flex;background:${D_BG}"><div style="flex:1;position:relative;height:${ROW_H}px;overflow:hidden">${bg}${gapHtml}
+        <div style="position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;font-size:11px;font-weight:700;color:#991B1B;pointer-events:none">この日の希望・確定はありません。「＋スタッフ追加」で手動追加できます。</div></div></div>`;
     }
 
     const confCount = wishers.filter(w => dayRec[w.name]).length;
@@ -5953,7 +6024,249 @@ function setLoginMode(mode) {
   document.getElementById('login-tab-admin').classList.toggle('active', !isStaff);
   document.getElementById('login-error').style.display = 'none';
   document.getElementById('login-error-text').textContent = 'IDまたはパスワードが正しくありません。';
+  if (!isStaff) loadMgrButtons();
 }
+
+// ─── 店長ログイン：名前ボタン → ピンパッドで4桁（2026-12-15）──────────────
+const PIN_FAIL_KEY = 'shiftManager.pinFail';
+const PIN_MAX_FAIL = 5, PIN_LOCK_MIN = 30;
+let mgrList = [];        // ログイン画面の名前ボタン
+let mgrPick = null;      // 選んだ店長 {key,name,v}
+let mgrPin = '';
+function pinFailInfo() { try { return JSON.parse(localStorage.getItem(PIN_FAIL_KEY)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } }
+function pinLockedMin() { const ms = (pinFailInfo().until || 0) - Date.now(); return ms > 0 ? Math.ceil(ms / 60000) : 0; }
+function pinFailed() {
+  const f = pinFailInfo(); f.n = (f.n || 0) + 1;
+  if (f.n >= PIN_MAX_FAIL) { f.until = Date.now() + PIN_LOCK_MIN * 60000; f.n = 0; }
+  try { localStorage.setItem(PIN_FAIL_KEY, JSON.stringify(f)); } catch (e) {}
+  return f;
+}
+function pinClearFail() { try { localStorage.removeItem(PIN_FAIL_KEY); } catch (e) {} }
+
+async function loadMgrButtons() {
+  const box = document.getElementById('mgr-name-list');
+  if (!box) return;
+  box.innerHTML = '<div style="font-size:12px;color:var(--text3);text-align:center;padding:8px">読み込み中…</div>';
+  try { const sn = await getDoc(adminListDoc()); mgrList = sn.exists() ? (sn.data().list || []).filter(m => m && m.key && m.name) : []; }
+  catch (e) { mgrList = []; }
+  renderMgrButtons();
+}
+function renderMgrButtons() {
+  const box = document.getElementById('mgr-name-list');
+  const owner = document.getElementById('owner-login-box');
+  const link = document.getElementById('owner-login-link');
+  if (!box) return;
+  if (!mgrList.length) {
+    box.innerHTML = '';
+    if (owner) owner.style.display = '';
+    if (link) link.style.display = 'none';
+    return;
+  }
+  box.innerHTML = '<div style="font-size:12px;color:var(--text2);margin-bottom:8px">名前を選んでください</div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+    + mgrList.map((m, i) => `<button type="button" onclick="pickMgr(${i})" style="padding:12px 6px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">${helpEsc(m.name)}</button>`).join('')
+    + '</div>';
+  if (owner) owner.style.display = 'none';
+  if (link) link.style.display = '';
+}
+function showOwnerLogin() {
+  const owner = document.getElementById('owner-login-box');
+  if (owner) owner.style.display = owner.style.display === 'none' ? '' : 'none';
+}
+function pickMgr(i) {
+  mgrPick = mgrList[i] || null; mgrPin = '';
+  if (!mgrPick) return;
+  document.getElementById('login-error').style.display = 'none';
+  document.getElementById('mgr-name-list').style.display = 'none';
+  document.getElementById('mgr-pin-area').style.display = '';
+  document.getElementById('mgr-pin-name').textContent = mgrPick.name + ' さん';
+  renderPinDots();
+  const m = pinLockedMin();
+  if (m) showLoginError(`${PIN_MAX_FAIL}回まちがえたため、この端末ではあと${m}分ログインできません。`);
+}
+function cancelMgrPin() {
+  mgrPick = null; mgrPin = '';
+  document.getElementById('mgr-pin-area').style.display = 'none';
+  document.getElementById('mgr-name-list').style.display = '';
+  document.getElementById('login-error').style.display = 'none';
+}
+function renderPinDots() {
+  const el = document.getElementById('mgr-pin-dots');
+  if (!el) return;
+  el.innerHTML = [0, 1, 2, 3].map(i => `<span style="width:16px;height:16px;border-radius:50%;border:2px solid var(--accent, #2563eb);background:${i < mgrPin.length ? 'var(--accent, #2563eb)' : 'transparent'};display:inline-block"></span>`).join('');
+}
+let mgrPinBusy = false;
+function pinKey(k) {
+  if (mgrPinBusy || !mgrPick) return;
+  if (k === 'del') { mgrPin = mgrPin.slice(0, -1); renderPinDots(); return; }
+  if (mgrPin.length >= 4) return;
+  mgrPin += String(k); renderPinDots();
+  if (mgrPin.length === 4) setTimeout(submitMgrPin, 120);
+}
+async function submitMgrPin() {
+  if (!mgrPick || mgrPin.length !== 4 || mgrPinBusy) return;
+  const lock = pinLockedMin();
+  if (lock) { showLoginError(`${PIN_MAX_FAIL}回まちがえたため、この端末ではあと${lock}分ログインできません。`); mgrPin = ''; renderPinDots(); return; }
+  mgrPinBusy = true;
+  const pin = mgrPin;
+  document.getElementById('mgr-pin-status').textContent = '確認中…';
+  try {
+    try { await signInWithEmailAndPassword(auth, mgrAuthEmail(mgrPick.key, mgrPick.v), staffAuthPw(pin)); }
+    catch (e) {
+      const bad = /invalid-credential|wrong-password|user-not-found|invalid-login/.test((e && e.code) || '');
+      if (bad) {
+        const f = pinFailed();
+        showLoginError(f.until > Date.now() ? `${PIN_MAX_FAIL}回まちがえたため、この端末では${PIN_LOCK_MIN}分ログインできません。`
+          : `暗証番号がちがいます（あと${PIN_MAX_FAIL - f.n}回まちがえると${PIN_LOCK_MIN}分止まります）`);
+      } else showLoginError(authErrMsg(e));
+      return;
+    }
+    const uid = auth.currentUser && auth.currentUser.uid;
+    let a = null;
+    try { const sn = await getDoc(adminDoc(uid)); a = sn.exists() ? sn.data() : null; } catch (e) {}
+    if (!a) { try { await signOut(auth); } catch (e) {} showLoginError('管理者として登録されていません。オーナーに確認してください。'); return; }
+    pinClearFail();
+    mgrUid = uid;
+    currentUser = { id: 'mgr.' + mgrPick.key, pw: '', role: 'admin', name: a.name || mgrPick.name, staffIndex: -1, mgrKey: mgrPick.key, scope: a.scope || 'all' };
+    const s = readLoginSession();
+    const sid = (s && s.role === 'admin' && STORES.some(st => st.id === s.storeId)) ? s.storeId : currentStoreId;
+    await switchStore(sid);
+    document.getElementById('login-screen').style.display = 'none';
+    cancelMgrPin();
+    applyRole();
+  } finally {
+    mgrPin = ''; renderPinDots(); mgrPinBusy = false;
+    const st = document.getElementById('mgr-pin-status'); if (st) st.textContent = '';
+  }
+}
+// パソコンのキーボードでも数字を打てる
+document.addEventListener('keydown', e => {
+  const area = document.getElementById('mgr-pin-area');
+  if (!area || area.style.display === 'none' || document.getElementById('login-screen').style.display === 'none') return;
+  if (/^[0-9]$/.test(e.key)) { pinKey(e.key); e.preventDefault(); }
+  else if (e.key === 'Backspace') { pinKey('del'); e.preventDefault(); }
+  else if (e.key === 'Escape') cancelMgrPin();
+});
+
+// ─── 管理者（店長）の名簿：オーナーだけが作る・直す（2026-12-15）──────────
+async function readMgrDocs() {
+  const [ls, ix] = await Promise.all([getDoc(adminListDoc()), getDoc(adminIndexDoc())]);
+  return { list: ls.exists() ? (ls.data().list || []) : [], index: ix.exists() ? Object.assign({}, ix.data().uids || {}) : {} };
+}
+async function writeMgrDocs(list, index) {
+  await setDoc(adminListDoc(), { list: list.map(m => ({ key: m.key, name: m.name, v: m.v || 1 })), at: new Date().toISOString() });
+  await setDoc(adminIndexDoc(), { uids: index, at: new Date().toISOString() });
+}
+function validPin(p) { return /^[0-9]{4}$/.test(String(p || '')); }
+async function openMgrSettings() {
+  if (!isOwnerAuth()) { alert('管理者の名簿は、オーナー（admin の ID・パスワード）でログインしたときだけ直せます。'); return; }
+  closeMgrSettings();
+  const ov = document.createElement('div');
+  ov.id = 'mgr-settings-ov';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:10040;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:12px';
+  ov.innerHTML = `<div style="background:var(--surface);color:var(--text);border-radius:14px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:16px">管理者（店長）の名簿</b>
+      <button class="btn btn-sm" onclick="closeMgrSettings()">✕ 閉じる</button></div>
+    <div style="font-size:12px;color:var(--text3);line-height:1.6;margin-bottom:12px">ここに入れた人は、ログイン画面の「管理者」で名前を押して、4桁の暗証番号で入れます。いまは全員、オーナーと同じ範囲（全店舗）が見られます。</div>
+    <div id="mgr-set-list" style="margin-bottom:14px">読み込み中…</div>
+    <div style="border-top:1px solid var(--border);padding-top:12px">
+      <b style="font-size:13px">新しく追加</b>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <input id="mgr-new-name" class="form-input" placeholder="名前（例：山田）" style="flex:1;min-width:120px">
+        <input id="mgr-new-pin" class="form-input" placeholder="暗証番号4桁" inputmode="numeric" maxlength="4" style="width:110px">
+        <button class="btn btn-sm btn-primary" onclick="addMgr()">追加</button>
+      </div>
+      <div id="mgr-set-msg" style="font-size:12px;margin-top:8px;color:var(--text2)"></div>
+    </div></div>`;
+  ov.addEventListener('click', e => { if (e.target === ov) closeMgrSettings(); });
+  document.body.appendChild(ov);
+  renderMgrSettings();
+}
+function closeMgrSettings() { const ov = document.getElementById('mgr-settings-ov'); if (ov) ov.remove(); }
+async function renderMgrSettings() {
+  const box = document.getElementById('mgr-set-list');
+  if (!box) return;
+  let d;
+  try { d = await readMgrDocs(); } catch (e) { box.textContent = '読み込めませんでした：' + (e.message || e); return; }
+  if (!d.list.length) { box.innerHTML = '<div style="font-size:13px;color:var(--text3)">まだだれもいません。</div>'; return; }
+  box.innerHTML = d.list.map(m => `<div style="display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--border)">
+      <span style="flex:1;font-weight:700">${helpEsc(m.name)}</span>
+      <button class="btn btn-sm" onclick="renameMgr('${m.key}')">名前</button>
+      <button class="btn btn-sm" onclick="changeMgrPin('${m.key}')">暗証番号</button>
+      <button class="btn btn-sm" style="color:var(--red-text)" onclick="removeMgr('${m.key}')">外す</button></div>`).join('');
+}
+function mgrMsg(t, bad) { const el = document.getElementById('mgr-set-msg'); if (el) { el.textContent = t; el.style.color = bad ? 'var(--red-text)' : 'var(--text2)'; } }
+// アカウントを作って admins/{uid} を書く。uid を返す
+async function makeMgrAccount(key, v, pin, name) {
+  const uid = await createStaffAccount(mgrAuthEmail(key, v), staffAuthPw(pin));
+  if (!uid) throw new Error('アカウントを作れませんでした');
+  await setDoc(adminDoc(uid), { name, key, v, scope: 'all', at: new Date().toISOString() });
+  return uid;
+}
+async function addMgr() {
+  if (!isOwnerAuth()) return;
+  const name = (document.getElementById('mgr-new-name').value || '').trim();
+  const pin = (document.getElementById('mgr-new-pin').value || '').trim();
+  if (!name) { mgrMsg('名前を入れてください。', true); return; }
+  if (!validPin(pin)) { mgrMsg('暗証番号は数字4桁にしてください。', true); return; }
+  mgrMsg('追加しています…');
+  try {
+    const d = await readMgrDocs();
+    if (d.list.some(m => m.name === name)) { mgrMsg('同じ名前の人がもういます。', true); return; }
+    const key = randomKey();
+    const uid = await makeMgrAccount(key, 1, pin, name);
+    d.list.push({ key, name, v: 1 }); d.index[key] = uid;
+    await writeMgrDocs(d.list, d.index);
+    document.getElementById('mgr-new-name').value = ''; document.getElementById('mgr-new-pin').value = '';
+    mgrMsg(`${name} さんを追加しました。`);
+    renderMgrSettings();
+  } catch (e) { mgrMsg('追加できませんでした：' + (e.message || e), true); }
+}
+async function renameMgr(key) {
+  if (!isOwnerAuth()) return;
+  const d = await readMgrDocs();
+  const m = d.list.find(x => x.key === key); if (!m) return;
+  const name = (prompt('新しい名前', m.name) || '').trim();
+  if (!name || name === m.name) return;
+  if (d.list.some(x => x.name === name)) { alert('同じ名前の人がもういます。'); return; }
+  m.name = name;
+  try {
+    if (d.index[key]) await setDoc(adminDoc(d.index[key]), { name }, { merge: true });
+    await writeMgrDocs(d.list, d.index); mgrMsg('名前を変えました。'); renderMgrSettings();
+  } catch (e) { mgrMsg('変えられませんでした：' + (e.message || e), true); }
+}
+async function changeMgrPin(key) {
+  if (!isOwnerAuth()) return;
+  const d = await readMgrDocs();
+  const m = d.list.find(x => x.key === key); if (!m) return;
+  const pin = (prompt(`${m.name} さんの新しい暗証番号（数字4桁）`, '') || '').trim();
+  if (!pin) return;
+  if (!validPin(pin)) { alert('暗証番号は数字4桁にしてください。'); return; }
+  mgrMsg('変えています…');
+  try {
+    const v = (m.v || 1) + 1;   // 新しい版のアカウントを作り、古い版は管理者から外す
+    const uid = await makeMgrAccount(key, v, pin, m.name);
+    const old = d.index[key];
+    m.v = v; d.index[key] = uid;
+    await writeMgrDocs(d.list, d.index);
+    if (old && old !== uid) { try { await deleteDoc(adminDoc(old)); } catch (e) {} }
+    mgrMsg(`${m.name} さんの暗証番号を変えました。`); renderMgrSettings();
+  } catch (e) { mgrMsg('変えられませんでした：' + (e.message || e), true); }
+}
+async function removeMgr(key) {
+  if (!isOwnerAuth()) return;
+  const d = await readMgrDocs();
+  const m = d.list.find(x => x.key === key); if (!m) return;
+  if (!confirm(`${m.name} さんを管理者から外しますか？\n外すと、その人は管理者でログインできなくなります。`)) return;
+  try {
+    const uid = d.index[key];
+    d.list = d.list.filter(x => x.key !== key); delete d.index[key];
+    await writeMgrDocs(d.list, d.index);
+    if (uid) { try { await deleteDoc(adminDoc(uid)); } catch (e) {} }
+    mgrMsg(`${m.name} さんを外しました。`); renderMgrSettings();
+  } catch (e) { mgrMsg('外せませんでした：' + (e.message || e), true); }
+}
+Object.assign(window, { pickMgr, cancelMgrPin, pinKey, showOwnerLogin, openMgrSettings, closeMgrSettings, addMgr, renameMgr, changeMgrPin, removeMgr });
 
 function fillLoginStores() {
   const sel = document.getElementById('login-store');
@@ -6117,6 +6430,15 @@ async function bootApp() {
     const sid = (s && s.role === 'admin' && STORES.some(st => st.id === s.storeId)) ? s.storeId : currentStoreId;
     currentUser = { id:'admin', pw:'', role:'admin', name:'管理者', staffIndex:-1 };
     await switchStore(sid);
+  } else if (/^mgr\./.test(u.email || '')) {
+    // 店長（2026-12-15）：admins/{uid} が残っていれば管理者として戻る
+    let a = null;
+    try { const sn = await getDoc(adminDoc(u.uid)); a = sn.exists() ? sn.data() : null; } catch (e) {}
+    if (!a) { try { await signOut(auth); } catch (e) {} clearLoginSession(); return; }
+    mgrUid = u.uid;
+    const sid = (s && s.role === 'admin' && STORES.some(st => st.id === s.storeId)) ? s.storeId : currentStoreId;
+    currentUser = { id: 'mgr.' + a.key, pw: '', role: 'admin', name: a.name || '管理者', staffIndex: -1, mgrKey: a.key, scope: a.scope || 'all' };
+    await switchStore(sid);
   } else {
     let m = null;
     try { const sn = await getDoc(memberDoc(u.uid)); m = sn.exists() ? sn.data() : null; } catch (e) {}
@@ -6134,13 +6456,14 @@ window.bootApp = bootApp;
 
 // ログアウト前に「だれでログイン中か」を見せて確認する
 function confirmLogout() {
-  const who = currentUser ? (currentUser.role === 'admin' ? '管理者' : `${currentUser.name} さん`) : '';
+  const who = currentUser ? (currentUser.role === 'admin' ? (currentUser.mgrKey ? `${currentUser.name}（管理者）` : '管理者') : `${currentUser.name} さん`) : '';
   if (!confirm(`いま「${who}」でログインしています。\nログアウトしますか？`)) return;
   doLogout();
 }
 
 function doLogout() {
   currentUser = null;
+  mgrUid = null;
   clearLoginSession();
   closeProfileKey();
   stopHiresAlert();
@@ -6433,6 +6756,42 @@ function ensureAdjustData() {
   }
 }
 
+// ─── 営業時間にだれもいない時間を赤で塗る（2026-12-15 ユーザー指示）──────────
+// 営業時間＝その店の区分（ヘルプ以外）の標準時間を合わせた範囲（築城基地 7〜21時、ほかの店は24時間）
+function businessSlotMask() {
+  const m = Array(TL_SLOTS).fill(false);
+  getCurrentSlots().forEach(sl => {
+    if (sl.key === 'help' || sl.key === 'off') return;
+    const def = getDefaultTimes(sl.key);
+    const ss = timeToSlot(def.start); let es = timeToSlot(def.end);
+    if (ss < 0) return;
+    if (es <= ss) es = TL_SLOTS;
+    for (let s = ss; s < es && s < TL_SLOTS; s++) m[s] = true;
+  });
+  return m;
+}
+// covered：[[開始スロット, 終了スロット], …]（勤務する人。空き枠は入れない）→ だれもいない営業時間の [[ss,es], …]
+function noStaffRanges(covered) {
+  const m = businessSlotMask();
+  (covered || []).forEach(([ss, es]) => { if (!(es > ss)) es = TL_SLOTS; for (let s = Math.max(0, ss); s < es && s < TL_SLOTS; s++) m[s] = false; });
+  const out = []; let st = -1;
+  for (let s = 0; s <= TL_SLOTS; s++) {
+    if (s < TL_SLOTS && m[s]) { if (st < 0) st = s; }
+    else if (st >= 0) { out.push([st, s]); st = -1; }
+  }
+  return out;
+}
+// 赤い塗りつぶし（バーの後ろ・タップは通す）
+function noStaffGapHtml(ranges, SW, noLabel) {
+  return (ranges || []).map(([ss, es]) => {
+    const L = slotToX(ss, SW), W = slotSpanW(ss, es, SW);
+    return '<div class="tl-nostaff" title="だれもいない時間 ' + slotToTime(ss) + '〜' + slotToTime(es) + '" style="position:absolute;top:0;bottom:0;left:' + L + 'px;width:' + W + 'px;'
+      + 'background:rgba(220,38,38,0.30);box-shadow:inset 0 0 0 1.5px rgba(220,38,38,0.75);z-index:0;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden">'
+      + (W >= 64 && !noLabel ? '<span style="font-size:9px;font-weight:800;color:#991B1B;background:rgba(255,255,255,0.85);padding:0 3px;white-space:nowrap">人がいない ' + slotToTime(ss).replace(/^0/, '') + '-' + slotToTime(es).replace(/^0/, '') + '</span>' : '')
+      + '</div>';
+  }).join('');
+}
+
 function getDefaultTimes(slotKey) {
   // 単一情報源 SLOT_DEFS に委譲（旧コードは夜番が 22:00〜02:00 になっていた不具合を修正）
   return getSlotTime(slotKey);
@@ -6560,8 +6919,8 @@ function renderAdjust() {
         +   '<div onpointerdown="startPaletteDrag(event,\'frame\',-1,' + di + ')" title="空き枠：タイムラインへドラッグで追加（タップでも追加できます）" style="touch-action:none;-webkit-user-select:none;margin-top:3px;font-size:9px;font-weight:800;color:#7A3B06;background:repeating-linear-gradient(45deg, rgba(234,88,12,0.45) 0 4px, rgba(234,88,12,0) 4px 8px), #F2C200;border:1px solid #B45309;padding:2px 4px;cursor:grab;user-select:none;line-height:1.2;white-space:nowrap"><span style="background:#FEF3C7;padding:0 3px">⋮枠</span></div>'
         + '</div>'
         + '<div class="tl-droptrack" data-di="' + di + '" data-sw="' + SW + '" style="flex:1;position:relative;height:' + (ROW_H+2*PAD) + 'px;overflow:hidden">'
-        +   bg
-        +   '<div style="position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;font-size:11px;color:var(--text3);pointer-events:none">この日の確定シフトはありません（名簿からドラッグで追加できます）</div>'
+        +   bg + noStaffGapHtml(noStaffRanges([]), SW, true)
+        +   '<div style="position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;font-size:11px;color:#991B1B;font-weight:700;pointer-events:none">この日の確定シフトはありません（名簿からドラッグで追加できます）</div>'
         + '</div>'
         + '</div>';
       return;
@@ -6696,7 +7055,7 @@ function renderAdjust() {
         +   '<div onpointerdown="startPaletteDrag(event,\'frame\',-1,' + di + ')" title="空き枠：タイムラインへドラッグで追加（タップでも追加できます）" style="touch-action:none;-webkit-user-select:none;margin-top:3px;font-size:9px;font-weight:800;color:#7A3B06;background:repeating-linear-gradient(45deg, rgba(234,88,12,0.45) 0 4px, rgba(234,88,12,0) 4px 8px), #F2C200;border:1px solid #B45309;padding:2px 4px;cursor:grab;user-select:none;line-height:1.2;white-space:nowrap"><span style="background:#FEF3C7;padding:0 3px">⋮枠</span></div>'
       + '</div>'
       + '<div class="tl-droptrack" data-di="' + di + '" data-sw="' + SW + '" style="flex:1;position:relative;height:' + AREA_H + 'px;overflow:hidden">'
-      + bg + bars
+      + bg + noStaffGapHtml(noStaffRanges(workers.filter(w => !w.frame).map(w => [w._ss, w._es])), SW) + bars
       + '</div></div>';
   });
 
@@ -7277,7 +7636,7 @@ async function renderPublish() {
           ${LAND ? '' : `<span style="font-size:${fitG.phone ? 13 : 15}px;font-weight:700;color:var(--text);font-family:'DM Mono',monospace;line-height:1.1">${day.d}</span>`}
           <span style="${LAND ? 'display:none;' : ''}margin-top:${LAND ? 0 : 3}px;font-size:9px;font-weight:600;color:var(--text3);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:${LAND ? '0 6px' : '1px 7px'}">${workers.filter(w => !w.frame).length}名${workers.some(w => w.frame) ? '＋空き' + workers.filter(w => w.frame).length : ''}</span>
         </div>
-        <div style="flex:1;padding:3px 0">${rows}</div>
+        <div style="flex:1;padding:3px 0;position:relative">${noStaffGapHtml(noStaffRanges(workers.filter(w => !w.frame).map(w => [w._ss, w._es])), SW)}${rows}</div>
       </div>`;
     });
 
