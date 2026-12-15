@@ -147,7 +147,7 @@ table.rank tr.top td{background:light-dark(#fbf3e4,#2f2a20)}
     <p class="msg" id="msg1" role="status"></p>
     <button class="btn" id="toAnswer" type="button">次へ（回答する）</button>
    </div>
-   <p class="note" style="margin:28px 0 0;font-size:12px;opacity:.75">※賞与査定の参考に致します。</p>
+   <p class="note" style="margin:28px 0 0;font-size:12px;opacity:.75"><span id="periodNow"></span><br>※賞与査定の参考に致します。</p>
   </div>
   <!-- 段階2：回答する -->
   <div id="step-answer" hidden>
@@ -177,6 +177,10 @@ table.rank tr.top td{background:light-dark(#fbf3e4,#2f2a20)}
   <p class="msg" id="rmsg" role="status"></p>
   <div id="rbody" hidden>
    <div class="bar noprint" style="margin-top:0"><span class="note">管理者でログイン中</span><button class="btn ghost" id="logout" type="button">ログアウト</button></div>
+   <div class="bar noprint" style="margin:0 0 8px;justify-content:flex-start;align-items:center">
+    <label for="period" style="font-weight:700">見る回</label>
+    <select id="period" style="font:inherit;font-size:16px;padding:6px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)"></select>
+   </div>
    <div class="bar noprint" style="margin:0 0 4px;justify-content:flex-start">
     <button class="btn ghost" id="printSummary" type="button">集計とランキングを印刷（A4）</button>
     <button class="btn" id="pdfAll" type="button">全部をPDFで保存（スマホはこちら・1人1枚）</button>
@@ -189,7 +193,7 @@ table.rank tr.top td{background:light-dark(#fbf3e4,#2f2a20)}
    <div class="panel scroll"><table class="sheet" id="sum"></table></div>
    </div>
    <div id="rankBlock">
-   <h2>ランキング</h2>
+   <h2 id="rankTitle">ランキング</h2>
    <p class="note">「できる」と「やっている」の合計が多い順。合計が同じなら同じ順位です。</p>
    <div class="panel scroll"><table class="sheet rank" id="rank"></table></div>
    </div>
@@ -253,6 +257,20 @@ let rid=localStorage.getItem(RID_KEY);
 if(!rid){rid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'');localStorage.setItem(RID_KEY,rid)}
 
 $('today').textContent=ymd(new Date())+'（自動）';
+
+// ── 夏・冬の回（2026-12-15 ユーザー「夏冬と年2回します。記録保存を整理して」）──
+// 1〜6月の回答＝その年の「夏」、7〜12月＝その年の「冬」。保存は「端末番号_回」（例 …_2026w）なので、
+// 次の回に送っても前の回の記録は消えない。前の回の記録は結果画面で回を選べば見られる
+function periodOf(dateStr){
+  const [y,m]=String(dateStr||'').split('-').map(Number);
+  if(!y||!m)return {key:'unknown',label:'日付なし'};
+  return m<=6?{key:`${y}s`,label:`${y}年 夏`}:{key:`${y}w`,label:`${y}年 冬`};
+}
+const periodLabel=k=>{const m=/^(\d{4})([sw])$/.exec(k);return m?`${m[1]}年 ${m[2]==='s'?'夏':'冬'}`:'日付なし'};
+const _t=new Date();
+const NOW_P=periodOf(`${_t.getFullYear()}-${pad(_t.getMonth()+1)}-01`);
+let saveId=rid+'_'+NOW_P.key;   // 今回の保存先（前の版で同じ回に送っていたら、その番号を使い続ける）
+$('periodNow').textContent=`今回は「${NOW_P.label}」の分です`;
 
 const isAdmin=()=>auth.currentUser&&auth.currentUser.email===ADMIN_EMAIL;
 const signedOk=()=>auth.currentUser&&(auth.currentUser.email===ADMIN_EMAIL||auth.currentUser.email===APPS_EMAIL);
@@ -353,12 +371,12 @@ $('send').addEventListener('click',async()=>{
   }
   $('send').disabled=true;say('送信中…');
   const d=new Date();
-  const data={store:$('store').value.trim(),name:$('name').value.trim(),memo:$('memo').value.trim(),
+  const data={period:NOW_P.key,store:$('store').value.trim(),name:$('name').value.trim(),memo:$('memo').value.trim(),
     date:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,
     at:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`,
     can:ans.map(a=>a.can),doing:ans.map(a=>a.doing)};
   try{
-    await setDoc(doc(db,COL,rid),data);
+    await setDoc(doc(db,COL,saveId),data);
     sentBefore=true;setSendLabel();
     say(`✓ 送信できました（${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}）。直したいときは、選びなおして もう一度「送信する」を押してください。前の内容と入れかわります。`,'ok');
   }
@@ -367,7 +385,17 @@ $('send').addEventListener('click',async()=>{
 });
 
 /* --- 結果（管理者だけ） --- */
-let all=[],picked=null,unsub=null;
+let allRaw=[],all=[],picked=null,unsub=null,viewP=null;   // all＝選んでいる回（夏／冬）の回答だけ
+const pOf=r=>r.period||periodOf(r.date).key;
+function drawPeriodSelect(){
+  const keys=[...new Set(allRaw.map(pOf))];
+  if(!keys.includes(NOW_P.key))keys.push(NOW_P.key);
+  keys.sort().reverse();
+  if(!viewP||!keys.includes(viewP))viewP=allRaw.some(r=>pOf(r)===NOW_P.key)?NOW_P.key:keys[0];
+  $('period').innerHTML=keys.map(k=>`<option value="${k}"${k===viewP?' selected':''}>${esc(periodLabel(k))}（${allRaw.filter(r=>pOf(r)===k).length}名）</option>`).join('');
+  all=allRaw.filter(r=>pOf(r)===viewP);
+}
+$('period').addEventListener('change',e=>{viewP=e.target.value;picked=null;drawPeriodSelect();drawResults()});
 function sheetRows(cellsFor,totalCells){
   return '<tr><th>項目</th><th>できる</th><th>できない</th><th>やっている</th><th>やっていない</th></tr>'+
     ITEMS.map((t,i)=>`<tr><td class="item">${esc(t)}</td>${cellsFor(i).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')+
@@ -378,7 +406,7 @@ const tick=(on,neg)=>`<span class="box">${on?`<span class="tick"${neg?' style="c
 // 回答（can/doing の配列）を [できる,できない,やっている,やっていない] の数に
 const count4=r=>[(r.can||[]).filter(v=>v===true).length,(r.can||[]).filter(v=>v===false).length,(r.doing||[]).filter(v=>v===true).length,(r.doing||[]).filter(v=>v===false).length];
 function drawResults(){
-  if(!all.length){$('rmsg').textContent='まだ回答がありません。';$('rbody').hidden=false;$('sum').innerHTML='';$('rank').innerHTML='';$('people').innerHTML='';$('one').hidden=true;$('rtitle').textContent='全体の集計（0名）';return}
+  if(!all.length){$('rmsg').textContent='まだ回答がありません。';$('rbody').hidden=false;$('sum').innerHTML='';$('rank').innerHTML='';$('people').innerHTML='';$('one').hidden=true;$('rtitle').textContent=`${periodLabel(viewP)}　全体の集計（0名）`;$('rmsg').textContent=`${periodLabel(viewP)}の回答はまだありません。`;return}
   $('rmsg').textContent='';$('rbody').hidden=false;
   const n=all.length;
   const c=ITEMS.map(()=>[0,0,0,0]);
@@ -387,7 +415,8 @@ function drawResults(){
     if(r.doing?.[i]===true)c[i][2]++;else if(r.doing?.[i]===false)c[i][3]++;
   });
   const of=ITEMS.length*n;
-  $('rtitle').textContent=`全体の集計（${n}名）`;
+  $('rtitle').textContent=`${periodLabel(viewP)}　全体の集計（${n}名）`;
+  $('rankTitle').textContent=`${periodLabel(viewP)}　ランキング`;
   $('sum').innerHTML=sheetRows(i=>c[i].map(num),[0,1,2,3].map(k=>`${c.reduce((s,x)=>s+x[k],0)} / ${of}`));
   $('people').innerHTML=all.map((r,k)=>{
     const a=(r.can||[]).filter(v=>v===true).length,b=(r.doing||[]).filter(v=>v===true).length;
@@ -424,7 +453,7 @@ $('printOne').addEventListener('click',e=>isPhone()?makePdf('one',e.currentTarge
 // 1人分のシート（一括表示用）
 function sheetHtml(r){
   const d=r.date?r.date.split('-'):null;
-  return `<article class="onesheet"><h2>${esc(r.name)} さんのシート</h2>`+
+  return `<article class="onesheet"><h2>${esc(r.name)} さんのシート（${esc(periodLabel(pOf(r)))}）</h2>`+
     `<div class="panel meta"><span class="k">店舗</span><div>${esc(r.store)}</div><span class="k">名前</span><div>${esc(r.name)}</div><span class="k">記入日</span><div>${d?`${+d[0]}年${+d[1]}月${+d[2]}日`:''}</div></div>`+
     `<div class="panel scroll"><table class="sheet">${sheetRows(i=>[tick(r.can?.[i]===true),tick(r.can?.[i]===false,true),tick(r.doing?.[i]===true),tick(r.doing?.[i]===false,true)],count4(r).map(v=>`${v} / ${ITEMS.length}`))}</table></div>`+
     `<div class="panel meta"><span class="k">メモ</span><div>${esc(r.memo)||'<span class="note">なし</span>'}</div></div></article>`;
@@ -469,7 +498,7 @@ async function makePdf(kind,btnEl){
     const pdf=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
     const PW=210,PH=297,M=12,W=PW-M*2,H=PH-M*2;
     // ページの中身：集計 → ランキング → 1人ずつ
-    const rankPage={html:`<h2>ランキング（${all.length}名）</h2><div class="panel"><table class="sheet rank">${$('rank').innerHTML}</table></div>`,fit:false};
+    const rankPage={html:`<h2>${esc(periodLabel(viewP))}　ランキング（${all.length}名）</h2><div class="panel"><table class="sheet rank">${$('rank').innerHTML}</table></div>`,fit:false};
     const sumPage={html:`<h2>${esc($('rtitle').textContent)}</h2><div class="panel"><table class="sheet">${$('sum').innerHTML}</table></div>`,fit:true};
     const sheetPages=list=>list.map(r=>({html:sheetHtml(r),fit:true}));
     const pick=all.find(x=>x.id===picked);
@@ -498,7 +527,7 @@ async function makePdf(kind,btnEl){
         }
       }
     }
-    const d=new Date(),fn=`店長確認表${kind==='rank'?'_ランキング':kind==='summary'?'_集計':kind==='sheets'?'_全員のシート':kind==='one'&&pick?'_'+pick.name:''}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.pdf`;
+    const d=new Date(),fn=`店長確認表_${periodLabel(viewP).replace(/\s/g,"")}${kind==='rank'?'_ランキング':kind==='summary'?'_集計':kind==='sheets'?'_全員のシート':kind==='one'&&pick?'_'+pick.name:''}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.pdf`;
     pdf.save(fn);
   }catch(e){
     console.error(e);alert('PDFを作れませんでした。電波のよい所でもう一度お試しください。');
@@ -512,7 +541,7 @@ function drawOne(){
   const r=all.find(x=>x.id===picked);
   $('one').hidden=!r;if(!r)return;
   const d=r.date?r.date.split('-'):null;
-  $('onetitle').textContent=`${r.name} さんのシート`;
+  $('onetitle').textContent=`${r.name} さんのシート（${periodLabel(pOf(r))}）`;
   $('onemeta').innerHTML=`<span class="k">店舗</span><div>${esc(r.store)}</div><span class="k">名前</span><div>${esc(r.name)}</div><span class="k">記入日</span><div>${d?`${+d[0]}年${+d[1]}月${+d[2]}日`:''}</div>`;
   $('onetable').innerHTML=sheetRows(i=>[tick(r.can?.[i]===true),tick(r.can?.[i]===false,true),tick(r.doing?.[i]===true),tick(r.doing?.[i]===false,true)],count4(r).map(v=>`${v} / ${ITEMS.length}`));
   $('onememo').innerHTML=`<span class="k">メモ</span><div>${esc(r.memo)||'<span class="note">なし</span>'}</div>`;
@@ -533,8 +562,8 @@ function openResults(){
   if(unsub)return;
   $('rmsg').textContent='読み込み中…';
   unsub=onSnapshot(collection(db,COL),s=>{
-    all=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>String(y.at||'').localeCompare(String(x.at||'')));
-    drawResults();
+    allRaw=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>String(y.at||'').localeCompare(String(x.at||'')));
+    drawPeriodSelect();drawResults();
   },err=>{console.error(err);unsub=null;$('rmsg').textContent='結果を読み込めませんでした。ページを開きなおしてください。'});
 }
 $('adminLogin').addEventListener('submit',async e=>{
@@ -546,7 +575,7 @@ $('adminLogin').addEventListener('submit',async e=>{
 });
 $('logout').addEventListener('click',async()=>{
   if(unsub){unsub();unsub=null}
-  await signOut(auth);all=[];picked=null;
+  await signOut(auth);allRaw=[];all=[];picked=null;
   openResults();
 });
 
@@ -557,7 +586,19 @@ async function doAnswerLogin(){
   // 合言葉はなし（2026-12-14 ユーザー指示「合言葉機能を消して」）。回答はログインなしで送れる
   ready=true;
   try{
-    const s=await getDoc(doc(db,COL,rid));
+    // 今回（夏／冬）の回答を探す。2026-12-15 より前の回答は番号だけ（rid）で保存されている
+    let s=await getDoc(doc(db,COL,saveId));
+    if(!s.exists()){
+      const old=await getDoc(doc(db,COL,rid));
+      if(old.exists()){
+        const o=old.data();
+        if((o.period||periodOf(o.date).key)===NOW_P.key){s=old;saveId=rid}
+        else{ // 前の回の回答：店舗と名前だけ入れておく
+          if(!$('store').value.trim())$('store').value=o.store||'';
+          if(!$('name').value.trim())$('name').value=o.name||'';
+        }
+      }
+    }
     if(s.exists()){const r=s.data();sentBefore=true;setSendLabel();
       // 前に送った名前は、まだ何も書いていない欄にだけ入れる（読み込み中に書いた分は消さない）
       if(!$('store').value.trim())$('store').value=r.store||'';
