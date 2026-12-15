@@ -416,8 +416,11 @@ function printAs(kind){
   window.print();
 }
 window.addEventListener('afterprint',()=>{delete document.body.dataset.print});
-$('printSummary').addEventListener('click',()=>printAs('summary'));
-$('printOne').addEventListener('click',()=>printAs('one'));
+// スマホ（iPhone など）は画面の幅のまま印刷して A4 に引きのばすので、1人分が紙からはみ出して2枚に分かれる。
+// そのため、スマホでは印刷ボタンも「1ページずつ作った PDF」で保存する（2026-12-15）
+const isPhone=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<820;
+$('printSummary').addEventListener('click',e=>isPhone()?makePdf('summary',e.currentTarget):printAs('summary'));
+$('printOne').addEventListener('click',e=>isPhone()?makePdf('one',e.currentTarget):printAs('one'));
 // 1人分のシート（一括表示用）
 function sheetHtml(r){
   const d=r.date?r.date.split('-'):null;
@@ -445,16 +448,17 @@ function printWithAllSheets(kind){
   printAs(kind);
 }
 window.addEventListener('afterprint',()=>{drawAll();drawOne()});
-$('printAll').addEventListener('click',()=>printWithAllSheets('sheets'));
-$('printEverything').addEventListener('click',()=>printWithAllSheets('all'));
+$('printAll').addEventListener('click',e=>isPhone()?makePdf('sheets',e.currentTarget):printWithAllSheets('sheets'));
+$('printEverything').addEventListener('click',e=>isPhone()?makePdf('all',e.currentTarget):printWithAllSheets('all'));
 
 // ── PDF を作る（2026-12-15 ユーザー「スマホで印刷すると名前とシートが2枚に分かれる」「全部印刷できるPDFがほしい」）──
 // スマホの印刷は機種で崩れるので、1ページずつ画像にして A4 の PDF を自分で作る（1人分は必ず1枚）
 function loadScript(src){return new Promise((ok,ng)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ng(new Error('読み込めませんでした'));document.head.appendChild(s)})}
 // kind：'all'＝集計・ランキング・全員のシート／'rank'＝ランキングだけ
-async function makePdf(kind){
+//       'sheets'＝全員のシート／'summary'＝集計とランキング／'one'＝選んだ1人（スマホの印刷ボタンから）
+async function makePdf(kind,btnEl){
   if(!all.length){alert('まだ回答がありません。');return}
-  const btn=$(kind==='rank'?'pdfRank':'pdfAll'),label=btn.textContent;btn.disabled=true;btn.textContent='PDFを作っています…';
+  const btn=btnEl||$(kind==='rank'?'pdfRank':'pdfAll'),label=btn.textContent;btn.disabled=true;btn.textContent='PDFを作っています…';
   const work=document.createElement('div');
   work.style.cssText='position:fixed;left:-20000px;top:0;width:760px;padding:0;background:#fff;color:#000;color-scheme:light;--panel:#fff;--ink:#000;--line:#000;--mute:#333;--bg:#fff;--soft:#999';
   document.body.appendChild(work);
@@ -466,11 +470,12 @@ async function makePdf(kind){
     const PW=210,PH=297,M=12,W=PW-M*2,H=PH-M*2;
     // ページの中身：集計 → ランキング → 1人ずつ
     const rankPage={html:`<h2>ランキング（${all.length}名）</h2><div class="panel"><table class="sheet rank">${$('rank').innerHTML}</table></div>`,fit:false};
-    const pages=kind==='rank'?[rankPage]:[
-      {html:`<h2>${esc($('rtitle').textContent)}</h2><div class="panel"><table class="sheet">${$('sum').innerHTML}</table></div>`,fit:true},
-      rankPage,
-      ...all.map(r=>({html:sheetHtml(r),fit:true}))
-    ];
+    const sumPage={html:`<h2>${esc($('rtitle').textContent)}</h2><div class="panel"><table class="sheet">${$('sum').innerHTML}</table></div>`,fit:true};
+    const sheetPages=list=>list.map(r=>({html:sheetHtml(r),fit:true}));
+    const pick=all.find(x=>x.id===picked);
+    const pages=kind==='rank'?[rankPage]:kind==='summary'?[sumPage,rankPage]:kind==='sheets'?sheetPages(all):
+      kind==='one'?sheetPages(pick?[pick]:[]):[sumPage,rankPage,...sheetPages(all)];
+    if(!pages.length)throw new Error('対象がありません');
     let first=true;
     for(let n=0;n<pages.length;n++){
       btn.textContent=`PDFを作っています… ${n+1} / ${pages.length}`;
@@ -493,7 +498,7 @@ async function makePdf(kind){
         }
       }
     }
-    const d=new Date(),fn=`店長確認表${kind==='rank'?'_ランキング':''}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.pdf`;
+    const d=new Date(),fn=`店長確認表${kind==='rank'?'_ランキング':kind==='summary'?'_集計':kind==='sheets'?'_全員のシート':kind==='one'&&pick?'_'+pick.name:''}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.pdf`;
     pdf.save(fn);
   }catch(e){
     console.error(e);alert('PDFを作れませんでした。電波のよい所でもう一度お試しください。');
