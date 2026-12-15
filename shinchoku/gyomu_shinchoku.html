@@ -100,6 +100,8 @@ table.rank tr.top td{background:light-dark(#fbf3e4,#2f2a20)}
  table.rank tr.top td{background:#fff}
  body[data-print=summary] #allsheets,body[data-print=summary] #one{display:none!important}
  body[data-print=summary] #rankBlock{break-before:page}
+ body[data-print=summary] #sumBlock,body[data-print=all] #sumBlock{break-before:page}
+ body[data-print=sheets] #missBlock,body[data-print=one] #missBlock{display:none!important}
  body[data-print=sheets] #sumBlock,body[data-print=sheets] #rankBlock{display:none!important}
  body[data-print=sheets] .onesheet:first-child{break-before:auto}
  /* 1人分（名前・店舗・表・メモ）を必ず1枚に収める（2026-12-15「提出者とシートが分裂」） */
@@ -187,6 +189,7 @@ table.rank tr.top td{background:light-dark(#fbf3e4,#2f2a20)}
     <button class="btn" id="pdfRank" type="button">ランキングをPDFで保存</button>
     <button class="btn ghost" id="printEverything" type="button">全部まとめて印刷（集計・ランキング・全員のシート）</button>
    </div>
+   <div id="missBlock"></div>
    <div id="sumBlock">
    <h2 id="rtitle">全体の集計</h2>
    <p class="note">各欄の数字はその欄を選んだ人数。いちばん下は、それぞれの欄の合計です。</p>
@@ -405,7 +408,39 @@ const num=v=>`<span class="n${v?'':' zero'}">${v}</span>`;
 const tick=(on,neg)=>`<span class="box">${on?`<span class="tick"${neg?' style="color:var(--acc)"':''}>✓</span>`:''}</span>`;
 // 回答（can/doing の配列）を [できる,できない,やっている,やっていない] の数に
 const count4=r=>[(r.can||[]).filter(v=>v===true).length,(r.can||[]).filter(v=>v===false).length,(r.doing||[]).filter(v=>v===true).length,(r.doing||[]).filter(v=>v===false).length];
+// ── 未提出の人（2026-12-16 ユーザー「未提出者リストを1ページ目に」）──
+// 社員台帳の名簿（stores/_common/data/employeeLedger の rows）と、選んでいる回の回答を名前で照らし合わせる
+const NO_ANSWER_NEEDED=['安永英二','安永空'];   // 回答しなくてよい人（2026-12-16 ユーザー）
+let ledgerRows=null;
+const normName=s=>String(s||'').replace(/[（(].*?[)）]/g,'').replace(/[\s　]/g,'')
+  .replace(/[濵濱]/g,'浜').replace(/[齊齋斉]/g,'斎').replace(/髙/g,'高').replace(/﨑/g,'崎').replace(/邊|邉/g,'辺');
+function nameMatches(ledgerName,answerName){
+  const a=normName(ledgerName),b=normName(answerName);
+  if(!a||!b)return false;
+  if(a===b)return true;
+  return a.length<=2&&b.startsWith(a);   // 名簿が苗字だけの人（例：藤田）
+}
+async function loadLedger(){
+  try{const s=await getDoc(doc(db,'stores','_common','data','employeeLedger'));ledgerRows=s.exists()?(s.data().rows||[]):[]}
+  catch(e){console.error(e);ledgerRows=[]}
+  drawMissing();
+}
+function missingPeople(){
+  if(!ledgerRows)return null;
+  return ledgerRows.filter(p=>p&&p.name&&!NO_ANSWER_NEEDED.includes(normName(p.name))&&!all.some(r=>nameMatches(p.name,r.name)));
+}
+function drawMissing(){
+  const m=missingPeople();
+  if(!m){$('missBlock').innerHTML='<p class="note">名簿を読み込み中…</p>';return}
+  const target=ledgerRows.filter(p=>p&&p.name&&!NO_ANSWER_NEEDED.includes(normName(p.name))).length;
+  $('missBlock').innerHTML=`<h2>${esc(periodLabel(viewP))}　未提出の人（${m.length}名／対象${target}名）</h2>`+
+    (m.length?`<div class="panel"><table class="sheet"><tr><th style="width:3em">No.</th><th>名前</th><th>区分</th></tr>`+
+      m.map((p,i)=>`<tr><td>${i+1}</td><td class="item">${esc(p.name)}</td><td>${esc(p.kind||'')}</td></tr>`).join('')+`</table></div>`
+      :'<p class="note">全員が提出しました。</p>')+
+    `<p class="note">社員台帳の名簿と名前で照らし合わせています（回答しなくてよい人：${NO_ANSWER_NEEDED.join('・')}）。</p>`;
+}
 function drawResults(){
+  drawMissing();
   if(!all.length){$('rmsg').textContent='まだ回答がありません。';$('rbody').hidden=false;$('sum').innerHTML='';$('rank').innerHTML='';$('people').innerHTML='';$('one').hidden=true;$('rtitle').textContent=`${periodLabel(viewP)}　全体の集計（0名）`;$('rmsg').textContent=`${periodLabel(viewP)}の回答はまだありません。`;return}
   $('rmsg').textContent='';$('rbody').hidden=false;
   const n=all.length;
@@ -502,8 +537,9 @@ async function makePdf(kind,btnEl){
     const sumPage={html:`<h2>${esc($('rtitle').textContent)}</h2><div class="panel"><table class="sheet">${$('sum').innerHTML}</table></div>`,fit:true};
     const sheetPages=list=>list.map(r=>({html:sheetHtml(r),fit:true}));
     const pick=all.find(x=>x.id===picked);
-    const pages=kind==='rank'?[rankPage]:kind==='summary'?[sumPage,rankPage]:kind==='sheets'?sheetPages(all):
-      kind==='one'?sheetPages(pick?[pick]:[]):[sumPage,rankPage,...sheetPages(all)];
+    const missPage={html:$('missBlock').innerHTML,fit:false};   // 1ページ目：未提出の人
+    const pages=kind==='rank'?[rankPage]:kind==='summary'?[missPage,sumPage,rankPage]:kind==='sheets'?sheetPages(all):
+      kind==='one'?sheetPages(pick?[pick]:[]):[missPage,sumPage,rankPage,...sheetPages(all)];
     if(!pages.length)throw new Error('対象がありません');
     let first=true;
     for(let n=0;n<pages.length;n++){
@@ -574,6 +610,7 @@ function openResults(){
   unsub=onSnapshot(collection(db,COL),s=>{
     allRaw=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>String(y.at||'').localeCompare(String(x.at||'')));
     drawPeriodSelect();drawResults();
+    if(!ledgerRows)loadLedger();
   },err=>{console.error(err);unsub=null;$('rmsg').textContent='結果を読み込めませんでした。ページを開きなおしてください。'});
 }
 $('adminLogin').addEventListener('submit',async e=>{
