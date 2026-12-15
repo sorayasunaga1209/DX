@@ -172,6 +172,7 @@ table.rank tr.top td{background:light-dark(#fbf3e4,#2f2a20)}
    <div class="bar noprint" style="margin:0 0 4px;justify-content:flex-start">
     <button class="btn ghost" id="printSummary" type="button">集計とランキングを印刷（A4）</button>
     <button class="btn" id="pdfAll" type="button">全部をPDFで保存（スマホはこちら・1人1枚）</button>
+    <button class="btn" id="pdfRank" type="button">ランキングをPDFで保存</button>
     <button class="btn ghost" id="printEverything" type="button">全部まとめて印刷（集計・ランキング・全員のシート）</button>
    </div>
    <div id="sumBlock">
@@ -230,7 +231,8 @@ const fbApp = initializeApp(FIREBASE_CONFIG);
 const auth  = getAuth(fbApp);
 const db    = getFirestore(fbApp);
 
-const ITEMS=['報告LINEアップ','精算','両替','切手・印紙','用度発注','島の発注','米飯・中食の発注','新商品発注','事前発注','指定返品','仮シフト組','シフト組','給与締め'];
+const ITEMS=['報告LINEアップ','精算','両替','切手・印紙購入','用度発注','島の発注','米飯・中食の発注','新商品発注','事前発注','指定返品','仮シフト組','シフト組','給与締め','スタッフ教育'];
+// ※並びの順で回答を保存しているので、項目を足すときは必ず最後に足す（2026-12-15 スタッフ教育を追加。前の回答はこの欄が空のまま）
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -441,9 +443,10 @@ $('printEverything').addEventListener('click',()=>printWithAllSheets('all'));
 // ── PDF を作る（2026-12-15 ユーザー「スマホで印刷すると名前とシートが2枚に分かれる」「全部印刷できるPDFがほしい」）──
 // スマホの印刷は機種で崩れるので、1ページずつ画像にして A4 の PDF を自分で作る（1人分は必ず1枚）
 function loadScript(src){return new Promise((ok,ng)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ng(new Error('読み込めませんでした'));document.head.appendChild(s)})}
-async function makePdf(){
+// kind：'all'＝集計・ランキング・全員のシート／'rank'＝ランキングだけ
+async function makePdf(kind){
   if(!all.length){alert('まだ回答がありません。');return}
-  const btn=$('pdfAll'),label=btn.textContent;btn.disabled=true;btn.textContent='PDFを作っています…';
+  const btn=$(kind==='rank'?'pdfRank':'pdfAll'),label=btn.textContent;btn.disabled=true;btn.textContent='PDFを作っています…';
   const work=document.createElement('div');
   work.style.cssText='position:fixed;left:-20000px;top:0;width:760px;padding:0;background:#fff;color:#000;color-scheme:light;--panel:#fff;--ink:#000;--line:#000;--mute:#333;--bg:#fff;--soft:#999';
   document.body.appendChild(work);
@@ -454,9 +457,10 @@ async function makePdf(){
     const pdf=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
     const PW=210,PH=297,M=12,W=PW-M*2,H=PH-M*2;
     // ページの中身：集計 → ランキング → 1人ずつ
-    const pages=[
+    const rankPage={html:`<h2>ランキング（${all.length}名）</h2><div class="panel"><table class="sheet rank">${$('rank').innerHTML}</table></div>`,fit:false};
+    const pages=kind==='rank'?[rankPage]:[
       {html:`<h2>${esc($('rtitle').textContent)}</h2><div class="panel"><table class="sheet">${$('sum').innerHTML}</table></div>`,fit:true},
-      {html:`<h2>ランキング</h2><div class="panel"><table class="sheet rank">${$('rank').innerHTML}</table></div>`,fit:false},
+      rankPage,
       ...all.map(r=>({html:sheetHtml(r),fit:true}))
     ];
     let first=true;
@@ -481,7 +485,7 @@ async function makePdf(){
         }
       }
     }
-    const d=new Date(),fn=`店長確認表_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.pdf`;
+    const d=new Date(),fn=`店長確認表${kind==='rank'?'_ランキング':''}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.pdf`;
     pdf.save(fn);
   }catch(e){
     console.error(e);alert('PDFを作れませんでした。電波のよい所でもう一度お試しください。');
@@ -489,7 +493,8 @@ async function makePdf(){
     work.remove();btn.disabled=false;btn.textContent=label;
   }
 }
-$('pdfAll').addEventListener('click',makePdf);
+$('pdfAll').addEventListener('click',()=>makePdf('all'));
+$('pdfRank').addEventListener('click',()=>makePdf('rank'));
 function drawOne(){
   const r=all.find(x=>x.id===picked);
   $('one').hidden=!r;if(!r)return;
