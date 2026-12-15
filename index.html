@@ -17,11 +17,26 @@ a.card:hover,a.card:focus-visible{border-color:#2b5ce6;outline:none;box-shadow:0
 .ic{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-size:22px;color:#fff;font-weight:700}
 .t b{display:block;font-size:17px}
 .t span{display:block;font-size:13px;color:#667085}
+.news{background:#fff;border:1px solid #d6dbe3;border-left:6px solid #e0a100;border-radius:12px;padding:14px 16px;margin:0 0 18px}
+.news h2{margin:0 0 8px;font-size:18px}
+.news ul{list-style:none;margin:0;padding:0}
+.news li{display:flex;gap:10px;padding:8px 0;border-top:1px solid #eef1f5;font-size:15px}
+.news li:first-child{border-top:none}
+.news time{flex:none;color:#667085;font-size:14px;min-width:5.5em}
+.news .new{display:inline-block;background:#c8371e;color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:1px}
 </style>
 </head>
 <body>
 <header><h1>総合管理画面</h1></header>
 <main>
+ <section class="news" aria-label="お知らせ">
+  <h2>お知らせ</h2>
+  <!-- お知らせは新しいものを上に足す。日付は YYYY-MM-DD（7日以内は「NEW」が付く） -->
+  <ul id="news">
+   <li><time datetime="2026-12-15">2026-12-15</time><span>アプリをまとめたこのページの名前を「総合管理画面」にしました。</span></li>
+   <li><time datetime="2026-12-15">2026-12-15</time><span>シフト管理のログイン画面に「希望表の出し方」の説明動画が付きました。</span></li>
+  </ul>
+ </section>
  <div class="grid">
   <a class="card" href="shift/shift_manager.html"><span class="ic" style="background:#2b5ce6">シ</span><span class="t"><b>シフト管理</b><span>希望表の提出・シフト作成</span></span></a>
   <a class="card" href="hachu/hachu.html"><span class="ic" style="background:#16a34a">発</span><span class="t"><b>発注</b><span>発注・在庫</span></span></a>
@@ -32,5 +47,11 @@ a.card:hover,a.card:focus-visible{border-color:#2b5ce6;outline:none;box-shadow:0
   <a class="card" href="artifacts/"><span class="ic" style="background:#475467">A</span><span class="t"><b>アーティファクト一覧</b><span>claude.ai で作ったもの</span></span></a>
  </div>
 </main>
+<script>
+document.querySelectorAll('#news time').forEach(function(t){
+ var d=new Date(t.getAttribute('datetime')+'T00:00:00');
+ if((Date.now()-d.getTime())/864e5<7){var s=document.createElement('span');s.className='new';s.textContent='NEW';t.nextElementSibling.prepend(s);}
+});
+</script>
 </body>
 </html>
