@@ -1129,6 +1129,7 @@
           <i class="ti ti-info-circle" style="font-size:15px;flex-shrink:0"></i>
           <span style="flex:1;min-width:0;line-height:1.6">全店舗の登録スタッフから<strong style="color:var(--text)">「社員」区分</strong>を集約した台帳です。複数店舗に登録されている社員は<strong style="color:#7C3AED">兼務</strong>として所属店舗をまとめて表示します。店舗バッジを押すとその店舗のスタッフ管理へ移動します。</span>
         </div>
+        <div id="ledger-box"></div>
         <div class="emp-list-wrap"><div id="employee-list"></div></div>
       </div>
     </div>
@@ -2869,6 +2870,143 @@ function gotoEmployeeStore(storeId) {
     showPage('staff', nav);
   });
 }
+
+// ───────── 社員名簿（書類）・店舗別の担当者（社員台帳の上に出す。stores/_common/data/employeeLedger）─────────
+// シフトのスタッフとは別の台帳。シフト・ログインには出ない
+const LEDGER_DOCS = ['履歴書', '身元保証', '雇用契約書', '入社時連絡票', '店長研修', '酒類販売', '食品衛生'];
+const LEDGER_STORE_COLS = [
+  ['code', '店番'], ['name', '店名'], ['form', '形態'], ['mgr', '店長'], ['mgrNew', '店長 ※変更後'],
+  ['asst', '運営補助者'], ['asstNew', '運営補助者 ※変更後'], ['liq', '酒類販売管理者'], ['liqLimit', '酒類販売講習期限'], ['liqNew', '酒類販売管理者 ※変更後']
+];
+let ledgerData = null;
+function ledgerDocRef() { return doc(db, 'stores', '_common', 'data', 'employeeLedger'); }
+function ledgerKey(n) { return String(n || '').replace(/[（(].*?[）)]/g, '').replace(/[\s　]/g, ''); }
+async function renderLedger(forceReload) {
+  const box = document.getElementById('ledger-box');
+  if (!box) return;
+  if (!ledgerData || forceReload) {
+    box.innerHTML = '<div style="padding:16px;color:var(--text3);font-size:12px">社員名簿を読み込み中…</div>';
+    try {
+      const snap = await getDoc(ledgerDocRef());
+      ledgerData = snap.exists() ? snap.data() : { rows: [], stores: [], liquorDone: [] };
+    } catch (e) {
+      console.error('社員名簿の読み込みエラー:', e);
+      box.innerHTML = '<div style="padding:16px;color:var(--red);font-size:12px">社員名簿を読み込めませんでした。</div>';
+      return;
+    }
+  }
+  const L = ledgerData;
+  const rows = Array.isArray(L.rows) ? L.rows : [];
+  const stores = Array.isArray(L.stores) ? L.stores : [];
+  const done = Array.isArray(L.liquorDone) ? L.liquorDone : [];
+  const canEdit = currentUser && currentUser.role === 'admin';
+  // 名前 → 担当（店長・運営補助者・酒類販売管理者）
+  const duty = {};
+  const addDuty = (n, label) => { const k = ledgerKey(n); if (!k) return; (duty[k] = duty[k] || []).push(label); };
+  stores.forEach(s => {
+    const sn = s.name || '';
+    addDuty(s.mgrNew || s.mgr, '店長 ' + sn);
+    addDuty(s.asstNew || s.asst, '運営補助 ' + sn);
+    addDuty(s.liqNew || s.liq, '酒類管理 ' + sn);
+  });
+  const th = 'padding:7px 6px;background:var(--surface2);font-size:10px;font-weight:700;color:var(--text2);border-bottom:1px solid var(--border);white-space:nowrap';
+  const td = 'padding:6px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle';
+  const edit = canEdit ? 'cursor:pointer;' : '';
+  const counts = LEDGER_DOCS.map((_, j) => rows.filter(r => r.docs && r.docs[j]).length);
+  let lastKind = null;
+  const body = rows.map((r, i) => {
+    let head = '';
+    if ((r.kind || '') !== lastKind) {
+      lastKind = r.kind || '';
+      if (lastKind) head = `<tr><td colspan="${4 + LEDGER_DOCS.length}" style="${td};background:rgba(43,92,230,0.07);font-weight:700;font-size:11px">${helpEsc(lastKind)}（${rows.filter(x => (x.kind || '') === lastKind).length}名）</td></tr>`;
+    }
+    const d = (duty[ledgerKey(r.name)] || []).map(x => `<span style="display:inline-block;font-size:10px;padding:1px 6px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);margin:1px 2px 1px 0;white-space:nowrap">${helpEsc(x)}</span>`).join('');
+    const cells = LEDGER_DOCS.map((_, j) => `<td style="${td};text-align:center;${edit}font-size:15px" ${canEdit ? `onclick="toggleLedgerDoc(${i},${j})"` : ''}>${r.docs && r.docs[j] ? '○' : ''}</td>`).join('');
+    return head + `<tr>
+      <td style="${td};text-align:center;color:var(--text3)">${i + 1}</td>
+      <td style="${td};font-weight:700;white-space:nowrap;${edit}" ${canEdit ? `onclick="editLedgerRow(${i})"` : ''}>${helpEsc(r.name)}</td>
+      <td style="${td};min-width:120px">${d}</td>${cells}
+      <td style="${td};text-align:center">${canEdit ? `<button class="btn btn-sm" onclick="deleteLedgerRow(${i})" title="名簿から外す" style="padding:2px 6px;color:var(--red)"><i class="ti ti-x" style="font-size:12px"></i></button>` : ''}</td></tr>`;
+  }).join('');
+  const docHead = LEDGER_DOCS.map(n => `<th style="${th};text-align:center">${n}</th>`).join('');
+  const foot = `<tr><td style="${td}"></td><td style="${td};font-weight:700">○の数</td><td style="${td}"></td>${counts.map(c => `<td style="${td};text-align:center;font-weight:700">${c}</td>`).join('')}<td style="${td}"></td></tr>`;
+  const storeHead = LEDGER_STORE_COLS.map(c => `<th style="${th}">${c[1]}</th>`).join('');
+  const storeBody = stores.map((s, i) => `<tr><td style="${td};text-align:center;color:var(--text3)">${i + 1}</td>` +
+    LEDGER_STORE_COLS.map(c => `<td style="${td};white-space:nowrap;${edit}" ${canEdit ? `onclick="editLedgerStore(${i},'${c[0]}')"` : ''}>${helpEsc(s[c[0]] || '')}</td>`).join('') + '</tr>').join('');
+  const src = L.source ? `元：${helpEsc(L.source)}` : '';
+  const upd = L.updatedAt ? `　更新：${helpEsc(String(L.updatedAt).slice(0, 16).replace('T', ' '))}` : '';
+  box.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px">
+      <div style="font-size:15px;font-weight:700"><i class="ti ti-file-certificate"></i> 社員名簿（書類）</div>
+      <span style="font-size:11px;color:var(--text3)">${rows.length}名　${src}${upd}</span>
+      ${canEdit ? '<button class="btn btn-sm" style="margin-left:auto" onclick="addLedgerRow()"><i class="ti ti-plus"></i>名簿に追加</button>' : ''}
+    </div>
+    ${canEdit ? '<div style="font-size:11px;color:var(--text3);margin-bottom:6px">○のマスを押すと付け外しできます。名前を押すと名前と区分を直せます。（シフトやログインには出ない名簿です）</div>' : ''}
+    <div class="emp-list-wrap" style="margin-bottom:18px"><table style="border-collapse:collapse;width:100%;min-width:760px">
+      <thead><tr><th style="${th}">No.</th><th style="${th};text-align:left">名前</th><th style="${th};text-align:left">担当</th>${docHead}<th style="${th}"></th></tr></thead>
+      <tbody>${body || `<tr><td colspan="${4 + LEDGER_DOCS.length}" style="${td};text-align:center;color:var(--text3);padding:24px">まだ名簿がありません</td></tr>`}${rows.length ? foot : ''}</tbody></table></div>
+    <div style="font-size:15px;font-weight:700;margin:4px 0 8px"><i class="ti ti-building-store"></i> 店舗別 店長・運営補助者・酒類販売管理者</div>
+    <div class="emp-list-wrap" style="margin-bottom:10px"><table style="border-collapse:collapse;width:100%;min-width:980px">
+      <thead><tr><th style="${th}">No.</th>${storeHead}</tr></thead>
+      <tbody>${storeBody || `<tr><td colspan="${1 + LEDGER_STORE_COLS.length}" style="${td};text-align:center;color:var(--text3);padding:24px">まだありません</td></tr>`}</tbody></table></div>
+    ${canEdit ? '<div style="margin-bottom:10px"><button class="btn btn-sm" onclick="addLedgerStore()"><i class="ti ti-plus"></i>店舗の行を追加</button></div>' : ''}
+    ${done.length ? `<div style="font-size:12px;color:var(--text2);margin-bottom:22px"><b>酒類販売講習済みで、管理者でない方（${done.length}名）：</b>${done.map(helpEsc).join('、')}</div>` : ''}
+    <div style="font-size:15px;font-weight:700;margin:4px 0 8px"><i class="ti ti-users"></i> シフトに登録されている社員</div>`;
+}
+async function saveLedger() {
+  ledgerData.updatedAt = new Date().toISOString();
+  try {
+    await setDoc(ledgerDocRef(), JSON.parse(JSON.stringify(ledgerData)));
+    if (typeof showToast === 'function') showToast('社員名簿を保存しました');
+  } catch (e) {
+    console.error('社員名簿の保存エラー:', e);
+    alert('社員名簿を保存できませんでした。もう一度お試しください。');
+  }
+  renderLedger();
+}
+async function toggleLedgerDoc(i, j) {
+  const r = ledgerData && ledgerData.rows && ledgerData.rows[i]; if (!r) return;
+  r.docs = Array.isArray(r.docs) ? r.docs : LEDGER_DOCS.map(() => false);
+  r.docs[j] = !r.docs[j];
+  await saveLedger();
+}
+async function editLedgerRow(i) {
+  const r = ledgerData.rows[i]; if (!r) return;
+  const name = prompt('名前', r.name || ''); if (name === null) return;
+  const kind = prompt('区分（例：月給社員・準社員・社保なし。なしなら空）', r.kind || ''); if (kind === null) return;
+  r.name = name.trim() || r.name; r.kind = kind.trim();
+  await saveLedger();
+}
+async function addLedgerRow() {
+  const name = prompt('追加する人の名前（例：山田 太郎）'); if (!name || !name.trim()) return;
+  const kind = prompt('区分（例：月給社員・準社員・社保なし。なしなら空）', '') || '';
+  ledgerData.rows = ledgerData.rows || [];
+  // 同じ区分の最後に入れる
+  let at = ledgerData.rows.length;
+  for (let k = ledgerData.rows.length - 1; k >= 0; k--) { if ((ledgerData.rows[k].kind || '') === kind.trim()) { at = k + 1; break; } }
+  ledgerData.rows.splice(at, 0, { name: name.trim(), kind: kind.trim(), docs: LEDGER_DOCS.map(() => false) });
+  await saveLedger();
+}
+async function deleteLedgerRow(i) {
+  const r = ledgerData.rows[i]; if (!r) return;
+  if (!confirm(`${r.name} さんを社員名簿から外しますか？`)) return;
+  ledgerData.rows.splice(i, 1);
+  await saveLedger();
+}
+async function editLedgerStore(i, key) {
+  const s = ledgerData.stores[i]; if (!s) return;
+  const col = (LEDGER_STORE_COLS.find(c => c[0] === key) || [key, key])[1];
+  const v = prompt(`${s.name || ''}：${col}`, s[key] || ''); if (v === null) return;
+  s[key] = v.trim();
+  await saveLedger();
+}
+async function addLedgerStore() {
+  const name = prompt('店名'); if (!name || !name.trim()) return;
+  ledgerData.stores = ledgerData.stores || [];
+  ledgerData.stores.push({ name: name.trim() });
+  await saveLedger();
+}
+Object.assign(window, { renderLedger, toggleLedgerDoc, editLedgerRow, addLedgerRow, deleteLedgerRow, editLedgerStore, addLedgerStore });
 
 // onclick用：JS文字列として安全にエスケープ
 function jsq(s){ return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
@@ -6596,7 +6734,7 @@ function showPage(name, el) {
   if (name === 'shift')   renderShiftTable();
   if (name === 'stats')   renderStats();
   if (name === 'ai')      renderRequests();
-  if (name === 'employees') renderEmployees();
+  if (name === 'employees') { renderEmployees(); renderLedger(true); }
   if (name === 'payroll') renderPayroll();
   if (name === 'records') renderRecords();
   if (name === 'roster')  renderRoster();
