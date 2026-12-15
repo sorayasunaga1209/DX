@@ -171,6 +171,7 @@ table.rank tr.top td{background:light-dark(#fbf3e4,#2f2a20)}
    <div class="bar noprint" style="margin-top:0"><span class="note">管理者でログイン中</span><button class="btn ghost" id="logout" type="button">ログアウト</button></div>
    <div class="bar noprint" style="margin:0 0 4px;justify-content:flex-start">
     <button class="btn ghost" id="printSummary" type="button">集計とランキングを印刷（A4）</button>
+    <button class="btn" id="pdfAll" type="button">全部をPDFで保存（スマホはこちら・1人1枚）</button>
     <button class="btn ghost" id="printEverything" type="button">全部まとめて印刷（集計・ランキング・全員のシート）</button>
    </div>
    <div id="sumBlock">
@@ -436,6 +437,59 @@ function printWithAllSheets(kind){
 window.addEventListener('afterprint',()=>{drawAll();drawOne()});
 $('printAll').addEventListener('click',()=>printWithAllSheets('sheets'));
 $('printEverything').addEventListener('click',()=>printWithAllSheets('all'));
+
+// ── PDF を作る（2026-12-15 ユーザー「スマホで印刷すると名前とシートが2枚に分かれる」「全部印刷できるPDFがほしい」）──
+// スマホの印刷は機種で崩れるので、1ページずつ画像にして A4 の PDF を自分で作る（1人分は必ず1枚）
+function loadScript(src){return new Promise((ok,ng)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ng(new Error('読み込めませんでした'));document.head.appendChild(s)})}
+async function makePdf(){
+  if(!all.length){alert('まだ回答がありません。');return}
+  const btn=$('pdfAll'),label=btn.textContent;btn.disabled=true;btn.textContent='PDFを作っています…';
+  const work=document.createElement('div');
+  work.style.cssText='position:fixed;left:-20000px;top:0;width:760px;padding:0;background:#fff;color:#000;color-scheme:light;--panel:#fff;--ink:#000;--line:#000;--mute:#333;--bg:#fff;--soft:#999';
+  document.body.appendChild(work);
+  try{
+    if(!window.html2canvas)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+    const PW=210,PH=297,M=12,W=PW-M*2,H=PH-M*2;
+    // ページの中身：集計 → ランキング → 1人ずつ
+    const pages=[
+      {html:`<h2>${esc($('rtitle').textContent)}</h2><div class="panel"><table class="sheet">${$('sum').innerHTML}</table></div>`,fit:true},
+      {html:`<h2>ランキング</h2><div class="panel"><table class="sheet rank">${$('rank').innerHTML}</table></div>`,fit:false},
+      ...all.map(r=>({html:sheetHtml(r),fit:true}))
+    ];
+    let first=true;
+    for(let n=0;n<pages.length;n++){
+      btn.textContent=`PDFを作っています… ${n+1} / ${pages.length}`;
+      work.innerHTML=`<div style="padding:8px">${pages[n].html}</div>`;
+      const cv=await html2canvas(work,{scale:2,backgroundColor:'#fff',windowWidth:800});
+      const ratio=cv.height/cv.width, fullH=W*ratio;
+      if(pages[n].fit||fullH<=H){
+        // 1枚に収める（はみ出すときは縮める）
+        let w=W,h=fullH;if(h>H){h=H;w=H/ratio}
+        if(!first)pdf.addPage();first=false;
+        pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',M+(W-w)/2,M,w,h);
+      }else{
+        // ランキングが長いときは、ページを分けて続ける
+        const sliceH=Math.floor(cv.width*H/W);
+        for(let y=0;y<cv.height;y+=sliceH){
+          const c=document.createElement('canvas');c.width=cv.width;c.height=Math.min(sliceH,cv.height-y);
+          const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(cv,0,-y);
+          if(!first)pdf.addPage();first=false;
+          pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',M,M,W,W*c.height/c.width);
+        }
+      }
+    }
+    const d=new Date(),fn=`店長確認表_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.pdf`;
+    pdf.save(fn);
+  }catch(e){
+    console.error(e);alert('PDFを作れませんでした。電波のよい所でもう一度お試しください。');
+  }finally{
+    work.remove();btn.disabled=false;btn.textContent=label;
+  }
+}
+$('pdfAll').addEventListener('click',makePdf);
 function drawOne(){
   const r=all.find(x=>x.id===picked);
   $('one').hidden=!r;if(!r)return;
