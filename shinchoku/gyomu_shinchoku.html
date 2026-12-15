@@ -102,6 +102,8 @@ table.rank tr.top td{background:light-dark(#fbf3e4,#2f2a20)}
  body[data-print=summary] #rankBlock{break-before:page}
  body[data-print=sheets] #sumBlock,body[data-print=sheets] #rankBlock{display:none!important}
  body[data-print=sheets] .onesheet:first-child{break-before:auto}
+ body[data-print=all] #one{display:none!important}
+ body[data-print=all] #rankBlock{break-before:page}
  body[data-print=one] #sumBlock,body[data-print=one] #rankBlock,body[data-print=one] #allsheets{display:none!important}
 }
 </style>
@@ -160,6 +162,7 @@ table.rank tr.top td{background:light-dark(#fbf3e4,#2f2a20)}
    <div class="bar noprint" style="margin-top:0"><span class="note">管理者でログイン中</span><button class="btn ghost" id="logout" type="button">ログアウト</button></div>
    <div class="bar noprint" style="margin:0 0 4px;justify-content:flex-start">
     <button class="btn ghost" id="printSummary" type="button">集計とランキングを印刷（A4）</button>
+    <button class="btn ghost" id="printEverything" type="button">全部まとめて印刷（集計・ランキング・全員のシート）</button>
    </div>
    <div id="sumBlock">
    <h2 id="rtitle">全体の集計</h2>
@@ -174,7 +177,7 @@ table.rank tr.top td{background:light-dark(#fbf3e4,#2f2a20)}
    <h2 class="noprint">回答者ごとのシート</h2>
    <div class="bar noprint" style="margin:0 0 12px">
     <button class="btn ghost" id="showAll" type="button" aria-pressed="false">全員のシートを一括表示</button>
-    <button class="btn ghost" id="printAll" type="button" hidden>全員のシートを印刷（A4・1人1枚）</button>
+    <button class="btn ghost" id="printAll" type="button">全員のシートを印刷（A4・1人1枚）</button>
    </div>
    <div id="allsheets" hidden></div>
    <div class="people" id="people"></div>
@@ -407,14 +410,23 @@ let showAll=false;
 function drawAll(){
   $('showAll').setAttribute('aria-pressed',String(showAll));
   $('showAll').textContent=showAll?'一括表示をやめる':'全員のシートを一括表示';
-  $('printAll').hidden=!showAll;
   $('allsheets').hidden=!showAll;
   $('people').hidden=showAll;
   if(showAll){$('one').hidden=true;$('allsheets').innerHTML=all.map(sheetHtml).join('')}
   else $('allsheets').innerHTML='';
 }
 $('showAll').addEventListener('click',()=>{showAll=!showAll;picked=null;drawResults()});
-$('printAll').addEventListener('click',()=>printAs('sheets'));
+// 全員のシートを印刷：一括表示にしていなくても、印刷のあいだだけ全員分を並べる（2026-12-15）
+function printWithAllSheets(kind){
+  if(!all.length){alert('まだ回答がありません。');return}
+  $('one').hidden=true;
+  $('allsheets').innerHTML=all.map(sheetHtml).join('');
+  $('allsheets').hidden=false;
+  printAs(kind);
+}
+window.addEventListener('afterprint',()=>{drawAll();drawOne()});
+$('printAll').addEventListener('click',()=>printWithAllSheets('sheets'));
+$('printEverything').addEventListener('click',()=>printWithAllSheets('all'));
 function drawOne(){
   const r=all.find(x=>x.id===picked);
   $('one').hidden=!r;if(!r)return;
