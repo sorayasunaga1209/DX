@@ -205,7 +205,7 @@ table.rank tr.top td{background:light-dark(#fbf3e4,#2f2a20)}
    <div id="allsheets" hidden></div>
    <div class="people" id="people"></div>
    <div id="one" hidden>
-    <div class="bar noprint" style="margin:16px 0 0;justify-content:flex-start"><button class="btn ghost" id="printOne" type="button">このシートを印刷（A4）</button></div>
+    <div class="bar noprint" style="margin:16px 0 0;justify-content:flex-start"><button class="btn ghost" id="printOne" type="button">このシートを印刷（A4）</button><button class="btn ghost" id="delOne" type="button" style="color:var(--acc);border-color:var(--acc);margin-left:auto">このシートを削除</button></div>
     <h2 id="onetitle"></h2>
     <div class="panel meta" id="onemeta"></div>
     <div class="panel scroll"><table class="sheet" id="onetable"></table></div>
@@ -222,7 +222,7 @@ setTimeout(function(){var m=document.getElementById('msg');if(m&&m.textContent==
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 // シフト・発注・打刻・人件費アプリと同じプロジェクト（shift-manager-df1f9）
 const FIREBASE_CONFIG = {
@@ -243,7 +243,7 @@ const fbApp = initializeApp(FIREBASE_CONFIG);
 const auth  = getAuth(fbApp);
 const db    = getFirestore(fbApp);
 
-const ITEMS=['報告LINEアップ','精算','銀行両替','切手・印紙購入','用度発注','島の発注','米飯・中食の発注','新商品発注','事前発注','指定返品','仮シフト組','シフト組','給与締め','スタッフ教育'];
+const ITEMS=['報告LINEアップ','ストコン精算','銀行両替','切手・印紙購入','用度発注','島の発注','米飯・中食の発注','新商品発注','事前発注','指定返品','仮シフト組','シフト組','給与締め','スタッフ教育'];
 // ※並びの順で回答を保存しているので、項目を足すときは必ず最後に足す（2026-12-15 スタッフ教育を追加。前の回答はこの欄が空のまま）
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -546,6 +546,16 @@ function drawOne(){
   $('onetable').innerHTML=sheetRows(i=>[tick(r.can?.[i]===true),tick(r.can?.[i]===false,true),tick(r.doing?.[i]===true),tick(r.doing?.[i]===false,true)],count4(r).map(v=>`${v} / ${ITEMS.length}`));
   $('onememo').innerHTML=`<span class="k">メモ</span><div>${esc(r.memo)||'<span class="note">なし</span>'}</div>`;
 }
+// 個人のシートを削除（2026-12-15 ユーザー指示「個人別のシート削除ボタンを警告メッセージ付きで」）
+$('delOne').addEventListener('click',async()=>{
+  const r=all.find(x=>x.id===picked);if(!r)return;
+  const ok=confirm(`⚠ ${r.name} さん（${r.store}）の「${periodLabel(pOf(r))}」のシートを削除します。\n\n削除すると元に戻せません。集計とランキングからも消えます。\n本当に削除しますか？`);
+  if(!ok)return;
+  const b=$('delOne');b.disabled=true;b.textContent='削除しています…';
+  try{await deleteDoc(doc(db,COL,r.id));picked=null;alert(`${r.name} さんのシートを削除しました。`)}
+  catch(err){console.error(err);alert('削除できませんでした。電波のよい所でもう一度お試しください。')}
+  finally{b.disabled=false;b.textContent='このシートを削除'}
+});
 $('people').addEventListener('click',e=>{
   const b=e.target.closest('.person');if(!b)return;
   const r=all[+b.dataset.p];picked=picked===r.id?null:r.id;drawResults();
