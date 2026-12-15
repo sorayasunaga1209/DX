@@ -150,6 +150,7 @@ table.rank tr.top td{background:light-dark(#fbf3e4,#2f2a20)}
     <button class="btn" id="toAnswer" type="button">次へ（回答する）</button>
    </div>
    <p class="note" style="margin:28px 0 0;font-size:12px;opacity:.75"><span id="periodNow"></span><br>※賞与査定の参考に致します。</p>
+   <div id="pubMiss" hidden style="margin-top:28px"></div>
   </div>
   <!-- 段階2：回答する -->
   <div id="step-answer" hidden>
@@ -665,6 +666,27 @@ function show(v){
 }
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.view)});
 window.addEventListener('hashchange',()=>show(location.hash==='#results'?'results':'answer'));
+
+// ── 回答ページの「まだ提出していない人」（2026-12-16 ユーザー「回答ページに未提出者リスト作って」）──
+// 今の回（NOW_P）の回答を名簿と照らし合わせて、名前だけ出す。読めないとき（鍵のルール公開後など）は何も出さない
+function drawPubMiss(list){
+  const box=$('pubMiss');
+  if(!ledgerRows||!list){box.hidden=true;return}
+  const target=ledgerRows.filter(p=>p&&p.name&&!NO_ANSWER_NEEDED.includes(normName(p.name)));
+  const m=target.filter(p=>!list.some(r=>nameMatches(p.name,r.name)));
+  box.hidden=false;
+  box.innerHTML=`<p class="step" style="font-size:18px">まだ提出していない人（${m.length}名／${target.length}名）</p>`+
+    (m.length?`<div class="panel" style="padding:12px 16px"><ul style="margin:0;padding-left:1.4em;columns:2;column-gap:24px;font-size:16px;line-height:1.9">`+
+      m.map(p=>`<li>${esc(p.name)}</li>`).join('')+`</ul></div>`:'<p class="note">全員が提出しました。ありがとうございました。</p>');
+}
+(async()=>{
+  try{const s=await getDoc(doc(db,'stores','_common','data','employeeLedger'));ledgerRows=ledgerRows||(s.exists()?(s.data().rows||[]):[])}
+  catch(e){return}
+  onSnapshot(collection(db,COL),s=>{
+    const list=s.docs.map(d=>d.data()).filter(r=>(r.period||periodOf(r.date).key)===NOW_P.key);
+    drawPubMiss(list);
+  },()=>{$('pubMiss').hidden=true});
+})();
 
 drawForm();
 say('準備中…');
