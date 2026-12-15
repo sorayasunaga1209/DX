@@ -102,6 +102,15 @@ table.rank tr.top td{background:light-dark(#fbf3e4,#2f2a20)}
  body[data-print=summary] #rankBlock{break-before:page}
  body[data-print=sheets] #sumBlock,body[data-print=sheets] #rankBlock{display:none!important}
  body[data-print=sheets] .onesheet:first-child{break-before:auto}
+ /* 1人分（名前・店舗・表・メモ）を必ず1枚に収める（2026-12-15「提出者とシートが分裂」） */
+ .onesheet,#one{break-inside:avoid;page-break-inside:avoid}
+ .onesheet h2,#onetitle{break-after:avoid;page-break-after:avoid}
+ .onesheet .panel,#one .panel{margin-bottom:3mm;box-sizing:border-box;width:calc(100% - 1mm)}
+ .onesheet .meta>*,#one .meta>*{padding:1.5mm 3mm}
+ .onesheet th,.onesheet td,#one th,#one td{padding:1.2mm 2mm;font-size:11pt}
+ .onesheet .box,#one .box{width:6mm;height:6mm}
+ .onesheet .tick,#one .tick{font-size:13pt}
+ .onesheet tr.total td,#one tr.total td{font-size:12pt}
  body[data-print=all] #one{display:none!important}
  body[data-print=all] #rankBlock{break-before:page}
  body[data-print=one] #sumBlock,body[data-print=one] #rankBlock,body[data-print=one] #allsheets{display:none!important}
