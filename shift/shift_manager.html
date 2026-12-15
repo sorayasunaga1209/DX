@@ -734,7 +734,7 @@
   #wish-time-pop .wtp-actions { display:flex; gap:8px; justify-content:space-between; margin-top:10px; }
 
 </style>
-<meta name="app-version" content="2026-12-15">
+<meta name="app-version" content="2026-12-16">
 </head>
 <body>
 
@@ -879,7 +879,7 @@
     <!-- 開発用ログインボタンとパスワードの表示は 2026-11-20 に削除（ユーザー指示） -->
     </div><!-- /owner-login-box -->
     </div>
-    <div data-app-version style="margin-top:14px;font-size:10px;color:var(--text3);text-align:center;font-family:'DM Mono',monospace">ver. 2026-12-15</div>
+    <div data-app-version style="margin-top:14px;font-size:10px;color:var(--text3);text-align:center;font-family:'DM Mono',monospace">ver. 2026-12-16</div>
   </div>
 </div>
 
@@ -892,7 +892,7 @@
         <div>
           <div class="logo-text">シフトマネージャー</div>
           <div class="logo-sub">コンビニ向けシフト管理</div>
-          <div class="logo-sub" data-app-version style="font-family:'DM Mono',monospace">ver. 2026-12-15</div>
+          <div class="logo-sub" data-app-version style="font-family:'DM Mono',monospace">ver. 2026-12-16</div>
         </div>
       </div>
       <div class="store-selector" style="padding:0;border:none;background:none">
@@ -7641,6 +7641,10 @@ async function renderPublish() {
 
     let body = '';
     const pDays = [];   // 先に日ごとのレーン数を数え、横向きスマホでは7日分が画面の高さに収まる行の高さを決める
+    // スタッフでログイン中：自分のシフトを上にまとめ、表の中の自分のバーを黄色にする（2026-12-16）
+    const myName = (currentUser && currentUser.role === 'staff') ? currentUser.name : '';
+    const myDays = [];
+    const mineBg = w => (myName && !w.isHelp && w.name === myName) ? 'background:#FFE58A;' : '';
     pWeekDays.forEach((day, di) => {
       const isSat = day.c==='day-sat', isSun = day.c==='day-sun';
       const dc = isSat?'#1A3AA0':isSun?'var(--red)':'var(--text)';
@@ -7682,6 +7686,7 @@ async function renderPublish() {
         workers.push({ isHelp: true, frame: !!h.frame, name: h.name, storeName: h.fromStoreName, slot: 'help', cs: h.start, ce: h.end });
       });
 
+      if (myName) myDays.push({ day, list: workers.filter(w => !w.isHelp && !w.frame && w.name === myName).sort((a, b) => timeToSlot(a.cs) - timeToSlot(b.cs)) });
       if (!workers.length) return;
 
       // 勤務開始時間が早い順に上から並べる。
@@ -7744,7 +7749,7 @@ async function renderPublish() {
         }
         if (bW < 130 || LAND) {   // 細いバー・横向きは「名前＋7-12」だけ
           laneBars[w._lane] += `<div style="position:absolute;top:${BAR_PAD}px;height:${ROW_H-BAR_PAD*2}px;left:${bL}px;width:${bW}px;
-            ${barPlainStyle('conf')}display:flex;align-items:center;overflow:hidden;box-sizing:border-box">
+            ${barPlainStyle('conf')}${mineBg(w)}display:flex;align-items:center;overflow:hidden;box-sizing:border-box">
             ${tlCompactInner(helpEsc(LAND ? dispName(w.name) : tlFitName(w.name, bW - 6)) + (w.isHelp ? '<span style="font-size:8px">(応援)</span>' : ''), w.cs, w.ce, LAND)}</div>`;
           return;
         }
@@ -7761,7 +7766,7 @@ async function renderPublish() {
           return;
         }
         laneBars[w._lane] += `<div style="position:absolute;top:4px;height:${ROW_H-8}px;left:${bL}px;width:${bW}px;
-          ${barPlainStyle('conf')}display:flex;align-items:center;justify-content:space-between;gap:2px;overflow:hidden">
+          ${barPlainStyle('conf')}${mineBg(w)}display:flex;align-items:center;justify-content:space-between;gap:2px;overflow:hidden">
           <span style="flex-shrink:0;font-size:9px;font-weight:600;padding-left:5px">${w.cs}</span>
           <span style="flex:1;min-width:0;font-size:14px;font-weight:800;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${dispName(w.name)}</span>
           <span style="flex-shrink:0;font-size:9px;font-weight:600;padding-right:5px">${w.ce}</span>
@@ -7785,7 +7790,31 @@ async function renderPublish() {
       </div>`;
     });
 
-    content.innerHTML = hdr + tlHdr + body + '</div></div>';
+    // 自分のシフト（スタッフのときだけ。休みの日も出す）
+    let mine = '';
+    if (myName) {
+      let days = 0, hours = 0;
+      const lines = myDays.map(({ day, list }) => {
+        const isSat = day.c === 'day-sat', isSun = day.c === 'day-sun';
+        const dc = isSat ? '#1A3AA0' : isSun ? 'var(--red)' : 'var(--text)';
+        if (list.length) days++;
+        list.forEach(w => { hours += Math.max(0, (timeToSlot(w.ce) || TL_SLOTS) - timeToSlot(w.cs)) / 2; });
+        const t = list.length
+          ? list.map(w => `<span style="display:inline-block;background:#FFE58A;border:1.5px solid #000;padding:2px 10px;font-family:'DM Mono',monospace;font-weight:800;font-size:15px;margin:2px 6px 2px 0">${w.cs}〜${w.ce}</span>`).join('')
+          : '<span style="color:var(--text3);font-size:13px">休み</span>';
+        return `<div style="display:flex;align-items:center;gap:10px;padding:7px 12px;border-top:1px solid var(--border)">
+          <div style="width:64px;flex-shrink:0;font-weight:700;color:${dc}">${day.l} <span style="font-family:'DM Mono',monospace;color:var(--text)">${day.d}</span></div>
+          <div style="flex:1;min-width:0">${t}</div></div>`;
+      }).join('');
+      mine = `<div style="border:2px solid #000;border-radius:var(--radius-lg);background:var(--surface);margin-bottom:14px;overflow:hidden">
+        <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#FFF7D1">
+          <div style="font-size:16px;font-weight:800">${helpEsc(myName)} さんのシフト</div>
+          <div style="font-size:12px;color:var(--text2)">${days}日・${hours}時間（休憩をふくむ）</div>
+        </div>${lines}
+        <div style="font-size:11px;color:var(--text3);padding:6px 12px;border-top:1px solid var(--border)">下の表の黄色が自分のシフトです</div></div>`;
+    }
+
+    content.innerHTML = hdr.replace('</div>', '</div>' + mine) + tlHdr + body + '</div></div>';
 
   } catch(e) {
     console.error('公開シフト読込エラー:', e);
