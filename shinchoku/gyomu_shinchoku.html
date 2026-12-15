@@ -243,7 +243,7 @@ const fbApp = initializeApp(FIREBASE_CONFIG);
 const auth  = getAuth(fbApp);
 const db    = getFirestore(fbApp);
 
-const ITEMS=['報告LINEアップ','精算','両替','切手・印紙購入','用度発注','島の発注','米飯・中食の発注','新商品発注','事前発注','指定返品','仮シフト組','シフト組','給与締め','スタッフ教育'];
+const ITEMS=['報告LINEアップ','精算','銀行両替','切手・印紙購入','用度発注','島の発注','米飯・中食の発注','新商品発注','事前発注','指定返品','仮シフト組','シフト組','給与締め','スタッフ教育'];
 // ※並びの順で回答を保存しているので、項目を足すときは必ず最後に足す（2026-12-15 スタッフ教育を追加。前の回答はこの欄が空のまま）
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
