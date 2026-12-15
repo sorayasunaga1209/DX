@@ -2901,14 +2901,21 @@ async function renderLedger(forceReload) {
   const done = Array.isArray(L.liquorDone) ? L.liquorDone : [];
   const canEdit = currentUser && currentUser.role === 'admin';
   // 名前 → 担当（店長・運営補助者・酒類販売管理者）
-  const duty = {};
-  const addDuty = (n, label) => { const k = ledgerKey(n); if (!k) return; (duty[k] = duty[k] || []).push(label); };
+  // 同じ店の役目は1つにまとめる（例：「宗像東郷五丁目 店長・酒類」）
+  const dutyMap = {};
+  const addDuty = (n, sn, role) => {
+    const k = ledgerKey(n); if (!k) return;
+    const m = dutyMap[k] = dutyMap[k] || {};
+    (m[sn] = m[sn] || []).push(role);
+  };
   stores.forEach(s => {
-    const sn = s.name || '';
-    addDuty(s.mgrNew || s.mgr, '店長 ' + sn);
-    addDuty(s.asstNew || s.asst, '運営補助 ' + sn);
-    addDuty(s.liqNew || s.liq, '酒類管理 ' + sn);
+    const sn = s.name || '（店名なし）';
+    addDuty(s.mgrNew || s.mgr, sn, '店長');
+    addDuty(s.asstNew || s.asst, sn, '運営補助');
+    addDuty(s.liqNew || s.liq, sn, '酒類');
   });
+  const duty = {};
+  Object.keys(dutyMap).forEach(k => { duty[k] = Object.keys(dutyMap[k]).map(sn => sn + ' ' + dutyMap[k][sn].join('・')); });
   const th = 'padding:7px 6px;background:var(--surface2);font-size:10px;font-weight:700;color:var(--text2);border-bottom:1px solid var(--border);white-space:nowrap';
   const td = 'padding:6px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle';
   const edit = canEdit ? 'cursor:pointer;' : '';
