@@ -140,7 +140,7 @@ table.rank tr.top td{background:light-dark(#fbf3e4,#2f2a20)}
    <p class="step">① お名前を入れてください</p>
    <div class="panel meta">
     <label for="store">店舗</label><div><input id="store" autocomplete="organization" placeholder="例：〇〇店"></div>
-    <label for="name">店長名</label><div><input id="name" autocomplete="name"></div>
+    <label for="name">名前</label><div><input id="name" autocomplete="name"></div>
     <span class="k">記入日</span><div id="today"></div>
    </div>
    <div class="bar">
@@ -314,7 +314,7 @@ function check(){
   $('send').disabled=!ready;
   if(!ready)return;
   if(m.length)say(`まだ選んでいない項目が あと ${m.length} 項目`);
-  else if(!ok)say('店舗と店長名を書いてください');
+  else if(!ok)say('店舗と名前を書いてください');
   else say(sentBefore?'前に送った内容が入っています。直すときは選びなおして「送信する」を押してください。':'送信できます');
 }
 function say(t,kind){$('msg').textContent=t;$('msg').className='msg'+(kind===true||kind==='err'?' err':kind==='ok'?' ok':'')}
@@ -324,7 +324,7 @@ $('store').addEventListener('input',check);$('name').addEventListener('input',ch
 function say1(t,err){$('msg1').textContent=t;$('msg1').className='msg'+(err?' err':'')}
 function goAnswer(){
   const s=$('store').value.trim(),n=$('name').value.trim();
-  if(!s||!n){say1('店舗と店長名を書いてください',true);$(!s?'store':'name').focus();return}
+  if(!s||!n){say1('店舗と名前を書いてください',true);$(!s?'store':'name').focus();return}
   say1('');
   $('whoText').textContent=`${s}　${n} さん`;
   $('step-name').hidden=true;$('step-answer').hidden=false;
@@ -341,7 +341,7 @@ for(const id of ['store','name'])$(id).addEventListener('keydown',e=>{if(e.key==
 $('send').addEventListener('click',async()=>{
   const m=missing();
   if(!$('store').value.trim()||!$('name').value.trim()){
-    goName();say1('店舗と店長名を書いてください',true);return;
+    goName();say1('店舗と名前を書いてください',true);return;
   }
   if(m.length){
     for(const i of m)for(const r of document.querySelectorAll(`[data-row="${i}"]`))r.classList.add('miss');
@@ -402,7 +402,7 @@ function drawRank(){
     .sort((a,b)=>b.total-a.total||b.doing-a.doing||String(a.r.name).localeCompare(String(b.r.name),'ja'));
   const max=ITEMS.length*2;
   let prev=null,rank=0;
-  $('rank').innerHTML='<tr><th>順位</th><th>店長名</th><th>店舗</th><th>できる</th><th>やっている</th><th>合計</th></tr>'+
+  $('rank').innerHTML='<tr><th>順位</th><th>名前</th><th>店舗</th><th>できる</th><th>やっている</th><th>合計</th></tr>'+
     rows.map((x,i)=>{
       if(x.total!==prev){rank=i+1;prev=x.total}
       return `<tr class="${rank<=3?'top':''}"><td class="rk">${rank}位</td><td class="item">${esc(x.r.name)}</td><td>${esc(x.r.store)}</td>`+
@@ -421,7 +421,7 @@ $('printOne').addEventListener('click',()=>printAs('one'));
 function sheetHtml(r){
   const d=r.date?r.date.split('-'):null;
   return `<article class="onesheet"><h2>${esc(r.name)} さんのシート</h2>`+
-    `<div class="panel meta"><span class="k">店舗</span><div>${esc(r.store)}</div><span class="k">店長名</span><div>${esc(r.name)}</div><span class="k">記入日</span><div>${d?`${+d[0]}年${+d[1]}月${+d[2]}日`:''}</div></div>`+
+    `<div class="panel meta"><span class="k">店舗</span><div>${esc(r.store)}</div><span class="k">名前</span><div>${esc(r.name)}</div><span class="k">記入日</span><div>${d?`${+d[0]}年${+d[1]}月${+d[2]}日`:''}</div></div>`+
     `<div class="panel scroll"><table class="sheet">${sheetRows(i=>[tick(r.can?.[i]===true),tick(r.can?.[i]===false,true),tick(r.doing?.[i]===true),tick(r.doing?.[i]===false,true)],count4(r).map(v=>`${v} / ${ITEMS.length}`))}</table></div>`+
     `<div class="panel meta"><span class="k">メモ</span><div>${esc(r.memo)||'<span class="note">なし</span>'}</div></div></article>`;
 }
@@ -507,7 +507,7 @@ function drawOne(){
   $('one').hidden=!r;if(!r)return;
   const d=r.date?r.date.split('-'):null;
   $('onetitle').textContent=`${r.name} さんのシート`;
-  $('onemeta').innerHTML=`<span class="k">店舗</span><div>${esc(r.store)}</div><span class="k">店長名</span><div>${esc(r.name)}</div><span class="k">記入日</span><div>${d?`${+d[0]}年${+d[1]}月${+d[2]}日`:''}</div>`;
+  $('onemeta').innerHTML=`<span class="k">店舗</span><div>${esc(r.store)}</div><span class="k">名前</span><div>${esc(r.name)}</div><span class="k">記入日</span><div>${d?`${+d[0]}年${+d[1]}月${+d[2]}日`:''}</div>`;
   $('onetable').innerHTML=sheetRows(i=>[tick(r.can?.[i]===true),tick(r.can?.[i]===false,true),tick(r.doing?.[i]===true),tick(r.doing?.[i]===false,true)],count4(r).map(v=>`${v} / ${ITEMS.length}`));
   $('onememo').innerHTML=`<span class="k">メモ</span><div>${esc(r.memo)||'<span class="note">なし</span>'}</div>`;
 }
