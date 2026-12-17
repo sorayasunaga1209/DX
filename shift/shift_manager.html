@@ -7540,6 +7540,105 @@ async function unpublishShift() {
   }
 }
 
+// ───────── 公開シフト「紙の形」（2026-12-17 ユーザー「公開時はこんなふうに見えるといいな」＝築城の手書きシフト表）─────────
+// 行＝曜日、横＝営業時間（区分の切れ目に太線）、人は「10│奥永│15」のように名前の両側に時刻。右に「借り」（応援・空き枠）
+let publishViewMode = (() => { try { return localStorage.getItem('shiftManager.publishView') || 'paper'; } catch (e) { return 'paper'; } })();
+function setPublishView(m) {
+  publishViewMode = m;
+  try { localStorage.setItem('shiftManager.publishView', m); } catch (e) {}
+  renderPublish();
+}
+function paperHourText(t) {
+  const [h, m] = String(t || '').split(':').map(Number);
+  if (isNaN(h)) return '';
+  return m ? `${h}:${String(m).padStart(2, '0')}` : String(h);
+}
+// days：[{ day, workers:[{name,cs,ce,isHelp,frame,storeName}] }]（7日分・だれもいない日も）
+function publishPaperHtml(days, opts) {
+  const o = opts || {};
+  const phone = window.innerWidth <= 768;
+  // 営業時間の範囲と、区分の切れ目
+  const mask = businessSlotMask();
+  let r0 = mask.indexOf(true), r1 = mask.lastIndexOf(true) + 1;
+  if (r0 < 0) { r0 = 0; r1 = TL_SLOTS; }
+  const cuts = new Set([r0, r1]);
+  getCurrentSlots().forEach(sl => {
+    if (sl.key === 'help' || sl.key === 'off') return;
+    const def = getDefaultTimes(sl.key);
+    const a = timeToSlot(def.start), b = timeToSlot(def.end) || TL_SLOTS;
+    [a, b].forEach(s => { if (s > r0 && s < r1) cuts.add(s); });
+  });
+  const cutList = [...cuts].sort((a, b) => a - b);
+  const pct = s => ((Math.min(Math.max(s, r0), r1) - r0) / (r1 - r0) * 100);
+  const LABEL_W = phone ? 40 : 64, KARI_W = phone ? 62 : 120, ROW_H = phone ? 30 : 34;
+  const LINE = '#111';
+  // 見出し（時刻は区分の切れ目）
+  const hdrTimes = cutList.map((s, i) => {
+    const t = paperHourText(slotToTime(s >= TL_SLOTS ? 0 : s));
+    const pos = i === 0 ? 'left:3px' : i === cutList.length - 1 ? 'right:3px' : `left:${pct(s)}%;transform:translateX(-110%)`;
+    return `<span style="position:absolute;top:2px;${pos};font-size:${phone ? 10 : 12}px;font-weight:700">${t}</span>`;
+  }).join('');
+  const vlines = cutList.slice(1, -1).map(s => `<div style="position:absolute;top:0;bottom:0;left:${pct(s)}%;border-left:2px solid ${LINE}"></div>`).join('');
+  const month = (days[0] && days[0].day && days[0].day.dateKey) ? Number(days[0].day.dateKey.split('-')[1]) : '';
+  let html = `<div style="border:2.5px solid ${LINE};background:#fff;color:#111;margin-bottom:14px;font-family:'Noto Sans JP',sans-serif">
+    <div style="display:flex;align-items:baseline;gap:10px;padding:6px 10px;border-bottom:2px solid ${LINE}">
+      <span style="font-size:${phone ? 18 : 22}px;font-weight:800">${month}<span style="font-size:11px;font-weight:600">月分</span></span>
+      <span style="font-size:11px;color:#555">${helpEsc(o.weekLabel || '')}</span>
+      <span style="margin-left:auto;font-size:${phone ? 15 : 18}px;font-weight:800">${helpEsc(o.storeName || '')}</span>
+    </div>
+    <div style="display:flex;border-bottom:2.5px solid ${LINE};height:${phone ? 18 : 22}px">
+      <div style="width:${LABEL_W}px;flex-shrink:0;border-right:2px solid ${LINE}"></div>
+      <div style="flex:1;position:relative">${vlines}${hdrTimes}</div>
+      <div style="width:${KARI_W}px;flex-shrink:0;border-left:2px solid ${LINE};font-size:11px;font-weight:700;text-align:right;padding:3px 5px">借り</div>
+    </div>`;
+  days.forEach(({ day, workers }, di) => {
+    const isSat = day.c === 'day-sat', isSun = day.c === 'day-sun';
+    const dnum = (day.d || '').split('/').pop();
+    const own = workers.filter(w => !w.isHelp && !w.frame);
+    const kari = workers.filter(w => w.isHelp || w.frame);
+    own.forEach(w => { w._ss = timeToSlot(w.cs); w._es = timeToSlot(w.ce) || TL_SLOTS; });
+    own.sort((a, b) => a._ss - b._ss || a._es - b._es);
+    // 重ならない人は同じ段へ（上から詰める）
+    const lanes = [];
+    own.forEach(w => {
+      let li = lanes.findIndex(end => w._ss >= end);
+      if (li < 0) { li = lanes.length; lanes.push(0); }
+      lanes[li] = w._es; w._lane = li;
+    });
+    const nLanes = Math.max(lanes.length, kari.length, 3);
+    const H = nLanes * ROW_H;
+    const isCut = s => cutList.includes(s);
+    const bars = own.map(w => {
+      const L = pct(w._ss), R = pct(w._es), W = Math.max(R - L, 4);
+      const mine = o.myName && w.name === o.myName;
+      const sNum = isCut(w._ss) ? '' : paperHourText(w.cs);
+      const eNum = isCut(w._es) ? '' : paperHourText(w.ce);
+      const nm = helpEsc(dispName(w.name));
+      return `<div style="position:absolute;top:${w._lane * ROW_H + 2}px;height:${ROW_H - 4}px;left:${L}%;width:${W}%;display:flex;align-items:center;box-sizing:border-box;
+          ${sNum ? `border-left:2px solid ${LINE};` : ''}${eNum ? `border-right:2px solid ${LINE};` : ''}${mine ? 'background:#FFE58A;' : ''}">
+        ${sNum ? `<span style="position:absolute;right:100%;padding-right:3px;font-size:${phone ? 11 : 14}px;font-weight:700;white-space:nowrap">${sNum}</span>` : ''}
+        <span style="flex:1;min-width:0;text-align:center;font-size:${phone ? 13 : 17}px;font-weight:700;letter-spacing:${phone ? '0.08em' : '0.35em'};white-space:nowrap;overflow:hidden;text-overflow:clip">${nm}</span>
+        ${eNum ? `<span style="position:absolute;left:100%;padding-left:3px;font-size:${phone ? 11 : 14}px;font-weight:700;white-space:nowrap">${eNum}</span>` : ''}
+      </div>`;
+    }).join('');
+    const empty = !own.length && !kari.length
+      ? `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:${phone ? 13 : 16}px;color:#888;letter-spacing:0.3em">シフトなし</div>` : '';
+    const kariHtml = kari.map(w => `<div style="height:${ROW_H}px;display:flex;align-items:center;justify-content:space-between;gap:3px;padding:0 5px;font-size:${phone ? 11 : 15}px;font-weight:700;white-space:nowrap;overflow:hidden">
+        <span>${paperHourText(w.cs)}</span>${w.frame ? '' : `<span style="font-size:${phone ? 9 : 11}px;font-weight:600;overflow:hidden;text-overflow:ellipsis">${helpEsc(dispName(w.name))}</span>`}<span>${paperHourText(w.ce)}</span></div>`).join('');
+    const guide = Array.from({ length: nLanes - 1 }, (_, k) => `<div style="position:absolute;left:0;right:0;top:${(k + 1) * ROW_H}px;border-top:1px solid #999"></div>`).join('');
+    html += `<div style="display:flex;border-bottom:${di === days.length - 1 ? 0 : 2.5}px solid ${LINE}">
+      <div style="width:${LABEL_W}px;flex-shrink:0;border-right:2px solid ${LINE};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px">
+        <span style="font-size:${phone ? 12 : 15}px;font-weight:700;color:${isSat ? '#1A3AA0' : isSun ? '#C0392B' : '#111'}">${day.l}</span>
+        <span style="font-size:${phone ? 19 : 26}px;font-weight:700;line-height:1">${dnum}</span>
+      </div>
+      <div style="flex:1;position:relative;height:${H}px;overflow:visible">${guide}${vlines}${bars}${empty}</div>
+      <div style="width:${KARI_W}px;flex-shrink:0;border-left:2px solid ${LINE};position:relative">${guide}${kariHtml}</div>
+    </div>`;
+  });
+  return html + '</div>';
+}
+window.setPublishView = setPublishView;
+
 async function renderPublish() {
   const content    = document.getElementById('publish-content');
   const weekLabel  = document.getElementById('publish-week-label');
@@ -7645,6 +7744,7 @@ async function renderPublish() {
     const myName = (currentUser && currentUser.role === 'staff') ? currentUser.name : '';
     const myDays = [];
     const mineBg = w => (myName && !w.isHelp && w.name === myName) ? 'background:#FFE58A;' : '';
+    const paperDays = [];   // 紙の形の表示用（だれもいない日も入れる）
     pWeekDays.forEach((day, di) => {
       const isSat = day.c==='day-sat', isSun = day.c==='day-sun';
       const dc = isSat?'#1A3AA0':isSun?'var(--red)':'var(--text)';
@@ -7687,6 +7787,7 @@ async function renderPublish() {
       });
 
       if (myName) myDays.push({ day, list: workers.filter(w => !w.isHelp && !w.frame && w.name === myName).sort((a, b) => timeToSlot(a.cs) - timeToSlot(b.cs)) });
+      paperDays.push({ day, workers: workers.map(w => Object.assign({}, w)) });
       if (!workers.length) return;
 
       // 勤務開始時間が早い順に上から並べる。
@@ -7814,7 +7915,15 @@ async function renderPublish() {
         <div style="font-size:11px;color:var(--text3);padding:6px 12px;border-top:1px solid var(--border)">下の表の黄色が自分のシフトです</div></div>`;
     }
 
-    content.innerHTML = hdr.replace('</div>', '</div>' + mine) + tlHdr + body + '</div></div>';
+    // 表示の切りかえ（紙の形／タイムライン）。最初は紙の形
+    const tab = (m, label) => `<button class="btn btn-sm${publishViewMode === m ? ' btn-primary' : ''}" onclick="setPublishView('${m}')">${label}</button>`;
+    const switcher = `<div style="display:flex;gap:6px;margin:0 0 10px">${tab('paper', '<i class="ti ti-table"></i>表（紙の形）')}${tab('timeline', '<i class="ti ti-timeline"></i>タイムライン')}</div>`;
+    const banner = hdr.slice(0, hdr.indexOf('</div>') + 6);
+    if (publishViewMode !== 'timeline') {
+      content.innerHTML = banner + mine + switcher + publishPaperHtml(paperDays, { myName, weekLabel: d.weekLabel, storeName: (STORES.find(s => s.id === currentStoreId) || {}).name || '' });
+      return;
+    }
+    content.innerHTML = banner + mine + switcher + hdr.slice(hdr.indexOf('</div>') + 6) + tlHdr + body + '</div></div>';
 
   } catch(e) {
     console.error('公開シフト読込エラー:', e);
