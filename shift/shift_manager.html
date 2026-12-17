@@ -1989,7 +1989,7 @@ async function switchStore(storeId) {
 
   // データをリセットしてFirestoreから再読み込み
   staffData = []; shiftData = []; wishData = []; createConfirmed = [];
-  adjustData = []; adjustRowOrder = {}; helpData = []; shiftRecords = {}; publishLog = []; staffOrder = []; retiredStaff = []; slotCapacity = {};
+  adjustData = []; adjustRowOrder = {}; helpData = []; shiftRecords = {}; publishLog = []; staffOrder = []; retiredStaff = []; slotCapacity = {}; closedDays = {};
   payrollSettings = Object.assign({}, PAYROLL_DEFAULTS); submitOverrides = { periods:{}, staff:{} };
   await loadInitialData();
 
@@ -2035,6 +2035,33 @@ let publishLog      = []; // 公開履歴（記録メニュー用）[{weekLabel,
 let retiredStaff    = []; // 退職したスタッフ（staffData から外して保管。過去のシフト記録・給与計算の時給に使う。復帰で戻せる）
 let staffOrder      = []; // スタッフ名簿の表示順（氏名の配列。staffDataの並びは変えない）＝ランキング（上位ほど自動確定で優先）
 let slotCapacity    = {}; // ランク順自動確定で使う、1日あたりの区分ごとの上限人数 { 区分key: 人数 }（0・未設定＝上限なし）
+let closedDays      = {}; // 店休（2026-12-17 築城のみ）{ 'YYYY-MM-DD': { memo } }
+const CLOSED_DAY_STORES = ['koku-jietai-tsuki'];
+function closedDayOf(dk) {
+  if (!CLOSED_DAY_STORES.includes(currentStoreId)) return null;
+  return (closedDays && closedDays[dk]) || null;
+}
+function closedDayText(cd) { return '店休' + (cd && cd.memo ? '（' + cd.memo + '）' : ''); }
+async function toggleClosedDay(dk) {
+  if (!CLOSED_DAY_STORES.includes(currentStoreId) || !dk) return;
+  const cur = closedDays[dk];
+  const md = dk.split('-').slice(1).map(Number).join('/');
+  if (cur) {
+    if (!confirm(`${md} の店休をやめますか？`)) return;
+    delete closedDays[dk];
+  } else {
+    const memo = prompt(`${md} を店休にします。\nメモがあれば入れてください（なくてもよい。例：10〜18）`, '');
+    if (memo === null) return;
+    closedDays[dk] = { memo: memo.trim() };
+  }
+  try { await setDoc(DATA_DOC, { closedDays: JSON.parse(JSON.stringify(closedDays)) }, { merge: true }); }
+  catch (e) { console.error('店休の保存エラー:', e); alert('店休を保存できませんでした。もう一度お試しください。'); }
+  const active = document.querySelector('.page.active');
+  if (active && active.id === 'page-adjust') renderAdjust();
+  else if (active && active.id === 'page-create') renderCreate();
+  else if (active && active.id === 'page-publish') renderPublish();
+}
+window.toggleClosedDay = toggleClosedDay;
 // 提出期限の手動解放。periods[絶対キー]=true で全体解放、staff[絶対キー]=[氏名...] で個人解放
 let submitOverrides = { periods: {}, staff: {} };
 
@@ -2060,6 +2087,7 @@ function encodeForFirestore() {
     createConfirmed: createConfirmed.map(row => Array.isArray(row) ? row.join(',') : row),
     wishData:        encodedWishData,
     shiftRecords:    stringifyShiftRecords(),
+    closedDays:      JSON.parse(JSON.stringify(closedDays || {})),
     savedAt:         Date.now(),
   };
 }
@@ -2335,6 +2363,7 @@ async function loadInitialData() {
         staffOrder = Array.isArray(raw.staffOrder) ? raw.staffOrder : [];
         retiredStaff = Array.isArray(raw.retiredStaff) ? raw.retiredStaff : [];
         slotCapacity = (raw.slotCapacity && typeof raw.slotCapacity === 'object') ? raw.slotCapacity : {};
+        closedDays = (raw.closedDays && typeof raw.closedDays === 'object') ? raw.closedDays : {};
         submitOverrides = (raw.submitOverrides && typeof raw.submitOverrides==="object") ? { periods: raw.submitOverrides.periods||{}, staff: raw.submitOverrides.staff||{} } : { periods:{}, staff:{} };
         console.log('✅ 読込成功:', staffData.length, '名');
         repointCurrentStaff();
@@ -4611,7 +4640,10 @@ function renderCreate() {
     const coveredIv = [];
     wishers.forEach(w => (w._show || []).forEach(sh => { if (sh._conf) { const df = defTime(sh.slot); coveredIv.push([timeToSlot(sh.start || df.s), timeToSlot(sh.end || df.e) || TL_SLOTS]); } }));
     helpData.filter(h => !h.frame && (h.dateKey ? h.dateKey === actualDate : h.di === di)).forEach(h => coveredIv.push([timeToSlot(h.start), timeToSlot(h.end) || TL_SLOTS]));
-    const gapHtml = noStaffGapHtml(noStaffRanges(coveredIv), SW, !wishers.length);
+    const closedCd = closedDayOf(actualDate);   // 店休（築城のみ）は赤くしない
+    const gapHtml = closedCd
+      ? `<div style="position:absolute;right:8px;top:2px;font-size:12px;font-weight:800;color:#111;pointer-events:none;z-index:1">${helpEsc(closedDayText(closedCd))}</div>`
+      : noStaffGapHtml(noStaffRanges(coveredIv), SW, !wishers.length);
     if (wishers.length) rows = `<div style="display:flex;background:${D_BG}">
         <div style="flex:1;position:relative;height:${ROW_H * totalLanes}px;overflow:hidden">
           ${bg}${gapHtml}${laneLines}${bars}
@@ -4620,7 +4652,7 @@ function renderCreate() {
 
     if (!wishers.length) {
       rows = `<div style="display:flex;background:${D_BG}"><div style="flex:1;position:relative;height:${ROW_H}px;overflow:hidden">${bg}${gapHtml}
-        <div style="position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;font-size:11px;font-weight:700;color:#991B1B;pointer-events:none">この日の希望・確定はありません。「＋スタッフ追加」で手動追加できます。</div></div></div>`;
+        ${closedCd ? '' : '<div style="position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;font-size:11px;font-weight:700;color:#991B1B;pointer-events:none">この日の希望・確定はありません。「＋スタッフ追加」で手動追加できます。</div>'}</div></div>`;
     }
 
     const confCount = wishers.filter(w => dayRec[w.name]).length;
@@ -6787,6 +6819,7 @@ async function syncData() {
         staffOrder = Array.isArray(raw.staffOrder) ? raw.staffOrder : [];
         retiredStaff = Array.isArray(raw.retiredStaff) ? raw.retiredStaff : [];
         slotCapacity = (raw.slotCapacity && typeof raw.slotCapacity === 'object') ? raw.slotCapacity : {};
+        closedDays = (raw.closedDays && typeof raw.closedDays === 'object') ? raw.closedDays : {};
         submitOverrides = (raw.submitOverrides && typeof raw.submitOverrides==="object") ? { periods: raw.submitOverrides.periods||{}, staff: raw.submitOverrides.staff||{} } : { periods:{}, staff:{} };
         console.log('✅ 最新データ取得:', staffData.length, '名');
         repointCurrentStaff();
@@ -7053,6 +7086,12 @@ function renderAdjust() {
     helpData.filter(h => h.dateKey ? h.dateKey === dateKey : h.di === di).forEach(h => {
       workers.push({ key:h.id, helpId:h.id, name:h.name, storeName:h.fromStoreName, isHelp:true, frame: !!h.frame, cs:h.start, ce:h.end });
     });
+    // 店休（築城のみ。2026-12-17）
+    const closedCd = closedDayOf(dateKey);
+    const closedBtn = CLOSED_DAY_STORES.includes(currentStoreId)
+      ? '<button onclick="toggleClosedDay(\'' + dateKey + '\')" title="' + (closedCd ? '店休をやめる' : 'この日を店休にする') + '" style="margin-top:3px;font-size:9px;font-weight:800;border-radius:5px;padding:2px 5px;cursor:pointer;font-family:inherit;line-height:1.2;'
+        + (closedCd ? 'color:#fff;background:#111;border:1px solid #111">店休✓' : 'color:#111;background:#fff;border:1px solid #111">店休') + '</button>'
+      : '';
     if (!workers.length) {
       // 出勤者ゼロの日も、ラベルと「＋追加」ボタンだけ表示（この日にスタッフを追加できるように）
       body += '<div style="display:flex;border-bottom:1.5px solid rgba(0,0,0,0.2);min-width:' + (DAY_W+TL_W) + 'px">'
@@ -7062,10 +7101,13 @@ function renderAdjust() {
         +   (isHol ? '<span style="font-size:8px;font-weight:700;color:var(--red);text-align:center;line-height:1.2">祝<br>' + helpEsc(d.holiday) + '</span>' : '')
         +   '<button onclick="openManualAdd(' + di + ',\'adjust\')" title="この日にスタッフを追加" style="margin-top:3px;font-size:9px;font-weight:700;color:var(--accent);background:none;border:1px solid var(--accent);border-radius:5px;padding:2px 5px;cursor:pointer;font-family:inherit;line-height:1.2">＋追加</button>'
         +   '<div onpointerdown="startPaletteDrag(event,\'frame\',-1,' + di + ')" title="空き枠：タイムラインへドラッグで追加（タップでも追加できます）" style="touch-action:none;-webkit-user-select:none;margin-top:3px;font-size:9px;font-weight:800;color:#7A3B06;background:repeating-linear-gradient(45deg, rgba(234,88,12,0.45) 0 4px, rgba(234,88,12,0) 4px 8px), #F2C200;border:1px solid #B45309;padding:2px 4px;cursor:grab;user-select:none;line-height:1.2;white-space:nowrap"><span style="background:#FEF3C7;padding:0 3px">⋮枠</span></div>'
+        +   closedBtn
         + '</div>'
         + '<div class="tl-droptrack" data-di="' + di + '" data-sw="' + SW + '" style="flex:1;position:relative;height:' + (ROW_H+2*PAD) + 'px;overflow:hidden">'
-        +   bg + noStaffGapHtml(noStaffRanges([]), SW, true)
-        +   '<div style="position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;font-size:11px;color:#991B1B;font-weight:700;pointer-events:none">この日の確定シフトはありません（名簿からドラッグで追加できます）</div>'
+        +   bg + (closedCd ? '' : noStaffGapHtml(noStaffRanges([]), SW, true))
+        +   (closedCd
+              ? '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;color:#111;font-weight:800;letter-spacing:0.3em;pointer-events:none;background:rgba(0,0,0,0.04)">' + helpEsc(closedDayText(closedCd)) + '</div>'
+              : '<div style="position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;font-size:11px;color:#991B1B;font-weight:700;pointer-events:none">この日の確定シフトはありません（名簿からドラッグで追加できます）</div>')
         + '</div>'
         + '</div>';
       return;
@@ -7198,9 +7240,10 @@ function renderAdjust() {
           : '<span style="font-size:8px;font-weight:700;color:#9B2C20;background:rgba(192,57,43,0.14);border-radius:4px;padding:1px 4px;margin-top:2px">清算なし</span>')
       + '<button onclick="openManualAdd(' + di + ',\'adjust\')" title="この日にスタッフを追加" style="margin-top:3px;font-size:9px;font-weight:700;color:var(--accent);background:none;border:1px solid var(--accent);border-radius:5px;padding:2px 5px;cursor:pointer;font-family:inherit;line-height:1.2">＋追加</button>'
         +   '<div onpointerdown="startPaletteDrag(event,\'frame\',-1,' + di + ')" title="空き枠：タイムラインへドラッグで追加（タップでも追加できます）" style="touch-action:none;-webkit-user-select:none;margin-top:3px;font-size:9px;font-weight:800;color:#7A3B06;background:repeating-linear-gradient(45deg, rgba(234,88,12,0.45) 0 4px, rgba(234,88,12,0) 4px 8px), #F2C200;border:1px solid #B45309;padding:2px 4px;cursor:grab;user-select:none;line-height:1.2;white-space:nowrap"><span style="background:#FEF3C7;padding:0 3px">⋮枠</span></div>'
+      +   closedBtn
       + '</div>'
       + '<div class="tl-droptrack" data-di="' + di + '" data-sw="' + SW + '" style="flex:1;position:relative;height:' + AREA_H + 'px;overflow:hidden">'
-      + bg + noStaffGapHtml(noStaffRanges(workers.filter(w => !w.frame).map(w => [w._ss, w._es])), SW) + bars
+      + bg + (closedCd ? '<div style="position:absolute;right:6px;top:2px;font-size:11px;font-weight:800;color:#111;pointer-events:none">' + helpEsc(closedDayText(closedCd)) + '</div>' : noStaffGapHtml(noStaffRanges(workers.filter(w => !w.frame).map(w => [w._ss, w._es])), SW)) + bars
       + '</div></div>';
   });
 
@@ -7542,6 +7585,55 @@ async function unpublishShift() {
 
 // ───────── 公開シフト「紙の形」（2026-12-17 ユーザー「公開時はこんなふうに見えるといいな」＝築城の手書きシフト表）─────────
 // 行＝曜日、横＝営業時間（区分の切れ目に太線）、人は「10│奥永│15」のように名前の両側に時刻。右に「借り」（応援・空き枠）
+const PAPER_CUTS = { 'koku-jietai-tsuki': ['07:00', '12:00', '17:00', '21:00'] };   // 紙の形を使う店（築城のみ）と区切りの時刻
+let lastPaperArgs = null;   // 印刷・PDF用に、表示中の紙の形の中身を覚えておく
+function printPublishPaper(asPdf) {
+  if (!lastPaperArgs) return;
+  closePaperPrint();
+  const ov = document.createElement('div');
+  ov.id = 'paper-print-ov';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;overflow:auto;background:#555';
+  ov.innerHTML = `<style>
+    #paper-print-ov .pp-bar{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--border);font-size:13px}
+    #paper-print-ov .pp-page{width:297mm;height:210mm;box-sizing:border-box;padding:7mm;margin:14px auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,0.3);overflow:hidden}
+    @media print{
+      @page{size:A4 landscape;margin:0}
+      html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+      body>*:not(#paper-print-ov){display:none!important}
+      #paper-print-ov{position:static;overflow:visible;background:#fff}
+      #paper-print-ov .pp-bar{display:none}
+      #paper-print-ov .pp-page{margin:0;box-shadow:none}
+    }
+  </style>
+  <div class="pp-bar">
+    <b><i class="ti ti-printer"></i> シフト表（A4横）</b>
+    <span style="margin-left:auto;display:flex;gap:8px">
+      <button class="btn btn-sm btn-primary" onclick="paperDoPrint(false)"><i class="ti ti-printer"></i>印刷する</button>
+      <button class="btn btn-sm" onclick="paperDoPrint(true)"><i class="ti ti-file-type-pdf"></i>PDFで保存</button>
+      <button class="btn btn-sm" onclick="closePaperPrint()">✕ 閉じる</button>
+    </span>
+    <div style="width:100%;font-size:11px;color:var(--text3)">PDFは、出てきた画面の「送信先（プリンター）」で「PDFに保存」を選んでください。用紙は「A4・横」です。</div>
+  </div>
+  <div class="pp-page"><div class="pp-inner">${publishPaperHtml(lastPaperArgs.days, Object.assign({}, lastPaperArgs.opts, { print: true }))}</div></div>`;
+  document.body.appendChild(ov);
+  // 1枚に収まるように縮める
+  const page = ov.querySelector('.pp-page'), inner = ov.querySelector('.pp-inner');
+  const aw = page.clientWidth - 2, ah = page.clientHeight - 2;
+  const z = Math.min(1, aw / inner.scrollWidth, ah / inner.scrollHeight);
+  if (z < 1) inner.style.zoom = z;
+  setTimeout(() => paperDoPrint(!!asPdf), 300);
+}
+function paperDoPrint(asPdf) {
+  const old = document.title;
+  const a = lastPaperArgs && lastPaperArgs.opts;
+  if (a) document.title = 'シフト表_' + (a.storeName || '') + '_' + String(a.weekLabel || '').replace(/[（）()\s〜~月火水木金土日]/g, '').replace(/\//g, '');
+  window.print();
+  setTimeout(() => { document.title = old; }, 1000);
+}
+function closePaperPrint() { const ov = document.getElementById('paper-print-ov'); if (ov) ov.remove(); }
+window.printPublishPaper = printPublishPaper;
+window.paperDoPrint = paperDoPrint;
+window.closePaperPrint = closePaperPrint;
 let publishViewMode = (() => { try { return localStorage.getItem('shiftManager.publishView') || 'paper'; } catch (e) { return 'paper'; } })();
 function setPublishView(m) {
   publishViewMode = m;
@@ -7556,13 +7648,15 @@ function paperHourText(t) {
 // days：[{ day, workers:[{name,cs,ce,isHelp,frame,storeName}] }]（7日分・だれもいない日も）
 function publishPaperHtml(days, opts) {
   const o = opts || {};
-  const phone = window.innerWidth <= 768;
-  // 営業時間の範囲と、区分の切れ目
+  const phone = !o.print && window.innerWidth <= 768;
+  // 営業時間の範囲と、区切りの太線（築城は紙と同じ 7・12・17・21時）
   const mask = businessSlotMask();
   let r0 = mask.indexOf(true), r1 = mask.lastIndexOf(true) + 1;
   if (r0 < 0) { r0 = 0; r1 = TL_SLOTS; }
   const cuts = new Set([r0, r1]);
-  getCurrentSlots().forEach(sl => {
+  const fixed = PAPER_CUTS[currentStoreId];
+  if (fixed) fixed.forEach(t => { const s = timeToSlot(t) || TL_SLOTS; if (s > r0 && s < r1) cuts.add(s); });
+  else getCurrentSlots().forEach(sl => {
     if (sl.key === 'help' || sl.key === 'off') return;
     const def = getDefaultTimes(sl.key);
     const a = timeToSlot(def.start), b = timeToSlot(def.end) || TL_SLOTS;
@@ -7583,7 +7677,7 @@ function publishPaperHtml(days, opts) {
   let html = `<div style="border:2.5px solid ${LINE};background:#fff;color:#111;margin-bottom:14px;font-family:'Noto Sans JP',sans-serif">
     <div style="display:flex;align-items:baseline;gap:10px;padding:6px 10px;border-bottom:2px solid ${LINE}">
       <span style="font-size:${phone ? 18 : 22}px;font-weight:800">${month}<span style="font-size:11px;font-weight:600">月分</span></span>
-      <span style="font-size:11px;color:#555">${helpEsc(o.weekLabel || '')}</span>
+      ${phone ? '' : `<span style="font-size:12px;color:#555">${helpEsc(o.weekLabel || '')}</span>`}
       <span style="margin-left:auto;font-size:${phone ? 15 : 18}px;font-weight:800">${helpEsc(o.storeName || '')}</span>
     </div>
     <div style="display:flex;border-bottom:2.5px solid ${LINE};height:${phone ? 18 : 22}px">
@@ -7621,7 +7715,10 @@ function publishPaperHtml(days, opts) {
         ${eNum ? `<span style="position:absolute;left:100%;padding-left:3px;font-size:${phone ? 11 : 14}px;font-weight:700;white-space:nowrap">${eNum}</span>` : ''}
       </div>`;
     }).join('');
-    const empty = !own.length && !kari.length
+    const cd = closedDayOf(day.dateKey);
+    const empty = cd
+      ? `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:${phone ? 18 : 26}px;font-weight:800;color:#111;letter-spacing:0.6em">店休${cd.memo ? `<span style="font-size:${phone ? 11 : 14}px;font-weight:700;letter-spacing:0;margin-left:8px">（${helpEsc(cd.memo)}）</span>` : ''}</div>`
+      : !own.length && !kari.length
       ? `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:${phone ? 13 : 16}px;color:#888;letter-spacing:0.3em">シフトなし</div>` : '';
     const kariHtml = kari.map(w => `<div style="height:${ROW_H}px;display:flex;align-items:center;justify-content:space-between;gap:3px;padding:0 5px;font-size:${phone ? 11 : 15}px;font-weight:700;white-space:nowrap;overflow:hidden">
         <span>${paperHourText(w.cs)}</span>${w.frame ? '' : `<span style="font-size:${phone ? 9 : 11}px;font-weight:600;overflow:hidden;text-overflow:ellipsis">${helpEsc(dispName(w.name))}</span>`}<span>${paperHourText(w.ce)}</span></div>`).join('');
@@ -7887,7 +7984,7 @@ async function renderPublish() {
           ${LAND ? '' : `<span style="font-size:${fitG.phone ? 13 : 15}px;font-weight:700;color:var(--text);font-family:'DM Mono',monospace;line-height:1.1">${day.d}</span>`}
           <span style="${LAND ? 'display:none;' : ''}margin-top:${LAND ? 0 : 3}px;font-size:9px;font-weight:600;color:var(--text3);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:${LAND ? '0 6px' : '1px 7px'}">${workers.filter(w => !w.frame).length}名${workers.some(w => w.frame) ? '＋空き' + workers.filter(w => w.frame).length : ''}</span>
         </div>
-        <div style="flex:1;padding:3px 0;position:relative">${noStaffGapHtml(noStaffRanges(workers.filter(w => !w.frame).map(w => [w._ss, w._es])), SW)}${rows}</div>
+        <div style="flex:1;padding:3px 0;position:relative">${closedDayOf(day.dateKey) ? '' : noStaffGapHtml(noStaffRanges(workers.filter(w => !w.frame).map(w => [w._ss, w._es])), SW)}${rows}</div>
       </div>`;
     });
 
@@ -7902,7 +7999,7 @@ async function renderPublish() {
         list.forEach(w => { hours += Math.max(0, (timeToSlot(w.ce) || TL_SLOTS) - timeToSlot(w.cs)) / 2; });
         const t = list.length
           ? list.map(w => `<span style="display:inline-block;background:#FFE58A;border:1.5px solid #000;padding:2px 10px;font-family:'DM Mono',monospace;font-weight:800;font-size:15px;margin:2px 6px 2px 0">${w.cs}〜${w.ce}</span>`).join('')
-          : '<span style="color:var(--text3);font-size:13px">休み</span>';
+          : `<span style="color:var(--text3);font-size:13px">${closedDayOf(day.dateKey) ? helpEsc(closedDayText(closedDayOf(day.dateKey))) : '休み'}</span>`;
         return `<div style="display:flex;align-items:center;gap:10px;padding:7px 12px;border-top:1px solid var(--border)">
           <div style="width:64px;flex-shrink:0;font-weight:700;color:${dc}">${day.l} <span style="font-family:'DM Mono',monospace;color:var(--text)">${day.d}</span></div>
           <div style="flex:1;min-width:0">${t}</div></div>`;
@@ -7917,10 +8014,17 @@ async function renderPublish() {
 
     // 表示の切りかえ（紙の形／タイムライン）。最初は紙の形
     const tab = (m, label) => `<button class="btn btn-sm${publishViewMode === m ? ' btn-primary' : ''}" onclick="setPublishView('${m}')">${label}</button>`;
-    const switcher = `<div style="display:flex;gap:6px;margin:0 0 10px">${tab('paper', '<i class="ti ti-table"></i>表（紙の形）')}${tab('timeline', '<i class="ti ti-timeline"></i>タイムライン')}</div>`;
+    const usePaper = !!PAPER_CUTS[currentStoreId];   // 紙の形は築城だけ（2026-12-17 ユーザー「ただ築城のみ」）
+    const paperMode = usePaper && publishViewMode !== 'timeline';
+    const switcher = usePaper
+      ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px">${tab('paper', '<i class="ti ti-table"></i>表（紙の形）')}${tab('timeline', '<i class="ti ti-timeline"></i>タイムライン')}`
+        + (paperMode ? `<span style="margin-left:auto;display:flex;gap:6px"><button class="btn btn-sm" onclick="printPublishPaper(false)"><i class="ti ti-printer"></i>印刷（A4横）</button><button class="btn btn-sm" onclick="printPublishPaper(true)"><i class="ti ti-file-type-pdf"></i>PDF</button></span>` : '')
+        + '</div>'
+      : '';
     const banner = hdr.slice(0, hdr.indexOf('</div>') + 6);
-    if (publishViewMode !== 'timeline') {
-      content.innerHTML = banner + mine + switcher + publishPaperHtml(paperDays, { myName, weekLabel: d.weekLabel, storeName: (STORES.find(s => s.id === currentStoreId) || {}).name || '' });
+    if (paperMode) {
+      lastPaperArgs = { days: paperDays, opts: { myName, weekLabel: d.weekLabel, storeName: (STORES.find(s => s.id === currentStoreId) || {}).name || '' } };
+      content.innerHTML = banner + mine + switcher + publishPaperHtml(lastPaperArgs.days, lastPaperArgs.opts);
       return;
     }
     content.innerHTML = banner + mine + switcher + hdr.slice(hdr.indexOf('</div>') + 6) + tlHdr + body + '</div></div>';
