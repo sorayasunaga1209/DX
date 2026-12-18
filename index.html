@@ -35,6 +35,24 @@ a.card:hover,a.card:focus-visible{border-color:#2b5ce6;outline:none;box-shadow:0
 .ask .go{background:#d97757;color:#fff}
 .ask .go:disabled{opacity:.45;cursor:default}
 .ask .clr{background:#eef1f5;color:#1d2330}
+.ask .sub{background:#fff;color:#b5553a;border:1px solid #d97757}
+.ask .sub:disabled{opacity:.45;cursor:default}
+.ask .msg{font-size:14px;margin-top:6px;color:#15803d;min-height:1em}
+.ask .msg.bad{color:#c8371e}
+.ask .login{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid #eef1f5;font-size:14px}
+.ask .login input{flex:1;min-width:160px;border:1px solid #c9d0db;border-radius:8px;padding:9px;font:inherit;font-size:16px}
+.ask .who{margin-top:10px;padding-top:10px;border-top:1px solid #eef1f5;font-size:13px;color:#667085}
+.ask .link{background:none;border:0;color:#2b5ce6;text-decoration:underline;padding:0;min-height:0;font-weight:400;font-size:13px}
+.ask .list{margin-top:8px}
+.ask .empty{font-size:14px;color:#98a2b3}
+.ask .item{border:1px solid #e4e7ec;border-radius:8px;padding:10px;margin-top:8px}
+.ask .ih{display:flex;gap:8px;align-items:center;font-size:12px;color:#667085}
+.ask .st{border-radius:4px;padding:1px 7px;font-weight:700;font-size:12px}
+.st-new{background:#eef1f5;color:#475467}.st-work{background:#dbeafe;color:#1d4ed8}.st-done{background:#dcfce7;color:#15803d}.st-ok{background:#fef3c7;color:#92400e}.st-err{background:#fee2e2;color:#b91c1c}
+.ask .del{margin-left:auto;background:#fff;border:1px solid #d6dbe3;color:#475467;padding:3px 10px;min-height:0;font-size:12px;font-weight:400}
+.ask .q{margin-top:6px;white-space:pre-wrap;font-size:15px}
+.ask .a{margin-top:8px;padding:8px 10px;background:#f6f7f9;border-left:3px solid #d97757;border-radius:4px;white-space:pre-wrap;font-size:14px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -50,11 +68,14 @@ a.card:hover,a.card:focus-visible{border-color:#2b5ce6;outline:none;box-shadow:0
  </section>
  <section class="ask" aria-label="Claudeに相談">
   <h2>Claudeに相談</h2>
-  <p>書いて「Claudeで開く」を押すと、新しいタブで Claude が開き、この文が入った状態になります。</p>
+  <p>「相談箱に入れる」と、このパソコンの Claude が1日8回（3時間ごと）見回って処理し、下に答えを書きます。すぐ聞きたいときは「Claudeで開く」。</p>
   <textarea id="askText" placeholder="例：来週のシフトで人が足りない日の対策を考えて"></textarea>
-  <div class="row"><span class="hint">Ctrl＋Enter でも開けます</span><button type="button" class="clr" id="askClear">消す</button><button type="button" class="go" id="askGo" disabled>Claudeで開く</button></div>
- </section>
- <div class="grid">
+  <div class="row"><span class="hint">Ctrl＋Enter でも送れます</span><button type="button" class="clr" id="askClear">消す</button><button type="button" class="sub" id="askGo" disabled>Claudeで開く</button><button type="button" class="go" id="askSend" disabled>相談箱に入れる</button></div>
+  <div id="askMsg" class="msg" role="status"></div>
+  <div id="askLogin" class="login"><span>相談箱を使うには、オーナーのパスワードでログイン（この端末で1回）：</span><input type="password" id="askPw" autocomplete="current-password" placeholder="パスワード"><button type="button" class="go" id="askLoginBtn">ログイン</button></div>
+  <div id="askWho" class="who" hidden>オーナーでログイン中 <button type="button" class="link" id="askLogout">ログアウト</button></div>
+  <div id="askList" class="list" hidden></div>
+ </section> <div class="grid">
   <a class="card" href="shift/shift_manager.html"><span class="ic" style="background:#2b5ce6">シ</span><span class="t"><b>シフト管理</b><span>希望表の提出・シフト作成</span></span></a>
   <a class="card" href="hachu/hachu.html"><span class="ic" style="background:#16a34a">発</span><span class="t"><b>発注</b><span>発注・在庫</span></span></a>
   <a class="card" href="dakoku/dakoku.html"><span class="ic" style="background:#ea580c">打</span><span class="t"><b>打刻</b><span>出勤・退勤の記録</span></span></a>
@@ -71,16 +92,6 @@ document.querySelectorAll('#news time').forEach(function(t){
  if((Date.now()-d.getTime())/864e5<7){var s=document.createElement('span');s.className='new';s.textContent='NEW';t.nextElementSibling.prepend(s);}
 });
 </script>
-<script>
-(function(){
- var t=document.getElementById('askText'),g=document.getElementById('askGo'),c=document.getElementById('askClear');
- function upd(){g.disabled=!t.value.trim();}
- function go(){var v=t.value.trim();if(!v)return;window.open('https://claude.ai/new?q='+encodeURIComponent(v),'_blank','noopener');}
- t.addEventListener('input',upd);
- t.addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();go();}});
- g.addEventListener('click',go);
- c.addEventListener('click',function(){t.value='';upd();t.focus();});
-})();
-</script>
+<script type="module" src="ask/ask.js"></script>
 </body>
 </html>
