@@ -43,6 +43,7 @@ h2{margin:0 0 10px;font-size:18px}
 .tile .im{aspect-ratio:4/3;background:#f2f4f7 center/cover no-repeat;display:grid;place-items:center;color:#98a2b3;font-size:13px}
 .tile .tx{padding:8px 10px}
 .tile b{display:block;font-size:14px}
+.tile .nm{padding:8px 10px;font-size:15px;border-bottom:1px solid #eef1f5}
 .tile span{display:block;font-size:12px;color:#667085}
 .tile.none .tx span{color:#c8371e}
 .up label{display:block;font-size:14px;color:#475467;margin-top:8px}
@@ -238,7 +239,7 @@ function renderGrid() {
     const tx = document.createElement('div'); tx.className = 'tx';
     const bb = document.createElement('b'); bb.textContent = nm;
     const sp = document.createElement('span'); sp.textContent = t ? `${photoTitle(t)}・${dayOf(t.at)}` : (viewWeek ? 'この週の写真なし' : '写真なし');
-    tx.append(bb, sp); b.append(im, tx); b.onclick = () => openStore(id); g.appendChild(b);
+    bb.className = 'nm'; tx.append(sp); b.append(bb, im, tx); /* 店舗名は写真の上 */ b.onclick = () => openStore(id); g.appendChild(b);
   });
 }
 async function openStore(id, quiet) {
