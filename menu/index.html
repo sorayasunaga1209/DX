@@ -2,6 +2,16 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script>
+// 新しい版が出ていたら、開いたときにすぐ読み直す（スマホに残った古い写しを使わない。2026-12-18）
+(async function(){try{
+ var u=location.pathname,q=new URLSearchParams(location.search);
+ var r=await Promise.all([fetch(u,{cache:'no-store'}).then(function(x){return x.ok?x.text():''}),fetch(u).then(function(x){return x.ok?x.text():''})]);
+ var a=r[0]; if(!a||a===r[1])return;
+ var h=0;for(var i=0;i<a.length;i++)h=(h*31+a.charCodeAt(i))|0;h=(h>>>0).toString(36);
+ if(q.get('v')===h)return; q.set('v',h); location.replace(u+'?'+q+location.hash);
+}catch(e){}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>総合管理画面</title>
