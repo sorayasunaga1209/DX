@@ -37,7 +37,8 @@ h2{margin:0 0 10px;font-size:18px}
 .tile.none .tx span{color:#c8371e}
 .up label{display:block;font-size:14px;color:#475467;margin-top:8px}
 .up select,.up input[type=text]{width:100%;max-width:360px;border:1px solid #c9d0db;border-radius:8px;padding:9px;font:inherit;font-size:16px}
-.wk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:#475467}
+.upwk{margin:10px 0 0;font-size:14px;color:#475467}.upwk b{color:#1d2330;font-size:15px}
+.wk{display:flex;align-items:center;gap:8px;margin:0;font-weight:700;font-size:14px;color:#475467}
 .wk select{flex:0 1 300px;border:1px solid #c9d0db;border-radius:8px;padding:8px;font:inherit;font-size:16px;background:#fff}
 .list .item{border-top:1px solid #eef1f5;padding:12px 0}
 .list .item:first-child{border-top:none;padding-top:0}
@@ -73,19 +74,20 @@ h2{margin:0 0 10px;font-size:18px}
  </section>
 
  <div id="app" hidden>
+  <section class="box">
+   <label class="wk">週（月〜日）<select id="week"></select></label>
+   <div class="stores" id="stores" style="margin-top:10px"></div>
+  </section>
+
   <section class="box up" id="upBox" hidden>
    <h2>写真を入れる</h2>
    <label>店舗<select id="upStore"></select></label>
-   <label>週（月〜日）<select id="upWeek"></select></label>
+   <p class="upwk">入れる週：<b id="upWeekText"></b><span id="upWeekNote">（上の「週」で選んだ週）</span></p>
    <label>メモ（なくてもOK）<input type="text" id="upLabel" maxlength="60" placeholder="例：差し替え版"></label>
    <div class="row"><input type="file" id="upFile" accept="image/*" multiple hidden><button type="button" class="btn pri" id="upPick">写真を選んで入れる</button><span style="font-size:13px;color:#667085">何枚でも。大きい写真は自動で小さくします</span></div>
    <div class="msg" id="upMsg"></div>
   </section>
 
-  <section class="box">
-   <div class="stores" id="stores"></div>
-   <label class="wk">週<select id="viewWeek"></select></label>
-  </section>
 
   <section class="box" id="overview">
    <h2>全店舗の最新</h2>
@@ -196,18 +198,17 @@ async function loadThumbs() {
   } catch (e) { thumbs = []; alert('写真の一覧を読めませんでした：' + e.code); }
   renderWeekSelects(); renderStores(); renderGrid(); if (cur) openStore(cur, true);
 }
-let viewWeek = '';
+// 週のプルダウンは1つ（見る週＝入れる週）。最初は今週。「すべての週」では入れられない
+let viewWeek = ymd(THIS_MON);
 function renderWeekSelects() {
-  const up = $('upWeek'), keep = up.value;
-  up.textContent = '';
-  weekKeys(-4, 8).reverse().forEach(k => up.add(new Option(weekText(k), k)));
-  up.value = keep || ymd(addDays(THIS_MON, 7));  // 最初は来週
-  const vw = $('viewWeek'); vw.textContent = '';
-  vw.add(new Option('いちばん新しい写真（週を問わず）', ''));
-  weekKeys(-1, 1, thumbs.map(wkOf)).forEach(k => vw.add(new Option(weekText(k), k)));
-  vw.value = viewWeek; if (vw.value !== viewWeek) { viewWeek = ''; vw.value = ''; }
+  const vw = $('week'); vw.textContent = '';
+  weekKeys(-4, 8, thumbs.map(wkOf)).reverse().forEach(k => vw.add(new Option(weekText(k), k)));
+  vw.add(new Option('すべての週（各店のいちばん新しい写真）', ''));
+  vw.value = viewWeek; if (vw.value !== viewWeek) { viewWeek = ymd(THIS_MON); vw.value = viewWeek; }
+  showUpWeek();
 }
-$('viewWeek').onchange = () => { viewWeek = $('viewWeek').value; renderGrid(); if (cur) openStore(cur, true); };
+function showUpWeek() { $('upWeekText').textContent = viewWeek ? weekText(viewWeek) : '上の「週」で週を選んでください'; $('upWeekNote').hidden = !viewWeek; }
+$('week').onchange = () => { viewWeek = $('week').value; showUpWeek(); renderGrid(); if (cur) openStore(cur, true); };
 function latestOf(id) { return thumbs.find(t => t.store === id && (!viewWeek || wkOf(t) === viewWeek)); }
 function renderStores() {
   const el = $('stores'); el.textContent = '';
@@ -280,7 +281,8 @@ async function toJpeg(file, maxSide, limit) {
 $('upPick').onclick = () => $('upFile').click();
 $('upFile').onchange = async () => {
   const files = [...$('upFile').files]; $('upFile').value = ''; if (!files.length) return;
-  const store = $('upStore').value, week = $('upWeek').value, label = $('upLabel').value.trim(), m = $('upMsg');
+  const store = $('upStore').value, week = viewWeek, label = $('upLabel').value.trim(), m = $('upMsg');
+  if (!week) { say(m, '上の「週」で、入れる週を選んでください', true); return; }
   $('upPick').disabled = true; let ok = 0;
   for (const [i, f] of files.entries()) {
     say(m, `${i + 1} / ${files.length} 枚目を入れています…`);
