@@ -138,8 +138,7 @@ const THIS_MON = mondayOf(new Date());
 function weekText(key) {
   if (!key) return '';
   const a = parseYmd(key), b = addDays(a, 6);
-  const diff = Math.round((a - THIS_MON) / 6048e5), tag = { '-1': '先週', 0: '今週', 1: '来週', 2: '再来週' }[diff];
-  return `${a.getMonth()+1}/${a.getDate()}(${DOW[a.getDay()]})〜${b.getMonth()+1}/${b.getDate()}(${DOW[b.getDay()]})` + (tag ? `［${tag}］` : '');
+  return `${a.getMonth()+1}/${a.getDate()}(${DOW[a.getDay()]})〜${b.getMonth()+1}/${b.getDate()}(${DOW[b.getDay()]})`;
 }
 function weekKeys(from, to, extra) {
   const s = new Set(extra || []);
@@ -165,7 +164,7 @@ function photoTitle(t) {
   const w = wkOf(t), memo = (t.label && !(w && !t.week && onlyDates(t.label))) ? t.label : '';
   return [weekText(w), memo].filter(Boolean).join('・') || '（週・メモなし）';
 }
-function ago(ts) { if (!ts || !ts.toDate) return ''; const days = Math.floor((Date.now() - ts.toDate()) / 864e5); return days <= 0 ? '今日' : days + '日前'; }
+function dayOf(ts) { if (!ts || !ts.toDate) return ''; const d = ts.toDate(); return `${d.getMonth()+1}/${d.getDate()} 入れた`; }
 
 // ---- ログイン ----
 async function login(email) {
@@ -228,7 +227,7 @@ function renderGrid() {
     if (t && t.thumb) im.style.backgroundImage = `url("${t.thumb}")`; else im.textContent = 'まだありません';
     const tx = document.createElement('div'); tx.className = 'tx';
     const bb = document.createElement('b'); bb.textContent = nm;
-    const sp = document.createElement('span'); sp.textContent = t ? `${photoTitle(t)}・${ago(t.at)}` : (viewWeek ? 'この週の写真なし' : '写真なし');
+    const sp = document.createElement('span'); sp.textContent = t ? `${photoTitle(t)}・${dayOf(t.at)}` : (viewWeek ? 'この週の写真なし' : '写真なし');
     tx.append(bb, sp); b.append(im, tx); b.onclick = () => openStore(id); g.appendChild(b);
   });
 }
