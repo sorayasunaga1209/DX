@@ -37,6 +37,8 @@ h2{margin:0 0 10px;font-size:18px}
 .tile.none .tx span{color:#c8371e}
 .up label{display:block;font-size:14px;color:#475467;margin-top:8px}
 .up select,.up input[type=text]{width:100%;max-width:360px;border:1px solid #c9d0db;border-radius:8px;padding:9px;font:inherit;font-size:16px}
+.wk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:#475467}
+.wk select{flex:0 1 300px;border:1px solid #c9d0db;border-radius:8px;padding:8px;font:inherit;font-size:16px;background:#fff}
 .list .item{border-top:1px solid #eef1f5;padding:12px 0}
 .list .item:first-child{border-top:none;padding-top:0}
 .list .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:#667085;margin-bottom:6px}
@@ -67,13 +69,15 @@ h2{margin:0 0 10px;font-size:18px}
   <section class="box up" id="upBox" hidden>
    <h2>写真を入れる</h2>
    <label>店舗<select id="upStore"></select></label>
-   <label>期間・メモ（なくてもOK）<input type="text" id="upLabel" maxlength="60" placeholder="例：12/22〜12/28"></label>
+   <label>週（月〜日）<select id="upWeek"></select></label>
+   <label>メモ（なくてもOK）<input type="text" id="upLabel" maxlength="60" placeholder="例：差し替え版"></label>
    <div class="row"><input type="file" id="upFile" accept="image/*" multiple hidden><button type="button" class="btn pri" id="upPick">写真を選んで入れる</button><span style="font-size:13px;color:#667085">何枚でも。大きい写真は自動で小さくします</span></div>
    <div class="msg" id="upMsg"></div>
   </section>
 
   <section class="box">
    <div class="stores" id="stores"></div>
+   <label class="wk">週<select id="viewWeek"></select></label>
   </section>
 
   <section class="box" id="overview">
@@ -114,6 +118,25 @@ let thumbs = [], cur = localStorage.getItem('shiftPhoto.store') || '', isOwner =
 
 function say(el, s, bad) { el.textContent = s || ''; el.className = 'msg' + (bad ? ' bad' : ''); }
 function fmt(ts) { if (!ts || !ts.toDate) return ''; const d = ts.toDate(), p = n => String(n).padStart(2, '0'); return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+// ---- 週（月曜はじまり。シフト管理と同じ）。保存は月曜の日付 'YYYY-MM-DD' ----
+const DOW = '日月火水木金土';
+function ymd(x) { const p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth()+1)}-${p(x.getDate())}`; }
+function mondayOf(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; }
+function addDays(x, n) { const y = new Date(x); y.setDate(y.getDate() + n); return y; }
+function parseYmd(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+const THIS_MON = mondayOf(new Date());
+function weekText(key) {
+  if (!key) return '';
+  const a = parseYmd(key), b = addDays(a, 6);
+  const diff = Math.round((a - THIS_MON) / 6048e5), tag = { '-1': '先週', 0: '今週', 1: '来週', 2: '再来週' }[diff];
+  return `${a.getMonth()+1}/${a.getDate()}(${DOW[a.getDay()]})〜${b.getMonth()+1}/${b.getDate()}(${DOW[b.getDay()]})` + (tag ? `［${tag}］` : '');
+}
+function weekKeys(from, to, extra) {
+  const s = new Set(extra || []);
+  for (let i = from; i <= to; i++) s.add(ymd(addDays(THIS_MON, i * 7)));
+  return [...s].filter(Boolean).sort().reverse();
+}
+function photoTitle(t) { return [weekText(t.week), t.label].filter(Boolean).join('・') || '（週・メモなし）'; }
 function ago(ts) { if (!ts || !ts.toDate) return ''; const days = Math.floor((Date.now() - ts.toDate()) / 864e5); return days <= 0 ? '今日' : days + '日前'; }
 
 // ---- ログイン ----
@@ -141,11 +164,25 @@ onAuthStateChanged(auth, async u => {
 async function loadThumbs() {
   try {
     const snap = await getDocs(collection(db, 'shiftPhotoThumbs'));
-    thumbs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0));
+    // 並び：週の新しい順 → 入れた日時の新しい順
+    thumbs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) =>
+      (b.week || '').localeCompare(a.week || '') || (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0));
   } catch (e) { thumbs = []; alert('写真の一覧を読めませんでした：' + e.code); }
-  renderStores(); renderGrid(); if (cur) openStore(cur, true);
+  renderWeekSelects(); renderStores(); renderGrid(); if (cur) openStore(cur, true);
 }
-function latestOf(id) { return thumbs.find(t => t.store === id); }
+let viewWeek = '';
+function renderWeekSelects() {
+  const up = $('upWeek'), keep = up.value;
+  up.textContent = '';
+  weekKeys(-4, 8).reverse().forEach(k => up.add(new Option(weekText(k), k)));
+  up.value = keep || ymd(addDays(THIS_MON, 7));  // 最初は来週
+  const vw = $('viewWeek'); vw.textContent = '';
+  vw.add(new Option('いちばん新しい写真（週を問わず）', ''));
+  weekKeys(-1, 1, thumbs.map(t => t.week)).forEach(k => vw.add(new Option(weekText(k), k)));
+  vw.value = viewWeek; if (vw.value !== viewWeek) { viewWeek = ''; vw.value = ''; }
+}
+$('viewWeek').onchange = () => { viewWeek = $('viewWeek').value; renderGrid(); if (cur) openStore(cur, true); };
+function latestOf(id) { return thumbs.find(t => t.store === id && (!viewWeek || t.week === viewWeek)); }
 function renderStores() {
   const el = $('stores'); el.textContent = '';
   const all = document.createElement('button'); all.textContent = '全店舗'; all.className = cur ? '' : 'on';
@@ -157,13 +194,14 @@ function renderStores() {
 }
 function renderGrid() {
   const g = $('grid'); g.textContent = '';
+  document.querySelector('#overview h2').textContent = viewWeek ? `全店舗（${weekText(viewWeek)}）` : '全店舗の最新';
   STORES.forEach(([id, nm]) => {
     const t = latestOf(id), b = document.createElement('button'); b.type = 'button'; b.className = 'tile' + (t ? '' : ' none');
     const im = document.createElement('div'); im.className = 'im';
     if (t && t.thumb) im.style.backgroundImage = `url("${t.thumb}")`; else im.textContent = 'まだありません';
     const tx = document.createElement('div'); tx.className = 'tx';
     const bb = document.createElement('b'); bb.textContent = nm;
-    const sp = document.createElement('span'); sp.textContent = t ? `${t.label ? t.label + '・' : ''}${ago(t.at)}` : '写真なし';
+    const sp = document.createElement('span'); sp.textContent = t ? `${photoTitle(t)}・${ago(t.at)}` : (viewWeek ? 'この週の写真なし' : '写真なし');
     tx.append(bb, sp); b.append(im, tx); b.onclick = () => openStore(id); g.appendChild(b);
   });
 }
@@ -171,13 +209,13 @@ async function openStore(id, quiet) {
   cur = id; localStorage.setItem('shiftPhoto.store', id); renderStores();
   $('overview').hidden = true; $('storeView').hidden = false; $('storeTitle').textContent = NAME[id] || id;
   const list = $('list'); list.textContent = '';
-  const mine = thumbs.filter(t => t.store === id);
-  if (!mine.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'この店舗の写真はまだありません。'; list.appendChild(p); return; }
+  const mine = thumbs.filter(t => t.store === id && (!viewWeek || t.week === viewWeek));
+  if (!mine.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = viewWeek ? `この店舗の ${weekText(viewWeek)} の写真はまだありません。` : 'この店舗の写真はまだありません。'; list.appendChild(p); return; }
   mine.forEach((t, i) => {
     const it = document.createElement('div'); it.className = 'item';
     const m = document.createElement('div'); m.className = 'meta';
-    const lb = document.createElement('b'); lb.textContent = t.label || '（メモなし）';
-    const tm = document.createElement('span'); tm.textContent = fmt(t.at) + ' に入れた' + (i === 0 ? '（いちばん新しい）' : '');
+    const lb = document.createElement('b'); lb.textContent = photoTitle(t);
+    const tm = document.createElement('span'); tm.textContent = fmt(t.at) + ' に入れた';
     const sp = document.createElement('span'); sp.className = 'sp';
     m.append(lb, tm, sp);
     if (isOwner) { const d = document.createElement('button'); d.type = 'button'; d.className = 'btn del'; d.textContent = '消す'; d.onclick = () => removePhoto(t); m.appendChild(d); }
@@ -216,7 +254,7 @@ async function toJpeg(file, maxSide, limit) {
 $('upPick').onclick = () => $('upFile').click();
 $('upFile').onchange = async () => {
   const files = [...$('upFile').files]; $('upFile').value = ''; if (!files.length) return;
-  const store = $('upStore').value, label = $('upLabel').value.trim(), m = $('upMsg');
+  const store = $('upStore').value, week = $('upWeek').value, label = $('upLabel').value.trim(), m = $('upMsg');
   $('upPick').disabled = true; let ok = 0;
   for (const [i, f] of files.entries()) {
     say(m, `${i + 1} / ${files.length} 枚目を入れています…`);
@@ -224,15 +262,15 @@ $('upFile').onchange = async () => {
       const big = await toJpeg(f, 2400, 900000), small = await toJpeg(f, 480, 60000);
       const id = doc(collection(db, 'shiftPhotos')).id, b = writeBatch(db);
       b.set(doc(db, 'shiftPhotos', id), { store, data: big });
-      b.set(doc(db, 'shiftPhotoThumbs', id), { store, label, thumb: small, at: serverTimestamp(), by: auth.currentUser.email });
+      b.set(doc(db, 'shiftPhotoThumbs', id), { store, week, label, thumb: small, at: serverTimestamp(), by: auth.currentUser.email });
       await b.commit(); ok++;
     } catch (e) { say(m, `${f.name} を入れられませんでした（${e.code || e.message}）。この写真の形式に対応していないかもしれません`, true); }
   }
   $('upPick').disabled = false;
-  if (ok) { say(m, `${NAME[store]} に ${ok} 枚入れました。`); cur = store; await loadThumbs(); }
+  if (ok) { say(m, `${NAME[store]}（${weekText(week)}）に ${ok} 枚入れました。`); cur = store; $('upLabel').value = ''; await loadThumbs(); }
 };
 async function removePhoto(t) {
-  if (!confirm(`${NAME[t.store]}の「${t.label || 'メモなし'}」（${fmt(t.at)}）の写真を消しますか？元に戻せません。`)) return;
+  if (!confirm(`${NAME[t.store]}の「${photoTitle(t)}」（${fmt(t.at)}）の写真を消しますか？元に戻せません。`)) return;
   try { const b = writeBatch(db); b.delete(doc(db, 'shiftPhotos', t.id)); b.delete(doc(db, 'shiftPhotoThumbs', t.id)); await b.commit(); await loadThumbs(); }
   catch (e) { alert('消せませんでした：' + e.code); }
 }
