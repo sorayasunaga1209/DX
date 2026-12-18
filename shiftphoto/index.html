@@ -51,6 +51,13 @@ h2{margin:0 0 10px;font-size:18px}
 .zoom.fit img{width:auto;max-width:100%;max-height:100vh;margin:auto}
 .zoom .bar{position:fixed;top:10px;right:10px;display:flex;gap:8px}
 .zoom .bar button{background:rgba(255,255,255,.9);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.dlg{position:fixed;inset:0;background:rgba(16,24,40,.55);z-index:20;display:grid;place-items:center;padding:16px}
+.dlg .in{background:#fff;border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.dlg h3{margin:0 0 8px;font-size:18px}
+.dlg p{margin:0 0 6px;font-size:15px;color:#344054;word-break:break-all}
+.dlg img{display:block;max-width:100%;max-height:160px;margin:8px auto;border-radius:6px;background:#f2f4f7}
+.dlg .row{justify-content:flex-end;margin-top:14px}
+.btn.danger{background:#c8371e;color:#fff}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -91,6 +98,7 @@ h2{margin:0 0 10px;font-size:18px}
   </section>
  </div>
 </main>
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgTitle"><div class="in"><h3 id="dlgTitle">写真を消しますか？</h3><p id="dlgText"></p><img id="dlgImg" alt=""><p style="color:#c8371e;font-size:14px">消すと元に戻せません。</p><div class="row"><button type="button" class="btn sub" id="dlgNo">やめる</button><button type="button" class="btn danger" id="dlgYes">消す</button></div></div></div>
 <div class="zoom fit" id="zoom" hidden><div class="bar"><button type="button" id="zoomFit">大きく</button><button type="button" id="zoomClose">✕ 閉じる</button></div><img id="zoomImg" alt=""></div>
 
 <script type="module">
@@ -136,7 +144,25 @@ function weekKeys(from, to, extra) {
   for (let i = from; i <= to; i++) s.add(ymd(addDays(THIS_MON, i * 7)));
   return [...s].filter(Boolean).sort().reverse();
 }
-function photoTitle(t) { return [weekText(t.week), t.label].filter(Boolean).join('・') || '（週・メモなし）'; }
+// 週が未設定の写真（週のプルダウンを作る前・選ばずに入れたもの）は、メモの最初の「月/日」から週を出す。DBは書き換えない
+function guessWeek(t) {
+  const m = String(t.label || '').match(/(\d{1,2})\s*[\/月]\s*(\d{1,2})/); if (!m) return '';
+  const mo = +m[1], d = +m[2]; if (mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+  const base = t.at && t.at.toDate ? t.at.toDate() : new Date();
+  let best = null;
+  for (const y of [base.getFullYear() - 1, base.getFullYear(), base.getFullYear() + 1]) {
+    const x = new Date(y, mo - 1, d); if (x.getMonth() !== mo - 1) continue;
+    if (!best || Math.abs(x - base) < Math.abs(best - base)) best = x;
+  }
+  return best ? ymd(mondayOf(best)) : '';
+}
+function wkOf(t) { return t.week || t._gw || ''; }
+// メモが日付の範囲だけ（例「12/14〜12/20」）なら、週の表示と重なるので出さない
+function onlyDates(s) { return /^[\d\s\/月日〜~\-－ー（）()月火水木金土日・,、]*$/.test(s || ''); }
+function photoTitle(t) {
+  const w = wkOf(t), memo = (t.label && !(w && !t.week && onlyDates(t.label))) ? t.label : '';
+  return [weekText(w), memo].filter(Boolean).join('・') || '（週・メモなし）';
+}
 function ago(ts) { if (!ts || !ts.toDate) return ''; const days = Math.floor((Date.now() - ts.toDate()) / 864e5); return days <= 0 ? '今日' : days + '日前'; }
 
 // ---- ログイン ----
@@ -165,8 +191,8 @@ async function loadThumbs() {
   try {
     const snap = await getDocs(collection(db, 'shiftPhotoThumbs'));
     // 並び：週の新しい順 → 入れた日時の新しい順
-    thumbs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) =>
-      (b.week || '').localeCompare(a.week || '') || (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0));
+    thumbs = snap.docs.map(d => { const v = { id: d.id, ...d.data() }; if (!v.week) v._gw = guessWeek(v); return v; }).sort((a, b) =>
+      wkOf(b).localeCompare(wkOf(a)) || (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0));
   } catch (e) { thumbs = []; alert('写真の一覧を読めませんでした：' + e.code); }
   renderWeekSelects(); renderStores(); renderGrid(); if (cur) openStore(cur, true);
 }
@@ -178,11 +204,11 @@ function renderWeekSelects() {
   up.value = keep || ymd(addDays(THIS_MON, 7));  // 最初は来週
   const vw = $('viewWeek'); vw.textContent = '';
   vw.add(new Option('いちばん新しい写真（週を問わず）', ''));
-  weekKeys(-1, 1, thumbs.map(t => t.week)).forEach(k => vw.add(new Option(weekText(k), k)));
+  weekKeys(-1, 1, thumbs.map(wkOf)).forEach(k => vw.add(new Option(weekText(k), k)));
   vw.value = viewWeek; if (vw.value !== viewWeek) { viewWeek = ''; vw.value = ''; }
 }
 $('viewWeek').onchange = () => { viewWeek = $('viewWeek').value; renderGrid(); if (cur) openStore(cur, true); };
-function latestOf(id) { return thumbs.find(t => t.store === id && (!viewWeek || t.week === viewWeek)); }
+function latestOf(id) { return thumbs.find(t => t.store === id && (!viewWeek || wkOf(t) === viewWeek)); }
 function renderStores() {
   const el = $('stores'); el.textContent = '';
   const all = document.createElement('button'); all.textContent = '全店舗'; all.className = cur ? '' : 'on';
@@ -209,7 +235,7 @@ async function openStore(id, quiet) {
   cur = id; localStorage.setItem('shiftPhoto.store', id); renderStores();
   $('overview').hidden = true; $('storeView').hidden = false; $('storeTitle').textContent = NAME[id] || id;
   const list = $('list'); list.textContent = '';
-  const mine = thumbs.filter(t => t.store === id && (!viewWeek || t.week === viewWeek));
+  const mine = thumbs.filter(t => t.store === id && (!viewWeek || wkOf(t) === viewWeek));
   if (!mine.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = viewWeek ? `この店舗の ${weekText(viewWeek)} の写真はまだありません。` : 'この店舗の写真はまだありません。'; list.appendChild(p); return; }
   mine.forEach((t, i) => {
     const it = document.createElement('div'); it.className = 'item';
@@ -269,8 +295,20 @@ $('upFile').onchange = async () => {
   $('upPick').disabled = false;
   if (ok) { say(m, `${NAME[store]}（${weekText(week)}）に ${ok} 枚入れました。`); cur = store; $('upLabel').value = ''; await loadThumbs(); }
 };
+// 消す確認（ページ内のダイアログ）
+function askDelete(t) {
+  return new Promise(res => {
+    const d = $('dlg'); $('dlgText').textContent = `${NAME[t.store] || t.store}の「${photoTitle(t)}」（${fmt(t.at)} に入れた）`;
+    $('dlgImg').src = t.thumb || ''; $('dlgImg').hidden = !t.thumb; d.hidden = false; $('dlgNo').focus();
+    const done = v => { d.hidden = true; $('dlgYes').onclick = $('dlgNo').onclick = d.onclick = null; document.removeEventListener('keydown', key, true); res(v); };
+    const key = e => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } };
+    $('dlgYes').onclick = () => done(true); $('dlgNo').onclick = () => done(false);
+    d.onclick = e => { if (e.target === d) done(false); };
+    document.addEventListener('keydown', key, true);
+  });
+}
 async function removePhoto(t) {
-  if (!confirm(`${NAME[t.store]}の「${photoTitle(t)}」（${fmt(t.at)}）の写真を消しますか？元に戻せません。`)) return;
+  if (!await askDelete(t)) return;
   try { const b = writeBatch(db); b.delete(doc(db, 'shiftPhotos', t.id)); b.delete(doc(db, 'shiftPhotoThumbs', t.id)); await b.commit(); await loadThumbs(); }
   catch (e) { alert('消せませんでした：' + e.code); }
 }
