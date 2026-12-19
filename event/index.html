@@ -130,13 +130,14 @@ import { getFirestore, collection, doc, getDoc, getDocs, writeBatch, serverTimes
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const STORES = [
-  // 並び：築城がいちばん最初、あとは北から順（緯度の大きい順）
+  // 並び：築城 → 小倉地区 → 八幡地区 → 宗像地区 → 新宮（地区の中は北から順）
   ['koku-jietai-tsuki','航空自衛隊築城基地'],
-  ['sangidai-dori','産医大通り店'],['yahata-rikimaru','八幡力丸店'],['yahata-fujiwara','八幡藤原一丁目店'],['monorail-katano','モノレール片野駅前店'],
-  ['yahata-tamachi','八幡田町店'],['kokura-katano4','小倉片野４丁目店'],['yahata-norimatu','八幡則松'],['ebistu-ekimae','海老津駅前店'],
-  ['kokura-tokuryoku5','小倉徳力５丁目店'],['kikugaoka-ekimae','企救丘駅前店'],['munakata-saburomaru','宗像三郎丸店'],['munakata-zone','宗像ZONE店'],
-  ['munakata-togo5','宗像東郷５丁目店'],['shingu-fukamachi','新宮深町店']
-];const NAME = Object.assign({ all: '全店舗' }, Object.fromEntries(STORES));
+  ['monorail-katano','モノレール片野駅前店'],['kokura-katano4','小倉片野４丁目店'],['kokura-tokuryoku5','小倉徳力５丁目店'],['kikugaoka-ekimae','企救丘駅前店'],
+  ['sangidai-dori','産医大通り店'],['yahata-rikimaru','八幡力丸店'],['yahata-fujiwara','八幡藤原一丁目店'],['yahata-tamachi','八幡田町店'],['yahata-norimatu','八幡則松'],['ebistu-ekimae','海老津駅前店'],
+  ['munakata-saburomaru','宗像三郎丸店'],['munakata-zone','宗像ZONE店'],['munakata-togo5','宗像東郷５丁目店'],
+  ['shingu-fukamachi','新宮深町店']
+];
+const NAME = Object.assign({ all: '全店舗' }, Object.fromEntries(STORES));
 const OWNER = 'admin@shift.ykousandx.com', APPS = 'apps@shift.ykousandx.com';
 const MAX_PICS = 4;
 const app = initializeApp({ apiKey: "AIzaSyA3vBi-6kHgifiJfI46pQG02D2QRK2OKnA", authDomain: "shift-manager-df1f9.firebaseapp.com",
