@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script>
+// 新しい版が出ていたら、開いたときにすぐ読み直す（スマホに残った古い写しを使わない）
+(async function(){try{
+ var u=location.pathname,q=new URLSearchParams(location.search);
+ var r=await Promise.all([fetch(u,{cache:'no-store'}).then(function(x){return x.ok?x.text():''}),fetch(u).then(function(x){return x.ok?x.text():''})]);
+ var a=r[0]; if(!a||a===r[1])return;
+ var h=0;for(var i=0;i<a.length;i++)h=(h*31+a.charCodeAt(i))|0;h=(h>>>0).toString(36);
+ if(q.get('v')===h)return; q.set('v',h); location.replace(u+'?'+q+location.hash);
+}catch(e){}})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>イベント記録</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f5;color:#1d2330;font:16px/1.5 "Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif}
+header{background:#1d2330;color:#fff;padding:16px}
+header .in{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:22px;letter-spacing:.04em}
+header a{color:#cbd5e1;font-size:14px}
+header .sp{flex:1}
+header .who{font-size:13px;color:#cbd5e1}
+header button{background:transparent;border:1px solid #64748b;color:#fff;border-radius:6px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+main{max-width:960px;margin:0 auto;padding:16px 16px 60px}
+.box{background:#fff;border:1px solid #d6dbe3;border-radius:12px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:18px}
+.gate p{margin:0 0 10px;font-size:14px;color:#475467}
+.gate input{width:100%;max-width:320px;border:1px solid #c9d0db;border-radius:8px;padding:10px;font:inherit;font-size:16px}
+.btn{border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.btn.pri{background:#2b5ce6;color:#fff}.btn.sub{background:#eef1f5;color:#1d2330}
+.btn.del{background:#fff;color:#c8371e;border:1px solid #f1b5aa;font-weight:400;min-height:36px;padding:6px 12px}
+.btn.edit{background:#fff;color:#2b5ce6;border:1px solid #b9c8f5;font-weight:400;min-height:36px;padding:6px 12px}
+.btn.danger{background:#c8371e;color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.msg{font-size:14px;margin-top:8px;min-height:1em;color:#15803d}.msg.bad{color:#c8371e}
+.flt{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.flt label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:#475467;white-space:nowrap}
+.flt select{border:1px solid #c9d0db;border-radius:8px;padding:8px;font:inherit;font-size:16px;background:#fff;min-width:0;max-width:100%}
+.stores{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-top:10px;scrollbar-width:thin}
+.stores button{flex:none;border:1px solid #d6dbe3;background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.stores button.on{background:#1d2330;color:#fff;border-color:#1d2330}
+.form label{display:block;font-size:14px;color:#475467;margin-top:10px}
+.form input[type=text],.form input[type=date],.form select,.form textarea{display:block;width:100%;max-width:520px;border:1px solid #c9d0db;border-radius:8px;padding:9px;font:inherit;font-size:16px;background:#fff;margin-top:2px}
+.form textarea{min-height:90px;resize:vertical}
+.form .two{display:flex;gap:10px;flex-wrap:wrap}.form .two label{flex:1 1 180px;max-width:255px}
+.form .req{color:#c8371e;font-size:12px;margin-left:4px}
+.pics{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pics .p{position:relative;width:96px;height:72px;border-radius:6px;background:#f2f4f7 center/cover no-repeat;border:1px solid #d6dbe3}
+.pics .p button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:0;background:#c8371e;color:#fff;font-weight:700;cursor:pointer;line-height:26px;padding:0}
+.ev{border-top:1px solid #eef1f5;padding:14px 0}
+.ev:first-child{border-top:none;padding-top:0}
+.ev .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ev .dt{font-weight:700;font-size:14px;color:#2b5ce6}
+.ev .st{font-size:13px;background:#eef1f5;border-radius:999px;padding:2px 10px;color:#344054}
+.ev .sp{flex:1}
+.ev h3{margin:4px 0 4px;font-size:18px}
+.ev .lb{font-size:12px;color:#667085;font-weight:700;margin-top:6px}
+.ev .tx{white-space:pre-wrap;word-break:break-word;font-size:15px}
+.ev .th{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ev .th img{width:120px;height:90px;object-fit:cover;border-radius:6px;background:#f2f4f7;cursor:zoom-in;border:1px solid #d6dbe3}
+.empty{color:#98a2b3;font-size:14px}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9;overflow:auto;display:flex;align-items:flex-start;justify-content:center}
+.zoom img{max-width:none;width:100%;max-width:2000px}
+.zoom.fit img{width:auto;max-width:100%;max-height:100vh;margin:auto}
+.zoom .bar{position:fixed;top:10px;right:10px;display:flex;gap:8px}
+.zoom .bar button{background:rgba(255,255,255,.9);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.dlg{position:fixed;inset:0;background:rgba(16,24,40,.55);z-index:20;display:grid;place-items:center;padding:16px}
+.dlg .in{background:#fff;border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.dlg h3{margin:0 0 8px;font-size:18px}
+.dlg p{margin:0 0 6px;font-size:15px;color:#344054;word-break:break-all}
+.dlg .row{justify-content:flex-end;margin-top:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>イベント記録</h1><a href="../">← 総合管理画面</a><span class="sp"></span><span class="who" id="who"></span><button type="button" id="logout" hidden>ログアウト</button></div></header>
+<main>
+ <section class="box gate" id="gate" hidden>
+  <h2>ログイン</h2>
+  <p>見るだけの人は、打刻・発注と同じ「合言葉」を入れて「見る」。記録を書く人は、オーナーのパスワードで「オーナーでログイン」。この端末では次から入れなくて大丈夫です。</p>
+  <input type="password" id="pw" autocomplete="current-password" placeholder="合言葉 または パスワード">
+  <div class="row"><button type="button" class="btn pri" id="asApps">見る（合言葉）</button><button type="button" class="btn sub" id="asOwner">オーナーでログイン</button></div>
+  <div class="msg" id="gateMsg"></div>
+ </section>
+
+ <div id="app" hidden>
+  <section class="box">
+   <div class="flt"><label>月<select id="month"></select></label><button type="button" class="btn pri" id="newBtn" hidden>＋ 新しく記録する</button></div>
+   <div class="stores" id="stores"></div>
+  </section>
+
+  <section class="box form" id="form" hidden>
+   <h2 id="formTitle">新しく記録する</h2>
+   <div class="two">
+    <label>はじまりの日<span class="req">必須</span><input type="date" id="fDate"></label>
+    <label>終わりの日（1日だけなら空けたまま）<input type="date" id="fEnd"></label>
+   </div>
+   <label>店舗<select id="fStore"></select></label>
+   <label>イベント名<span class="req">必須</span><input type="text" id="fTitle" maxlength="60" placeholder="例：恵方巻 予約受付"></label>
+   <label>内容（やったこと）<textarea id="fBody" maxlength="2000" placeholder="例：レジ前に予約チラシ、声かけ。のぼり2本"></textarea></label>
+   <label>結果（売上・数・気づき）<textarea id="fResult" maxlength="1000" placeholder="例：予約 85本（去年 70本）。夕方の声かけが効いた"></textarea></label>
+   <label>写真（4枚まで。大きい写真は自動で小さくします）</label>
+   <div class="pics" id="fPics"></div>
+   <div class="row"><input type="file" id="fFile" accept="image/*" multiple hidden><button type="button" class="btn sub" id="fPick">写真をえらぶ</button></div>
+   <div class="row"><button type="button" class="btn pri" id="fSave">保存する</button><button type="button" class="btn sub" id="fCancel">やめる</button></div>
+   <div class="msg" id="fMsg"></div>
+  </section>
+
+  <section class="box">
+   <h2 id="listTitle">イベント</h2>
+   <div id="list"></div>
+  </section>
+ </div>
+</main>
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgTitle"><div class="in"><h3 id="dlgTitle">この記録を消しますか？</h3><p id="dlgText"></p><p style="color:#c8371e;font-size:14px">写真もいっしょに消えます。元に戻せません。</p><div class="row"><button type="button" class="btn sub" id="dlgNo">やめる</button><button type="button" class="btn danger" id="dlgYes">消す</button></div></div></div>
+<div class="zoom fit" id="zoom" hidden><div class="bar"><button type="button" id="zoomFit">大きく</button><button type="button" id="zoomClose">✕ 閉じる</button></div><img id="zoomImg" alt=""></div>
+
+<script type="module">
+// イベント記録（2026-12-19）：お店の催し・販促を、日付・店舗・名前・内容・結果・写真で残す
+// 保存：Firestore eventRecords/{id}（文と小さい写真 thumbs[]・photoIds[]）と eventPhotos/{写真id}（大きい写真）
+// 書く・直す・消す：オーナー(admin@)だけ。見る：オーナーと合言葉(apps@)
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, writeBatch, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const STORES = [
+  ['yahata-rikimaru','八幡力丸店'],['kikugaoka-ekimae','企救丘駅前店'],['sangidai-dori','産医大通り店'],['ebistu-ekimae','海老津駅前店'],
+  ['munakata-zone','宗像ZONE店'],['shingu-fukamachi','新宮深町店'],['yahata-fujiwara','八幡藤原一丁目店'],['munakata-togo5','宗像東郷５丁目店'],
+  ['yahata-tamachi','八幡田町店'],['kokura-tokuryoku5','小倉徳力５丁目店'],['munakata-saburomaru','宗像三郎丸店'],['monorail-katano','モノレール片野駅前店'],
+  ['kokura-katano4','小倉片野４丁目店'],['yahata-norimatu','八幡則松'],['koku-jietai-tsuki','航空自衛隊築城基地']
+];
+const NAME = Object.assign({ all: '全店舗' }, Object.fromEntries(STORES));
+const OWNER = 'admin@shift.ykousandx.com', APPS = 'apps@shift.ykousandx.com';
+const MAX_PICS = 4;
+const app = initializeApp({ apiKey: "AIzaSyA3vBi-6kHgifiJfI46pQG02D2QRK2OKnA", authDomain: "shift-manager-df1f9.firebaseapp.com",
+  projectId: "shift-manager-df1f9", appId: "1:649573674845:web:60736d9284fc0d536082b4" }, 'event-rec');
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+let events = [], isOwner = false, curStore = '', curMonth = '', editing = null, pics = [];
+
+function say(el, s, bad) { el.textContent = s || ''; el.className = 'msg' + (bad ? ' bad' : ''); }
+const DOW = '日月火水木金土';
+function parseYmd(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function ymd(x) { const p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth()+1)}-${p(x.getDate())}`; }
+function dtx(s) { const d = parseYmd(s); return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}(${DOW[d.getDay()]})`; }
+function rangeText(e) {
+  if (!e.end || e.end === e.date) return dtx(e.date);
+  const a = parseYmd(e.date), b = parseYmd(e.end);
+  return dtx(e.date) + '〜' + (a.getFullYear() === b.getFullYear() ? `${b.getMonth()+1}/${b.getDate()}(${DOW[b.getDay()]})` : dtx(e.end));
+}
+function monthText(k) { const [y, m] = k.split('-'); return `${y}年${+m}月`; }
+// その月にかかっている記録（はじまり〜終わりが月をまたぐときは、どちらの月にも出す）
+function inMonth(e, k) { const s = e.date.slice(0, 7), t = (e.end || e.date).slice(0, 7); return s <= k && k <= t; }
+
+// ---- ログイン ----
+async function login(email) {
+  const pw = $('pw').value; if (!pw) { say($('gateMsg'), '合言葉かパスワードを入れてください', true); return; }
+  say($('gateMsg'), 'ログイン中…');
+  try { await signInWithEmailAndPassword(auth, email, pw); $('pw').value = ''; say($('gateMsg'), ''); }
+  catch (e) { say($('gateMsg'), 'ログインできませんでした（合言葉・パスワードを確かめてください）', true); }
+}
+$('asApps').onclick = () => login(APPS);
+$('asOwner').onclick = () => login(OWNER);
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(APPS); });
+$('logout').onclick = () => signOut(auth);
+onAuthStateChanged(auth, async u => {
+  const ok = u && (u.email === OWNER || u.email === APPS);
+  isOwner = !!(u && u.email === OWNER);
+  $('gate').hidden = !!ok; $('app').hidden = !ok; $('logout').hidden = !ok; $('newBtn').hidden = !isOwner;
+  if (!isOwner) $('form').hidden = true;
+  $('who').textContent = ok ? (isOwner ? 'オーナー' : '見るだけ') : '';
+  if (u && !ok) { await signOut(auth); return; }
+  if (ok) await load();
+});
+
+// ---- 読む・並べる ----
+async function load() {
+  try {
+    const snap = await getDocs(collection(db, 'eventRecords'));
+    events = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => e.date)
+      .sort((a, b) => b.date.localeCompare(a.date) || (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0));
+  } catch (e) { events = []; alert('記録を読めませんでした：' + e.code); }
+  renderFilters(); renderList();
+}
+function renderFilters() {
+  const ms = new Set([ymd(new Date()).slice(0, 7)]);
+  events.forEach(e => { let k = e.date.slice(0, 7); const t = (e.end || e.date).slice(0, 7); for (let i = 0; i < 24 && k <= t; i++) { ms.add(k); const [y, m] = k.split('-').map(Number); k = ymd(new Date(y, m, 1)).slice(0, 7); } });
+  const sel = $('month'); sel.textContent = '';
+  sel.add(new Option('すべての月', ''));
+  [...ms].sort().reverse().forEach(k => sel.add(new Option(monthText(k), k)));
+  sel.value = curMonth; if (sel.value !== curMonth) { curMonth = ''; sel.value = ''; }
+  const el = $('stores'); el.textContent = '';
+  [['', 'すべての店舗'], ['all', '全店舗の催し'], ...STORES].forEach(([id, nm]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = nm; if (curStore === id) b.className = 'on';
+    b.onclick = () => { curStore = id; renderFilters(); renderList(); }; el.appendChild(b);
+  });
+  const fs = $('fStore'); if (!fs.options.length) { fs.add(new Option('全店舗（全店でやる催し）', 'all')); STORES.forEach(([id, nm]) => fs.add(new Option(nm, id))); }
+}
+$('month').onchange = () => { curMonth = $('month').value; renderList(); };
+function renderList() {
+  const list = $('list'); list.textContent = '';
+  // 店舗を選んだときは、その店の記録と「全店舗」の催しを出す
+  const rows = events.filter(e => (!curMonth || inMonth(e, curMonth)) && (!curStore || e.store === curStore || (curStore !== 'all' && e.store === 'all')));
+  $('listTitle').textContent = `${curMonth ? monthText(curMonth) : 'すべての月'}・${curStore ? NAME[curStore] === '全店舗' ? '全店舗の催し' : NAME[curStore] : 'すべての店舗'}（${rows.length}件）`;
+  if (!rows.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'この条件の記録はまだありません。'; list.appendChild(p); return; }
+  rows.forEach(e => {
+    const it = document.createElement('article'); it.className = 'ev';
+    const top = document.createElement('div'); top.className = 'top';
+    const dt = document.createElement('span'); dt.className = 'dt'; dt.textContent = rangeText(e);
+    const st = document.createElement('span'); st.className = 'st'; st.textContent = NAME[e.store] || e.store;
+    const sp = document.createElement('span'); sp.className = 'sp';
+    top.append(dt, st, sp);
+    if (isOwner) {
+      const ed = document.createElement('button'); ed.type = 'button'; ed.className = 'btn edit'; ed.textContent = '直す'; ed.onclick = () => openForm(e);
+      const dl = document.createElement('button'); dl.type = 'button'; dl.className = 'btn del'; dl.textContent = '消す'; dl.onclick = () => removeEvent(e);
+      top.append(ed, dl);
+    }
+    const h = document.createElement('h3'); h.textContent = e.title || '（名前なし）';
+    it.append(top, h);
+    if (e.body) { const l = document.createElement('div'); l.className = 'lb'; l.textContent = '内容'; const t = document.createElement('div'); t.className = 'tx'; t.textContent = e.body; it.append(l, t); }
+    if (e.result) { const l = document.createElement('div'); l.className = 'lb'; l.textContent = '結果'; const t = document.createElement('div'); t.className = 'tx'; t.textContent = e.result; it.append(l, t); }
+    if (e.thumbs && e.thumbs.length) {
+      const th = document.createElement('div'); th.className = 'th';
+      e.thumbs.forEach((src, i) => { const im = document.createElement('img'); im.src = src; im.alt = (e.title || '') + ' 写真' + (i + 1); im.onclick = () => zoomPhoto(src, (e.photoIds || [])[i]); th.appendChild(im); });
+      it.appendChild(th);
+    }
+    list.appendChild(it);
+  });
+}
+
+// ---- 拡大（大きい写真は押したときに読む） ----
+async function zoomPhoto(small, pid) {
+  $('zoomImg').src = small; $('zoom').hidden = false; $('zoom').classList.add('fit'); $('zoomFit').textContent = '大きく';
+  if (!pid) return;
+  try { const s = await getDoc(doc(db, 'eventPhotos', pid)); if (s.exists() && !$('zoom').hidden) $('zoomImg').src = s.data().data; } catch (e) {}
+}
+$('zoomClose').onclick = () => { $('zoom').hidden = true; };
+$('zoomFit').onclick = () => { const z = $('zoom'); z.classList.toggle('fit'); $('zoomFit').textContent = z.classList.contains('fit') ? '大きく' : '画面に合わせる'; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('dlg').hidden) $('zoom').hidden = true; });
+
+// ---- 書く・直す ----
+async function toJpeg(file, maxSide, limit) {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  let side = maxSide, q = 0.85, out = '';
+  for (let tries = 0; tries < 8; tries++) {
+    const r = Math.min(1, side / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * r); c.height = Math.round(bmp.height * r);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    out = c.toDataURL('image/jpeg', q);
+    if (out.length <= limit) break;
+    if (q > 0.6) q -= 0.1; else side = Math.round(side * 0.85);
+  }
+  bmp.close && bmp.close();
+  return out;
+}
+function openForm(e) {
+  editing = e || null;
+  $('formTitle').textContent = e ? '記録を直す' : '新しく記録する';
+  $('fDate').value = e ? e.date : ymd(new Date()); $('fEnd').value = e ? (e.end || '') : '';
+  $('fStore').value = e ? e.store : (curStore || 'all');
+  $('fTitle').value = e ? e.title || '' : ''; $('fBody').value = e ? e.body || '' : ''; $('fResult').value = e ? e.result || '' : '';
+  // pics：{thumb, pid}（今ある写真）か {thumb, big}（新しく足す写真）
+  pics = e ? (e.thumbs || []).map((t, i) => ({ thumb: t, pid: (e.photoIds || [])[i] })) : [];
+  renderPics(); say($('fMsg'), ''); $('form').hidden = false; $('form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function renderPics() {
+  const el = $('fPics'); el.textContent = '';
+  pics.forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'p'; d.style.backgroundImage = `url("${p.thumb}")`;
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = 'この写真を外す'; x.onclick = () => { pics.splice(i, 1); renderPics(); };
+    d.appendChild(x); el.appendChild(d);
+  });
+  $('fPick').disabled = pics.length >= MAX_PICS;
+  $('fPick').textContent = pics.length >= MAX_PICS ? `写真は${MAX_PICS}枚まで` : '写真をえらぶ';
+}
+$('newBtn').onclick = () => openForm(null);
+$('fCancel').onclick = () => { $('form').hidden = true; editing = null; };
+$('fPick').onclick = () => $('fFile').click();
+$('fFile').onchange = async () => {
+  const files = [...$('fFile').files]; $('fFile').value = '';
+  const room = MAX_PICS - pics.length;
+  if (files.length > room) say($('fMsg'), `写真は${MAX_PICS}枚までなので、はじめの${room}枚だけ入れます`, true);
+  for (const f of files.slice(0, room)) {
+    try { pics.push({ thumb: await toJpeg(f, 480, 60000), big: await toJpeg(f, 2400, 900000) }); }
+    catch (e) { say($('fMsg'), `${f.name} は読めませんでした（この写真の形式に対応していないかもしれません）`, true); }
+    renderPics();
+  }
+};
+$('fSave').onclick = async () => {
+  const date = $('fDate').value, end = $('fEnd').value, store = $('fStore').value, title = $('fTitle').value.trim();
+  if (!date) { say($('fMsg'), 'はじまりの日を入れてください', true); return; }
+  if (end && end < date) { say($('fMsg'), '終わりの日が、はじまりの日より前になっています', true); return; }
+  if (!title) { say($('fMsg'), 'イベント名を入れてください', true); return; }
+  $('fSave').disabled = true; say($('fMsg'), '保存しています…');
+  try {
+    const id = editing ? editing.id : doc(collection(db, 'eventRecords')).id, b = writeBatch(db);
+    const photoIds = [], thumbs = [];
+    for (const p of pics) {
+      let pid = p.pid;
+      if (!pid) { pid = doc(collection(db, 'eventPhotos')).id; b.set(doc(db, 'eventPhotos', pid), { event: id, data: p.big }); }
+      photoIds.push(pid); thumbs.push(p.thumb);
+    }
+    // 直したときに外した写真は消す
+    if (editing) (editing.photoIds || []).filter(pid => !photoIds.includes(pid)).forEach(pid => b.delete(doc(db, 'eventPhotos', pid)));
+    const data = { date, end: end && end !== date ? end : '', store, title, body: $('fBody').value.trim(), result: $('fResult').value.trim(),
+      thumbs, photoIds, by: auth.currentUser.email, updatedAt: serverTimestamp() };
+    data.at = editing && editing.at ? editing.at : serverTimestamp();
+    b.set(doc(db, 'eventRecords', id), data);
+    await b.commit();
+    $('form').hidden = true; editing = null;
+    curMonth = date.slice(0, 7); await load();
+  } catch (e) { say($('fMsg'), '保存できませんでした（' + (e.code || e.message) + '）', true); }
+  $('fSave').disabled = false;
+};
+
+// ---- 消す（ページ内の確認） ----
+function askDelete(e) {
+  return new Promise(res => {
+    const d = $('dlg'); $('dlgText').textContent = `${rangeText(e)}　${NAME[e.store] || e.store}「${e.title || ''}」`;
+    d.hidden = false; $('dlgNo').focus();
+    const done = v => { d.hidden = true; $('dlgYes').onclick = $('dlgNo').onclick = d.onclick = null; document.removeEventListener('keydown', key, true); res(v); };
+    const key = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); done(false); } };
+    $('dlgYes').onclick = () => done(true); $('dlgNo').onclick = () => done(false);
+    d.onclick = ev => { if (ev.target === d) done(false); };
+    document.addEventListener('keydown', key, true);
+  });
+}
+async function removeEvent(e) {
+  if (!await askDelete(e)) return;
+  try {
+    const b = writeBatch(db);
+    (e.photoIds || []).forEach(pid => b.delete(doc(db, 'eventPhotos', pid)));
+    b.delete(doc(db, 'eventRecords', e.id)); await b.commit();
+    if (editing && editing.id === e.id) { $('form').hidden = true; editing = null; }
+    await load();
+  } catch (err) { alert('消せませんでした：' + (err.code || err.message)); }
+}
+</script>
+</body>
+</html>
