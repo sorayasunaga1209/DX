@@ -21,7 +21,7 @@ body{margin:0;background:#eef1f5;color:#1d2330;font:16px/1.5 "Hiragino Sans","Yu
 header{background:#1d2330;color:#fff;padding:22px 16px}
 header h1{margin:0 auto;max-width:720px;font-size:24px;letter-spacing:.06em}
 main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:0 0 18px}
 a.card{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid #d6dbe3;border-radius:12px;padding:16px;color:inherit;text-decoration:none;min-height:76px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 a.card:hover,a.card:focus-visible{border-color:#2b5ce6;outline:none;box-shadow:0 0 0 3px rgba(43,92,230,.2)}
 .ic{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-size:22px;color:#fff;font-weight:700}
@@ -68,6 +68,18 @@ a.card:hover,a.card:focus-visible{border-color:#2b5ce6;outline:none;box-shadow:0
 <body>
 <header><h1>総合管理画面</h1></header>
 <main>
+ <div class="grid">
+  <a class="card" href="shift/shift_manager.html"><span class="ic" style="background:#2b5ce6">シ</span><span class="t"><b>シフト管理</b><span>希望表の提出・シフト作成</span></span></a>
+  <a class="card" href="shiftphoto/"><span class="ic" style="background:#0e7490">写</span><span class="t"><b>シフト表の写真</b><span>店舗ごとのシフト表の写真</span></span></a>
+  <a class="card" href="event/"><span class="ic" style="background:#b45309">催</span><span class="t"><b>イベント記録</b><span>お店の催し・販促の記録</span></span></a>
+  <a class="card" href="hachu/hachu.html"><span class="ic" style="background:#16a34a">発</span><span class="t"><b>発注</b><span>発注・在庫</span></span></a>
+  <a class="card" href="dakoku/dakoku.html"><span class="ic" style="background:#ea580c">打</span><span class="t"><b>打刻</b><span>出勤・退勤の記録</span></span></a>
+  <a class="card" href="laborcost/laborcost.html"><span class="ic" style="background:#7c3aed">人</span><span class="t"><b>人件費</b><span>人件費の集計</span></span></a>
+  <a class="card" href="shinchoku/gyomu_shinchoku.html"><span class="ic" style="background:#c8371e">確</span><span class="t"><b>業務確認表</b><span>店長の業務チェック</span></span></a>
+  <a class="card" href="Kariire/"><span class="ic" style="background:#26324d">借</span><span class="t"><b>借入金ダッシュボード</b><span>借入の残高・返済・店舗の契約移行表</span></span></a>
+  <a class="card" href="artifacts/"><span class="ic" style="background:#475467">A</span><span class="t"><b>アーティファクト一覧</b><span>claude.ai で作ったもの</span></span></a>
+<a class="card" href="files/"><span class="ic" style="background:#1f2a37">F</span><span class="t"><b>ファイル一覧</b><span>パソコン・ドライブの全ファイル（パスワード）</span></span></a>
+ </div>
  <section class="news" aria-label="お知らせ">
   <h2>お知らせ</h2>
   <!-- お知らせは新しいものを上に足す。日付は YYYY-MM-DD（7日以内は「NEW」が付く） -->
@@ -87,18 +99,7 @@ a.card:hover,a.card:focus-visible{border-color:#2b5ce6;outline:none;box-shadow:0
   <div id="askLogin" class="login"><span>相談箱を使うには、オーナーのパスワードでログイン（この端末で1回）：</span><input type="password" id="askPw" autocomplete="current-password" placeholder="パスワード"><button type="button" class="go" id="askLoginBtn">ログイン</button></div>
   <div id="askWho" class="who" hidden>オーナーでログイン中 <button type="button" class="link" id="askLogout">ログアウト</button></div>
   <div id="askList" class="list" hidden></div>
- </section> <div class="grid">
-  <a class="card" href="shift/shift_manager.html"><span class="ic" style="background:#2b5ce6">シ</span><span class="t"><b>シフト管理</b><span>希望表の提出・シフト作成</span></span></a>
-  <a class="card" href="shiftphoto/"><span class="ic" style="background:#0e7490">写</span><span class="t"><b>シフト表の写真</b><span>店舗ごとのシフト表の写真</span></span></a>
-  <a class="card" href="event/"><span class="ic" style="background:#b45309">催</span><span class="t"><b>イベント記録</b><span>お店の催し・販促の記録</span></span></a>
-  <a class="card" href="hachu/hachu.html"><span class="ic" style="background:#16a34a">発</span><span class="t"><b>発注</b><span>発注・在庫</span></span></a>
-  <a class="card" href="dakoku/dakoku.html"><span class="ic" style="background:#ea580c">打</span><span class="t"><b>打刻</b><span>出勤・退勤の記録</span></span></a>
-  <a class="card" href="laborcost/laborcost.html"><span class="ic" style="background:#7c3aed">人</span><span class="t"><b>人件費</b><span>人件費の集計</span></span></a>
-  <a class="card" href="shinchoku/gyomu_shinchoku.html"><span class="ic" style="background:#c8371e">確</span><span class="t"><b>業務確認表</b><span>店長の業務チェック</span></span></a>
-  <a class="card" href="Kariire/"><span class="ic" style="background:#26324d">借</span><span class="t"><b>借入金ダッシュボード</b><span>借入の残高・返済・店舗の契約移行表</span></span></a>
-  <a class="card" href="artifacts/"><span class="ic" style="background:#475467">A</span><span class="t"><b>アーティファクト一覧</b><span>claude.ai で作ったもの</span></span></a>
-<a class="card" href="files/"><span class="ic" style="background:#1f2a37">F</span><span class="t"><b>ファイル一覧</b><span>パソコン・ドライブの全ファイル（パスワード）</span></span></a>
- </div>
+ </section>
 </main>
 <script>
 document.querySelectorAll('#news time').forEach(function(t){
