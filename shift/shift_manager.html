@@ -734,7 +734,7 @@
   #wish-time-pop .wtp-actions { display:flex; gap:8px; justify-content:space-between; margin-top:10px; }
 
 </style>
-<meta name="app-version" content="2026-12-17">
+<meta name="app-version" content="2026-12-21">
 </head>
 <body>
 
@@ -879,7 +879,7 @@
     <!-- 開発用ログインボタンとパスワードの表示は 2026-11-20 に削除（ユーザー指示） -->
     </div><!-- /owner-login-box -->
     </div>
-    <div data-app-version style="margin-top:14px;font-size:10px;color:var(--text3);text-align:center;font-family:'DM Mono',monospace">ver. 2026-12-17</div>
+    <div data-app-version style="margin-top:14px;font-size:10px;color:var(--text3);text-align:center;font-family:'DM Mono',monospace">ver. 2026-12-21</div>
   </div>
 </div>
 
@@ -892,7 +892,7 @@
         <div>
           <div class="logo-text">シフトマネージャー</div>
           <div class="logo-sub">コンビニ向けシフト管理</div>
-          <div class="logo-sub" data-app-version style="font-family:'DM Mono',monospace">ver. 2026-12-17</div>
+          <div class="logo-sub" data-app-version style="font-family:'DM Mono',monospace">ver. 2026-12-21</div>
         </div>
       </div>
       <div class="store-selector" style="padding:0;border:none;background:none">
@@ -1783,6 +1783,22 @@ function mgrAuthEmail(key, v) { return `mgr.${key}.v${v || 1}${AUTH_MAIL}`.toLow
 function adminListDoc()  { return doc(db, 'stores', '_common', 'data', 'adminList'); }
 function adminIndexDoc() { return doc(db, 'stores', '_common', 'data', 'adminIndex'); }
 function adminDoc(uid)   { return doc(db, 'admins', uid); }
+// 総合管理画面の「権限の設定」（2026-12-21）：役割にシフト管理が入っているか・担当店舗
+// 戻り値 { ok, stores }（stores=null は全店舗）。設定がまだ無いときは今までどおり全部OK
+async function loadMgrPerm(key) {
+  try {
+    const [r, p] = await Promise.all([getDoc(doc(db, 'stores', '_common', 'data', 'portalRoles')), getDoc(doc(db, 'stores', '_common', 'data', 'portalPeople'))]);
+    const pp = p.exists() ? ((p.data().people || {})[key] || null) : null;
+    let ok = true;
+    if (r.exists() && pp) {
+      const roles = r.data().roles || [];
+      const has = id => { const x = roles.find(o => o.id === id); return !!(x && (x.apps || []).includes('shift')); };
+      ok = has('public') || (!!pp.role && has(pp.role));
+    }
+    const st = pp && Array.isArray(pp.stores) && pp.stores.length && !pp.stores.includes('all') ? pp.stores.filter(s => STORES.some(x => x.id === s)) : null;
+    return { ok, stores: st && st.length ? st : null };
+  } catch (e) { return { ok: true, stores: null }; }
+}
 function authErrMsg(e) {
   const c = (e && e.code) || '';
   if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return 'パスワードが正しくありません。';
@@ -1968,6 +1984,9 @@ let DATA_DOC = getDataDoc(currentStoreId);
 
 // 店舗を切り替える
 async function switchStore(storeId) {
+  // 担当店舗が決まっている人（総合管理画面の「権限の設定」）は、ほかの店に切り替えられない
+  const allowSt = currentUser && currentUser.allowedStores;
+  if (allowSt && allowSt.length && !allowSt.includes(storeId)) storeId = allowSt[0];
   const store = STORES.find(s => s.id === storeId);
   if (!store) return;
   currentStoreId   = storeId;
@@ -6303,8 +6322,10 @@ async function submitMgrPin() {
     try { const sn = await getDoc(adminDoc(uid)); a = sn.exists() ? sn.data() : null; } catch (e) {}
     if (!a) { try { await signOut(auth); } catch (e) {} showLoginError('管理者として登録されていません。オーナーに確認してください。'); return; }
     pinClearFail();
+    const perm = await loadMgrPerm(mgrPick.key);
+    if (!perm.ok) { try { await signOut(auth); } catch (e) {} showLoginError('シフト管理を使う権限がありません。オーナーに確認してください。'); return; }
     mgrUid = uid;
-    currentUser = { id: 'mgr.' + mgrPick.key, pw: '', role: 'admin', name: a.name || mgrPick.name, staffIndex: -1, mgrKey: mgrPick.key, scope: a.scope || 'all' };
+    currentUser = { id: 'mgr.' + mgrPick.key, pw: '', role: 'admin', name: a.name || mgrPick.name, staffIndex: -1, mgrKey: mgrPick.key, scope: a.scope || 'all', allowedStores: perm.stores };
     const s = readLoginSession();
     const sid = (s && s.role === 'admin' && STORES.some(st => st.id === s.storeId)) ? s.storeId : currentStoreId;
     await switchStore(sid);
@@ -6612,9 +6633,11 @@ async function bootApp() {
     let a = null;
     try { const sn = await getDoc(adminDoc(u.uid)); a = sn.exists() ? sn.data() : null; } catch (e) {}
     if (!a) { try { await signOut(auth); } catch (e) {} clearLoginSession(); return; }
+    const perm = await loadMgrPerm(a.key);
+    if (!perm.ok) { clearLoginSession(); return; }   // シフト管理の権限がない人（総合管理画面のログインはそのまま）
     mgrUid = u.uid;
     const sid = (s && s.role === 'admin' && STORES.some(st => st.id === s.storeId)) ? s.storeId : currentStoreId;
-    currentUser = { id: 'mgr.' + a.key, pw: '', role: 'admin', name: a.name || '管理者', staffIndex: -1, mgrKey: a.key, scope: a.scope || 'all' };
+    currentUser = { id: 'mgr.' + a.key, pw: '', role: 'admin', name: a.name || '管理者', staffIndex: -1, mgrKey: a.key, scope: a.scope || 'all', allowedStores: perm.stores };
     await switchStore(sid);
   } else {
     let m = null;
@@ -6682,6 +6705,12 @@ function applyRole() {
   const profNav = document.querySelector(`.nav-item[onclick*="showPage('profile'"]`);
   if (profNav) profNav.style.display = isAdmin ? 'none' : '';
 
+  // 担当店舗だけ選べるように（2026-12-21 権限の設定）
+  const allowSt = currentUser && currentUser.allowedStores;
+  ['store-select', 'mobile-store-select'].forEach(id => {
+    const s = document.getElementById(id);
+    if (s) [...s.options].forEach(o => { const ok = !allowSt || allowSt.includes(o.value); o.hidden = !ok; o.disabled = !ok; });
+  });
   // 店舗セレクトは管理者のみ表示
   const storeSel = document.querySelector('.store-selector');
   if (storeSel) storeSel.style.display = isAdmin ? '' : 'none';
