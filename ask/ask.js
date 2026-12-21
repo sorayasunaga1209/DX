@@ -1,18 +1,19 @@
 // 総合管理画面「Claudeに相談」（2026-12-18）
 // 相談箱：オーナー（admin@）でログインした人だけが入れられる → Firestore claudeInbox に保存
 // → このパソコンの Claude が1日8回（3時間ごと）見て処理し、答えを書き戻す
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, collection, addDoc, deleteDoc, doc, query, orderBy, limit, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const OWNER = 'admin@shift.ykousandx.com';
-const app = initializeApp({
+// 2026-12-21：総合管理画面の上のログイン（perm.js）と同じ 'shift-app' を使う。オーナーでログインしていれば、ここでは何も入れなくてよい
+const app = getApps().find(a => a.name === 'shift-app') || initializeApp({
   apiKey: "AIzaSyA3vBi-6kHgifiJfI46pQG02D2QRK2OKnA",
   authDomain: "shift-manager-df1f9.firebaseapp.com",
   projectId: "shift-manager-df1f9",
   appId: "1:649573674845:web:60736d9284fc0d536082b4"
-}, 'portal-ask');
+}, 'shift-app');
 const auth = getAuth(app);
 const db = getFirestore(app);
 
@@ -58,12 +59,14 @@ function render(snap) {
 
 onAuthStateChanged(auth, u => {
   const owner = u && u.email === OWNER;
-  loginBox.hidden = !!owner; who.hidden = !owner; list.hidden = !owner;
+  // ログインは上の「ログイン」（総合管理画面）でまとめて行う。ここでほかの人をログアウトさせない
+  loginBox.hidden = true; who.hidden = true; list.hidden = !owner;
   if (unsub) { unsub(); unsub = null; }
   if (owner) {
+    say('');
     unsub = onSnapshot(query(collection(db, 'claudeInbox'), orderBy('at', 'desc'), limit(20)), render,
       e => say('相談の一覧を読めませんでした：' + e.code, true));
-  } else if (u) { signOut(auth); }
+  } else say('相談箱は、上の「ログイン」でオーナーとしてログインすると使えます。');
   upd();
 });
 

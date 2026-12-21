@@ -15,6 +15,18 @@ export const app = getApps().find(a => a.name === 'shift-app') || initializeApp(
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const OWNER = 'admin@shift.ykousandx.com';
+// 発注・打刻・人件費・業務確認表は「既定のアプリ」のログインを使う → ここでログインしたら同じ人でそちらにも入っておく（2026-12-21）
+const defApp = getApps().find(a => a.name === '[DEFAULT]') || initializeApp(CFG);
+const defAuth = getAuth(defApp);
+async function signInBoth(email, pw) {
+  await signInWithEmailAndPassword(auth, email, pw);
+  try { await signInWithEmailAndPassword(defAuth, email, pw); } catch (e) {}
+}
+async function signOutBoth() {
+  const em = auth.currentUser && auth.currentUser.email;
+  try { if (defAuth.currentUser && defAuth.currentUser.email === em) await signOut(defAuth); } catch (e) {}   // 合言葉のログインは消さない
+  await signOut(auth);
+}
 const MAIL = '@shift.ykousandx.com';
 
 export const APPS = [
@@ -123,8 +135,10 @@ header .hin h1{margin:0}
 .plog .own button,.pset .b{border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;background:#2b5ce6;color:#fff}
 .plog .err{color:#c8371e;font-size:14px;min-height:1.2em;margin-top:8px}
 a.card.pcard-set .ic{background:#111827}
-.pov{position:fixed;inset:0;background:rgba(16,24,40,.55);z-index:50;overflow:auto;padding:16px}
-.pset{background:#fff;border-radius:14px;max-width:980px;margin:0 auto;padding:18px}
+.pov{margin:0 0 18px}
+.pset{background:#fff;border:1px solid #d6dbe3;border-radius:14px;padding:16px}
+.pset td.ck{padding:0}
+.pset td.ck label{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:56px;cursor:pointer}
 .pset h2{margin:0;font-size:20px}.pset h3{margin:18px 0 6px;font-size:16px}
 .pset .top{display:flex;align-items:center;gap:10px;margin-bottom:8px}.pset .top .x{margin-left:auto}
 .pset .note{font-size:13px;color:#667085;margin:0 0 8px;line-height:1.6}
@@ -181,7 +195,7 @@ function renderHeader() {
   } else {
     const rn = me.kind === 'owner' ? 'オーナー' : ((roleOf(me.role) || {}).name || '役割なし');
     pu.append(el('span', '', me.kind === 'owner' ? '' : me.name + ' さん'), el('span', 'rl', rn));
-    const b = el('button', '', 'ログアウト'); b.onclick = () => signOut(auth); pu.appendChild(b);
+    const b = el('button', '', 'ログアウト'); b.onclick = () => signOutBoth(); pu.appendChild(b);
   }
 }
 
@@ -212,7 +226,7 @@ function buildLogin() {
     go.onclick = async () => {
       if (!pw.value) { err.textContent = 'パスワードを入れてください'; return; }
       err.textContent = 'ログイン中…';
-      try { await signInWithEmailAndPassword(auth, OWNER, pw.value); pw.value = ''; }
+      try { await signInBoth(OWNER, pw.value); pw.value = ''; }
       catch (e) { err.textContent = 'ログインできませんでした（パスワードを確かめてください）'; }
     };
     pw.addEventListener('keydown', e => { if (e.key === 'Enter') go.click(); });
@@ -244,7 +258,7 @@ async function submitPin() {
   const lk = lockMin();
   if (lk) { pin = ''; buildLogin(); $('plogErr').textContent = `${PIN_MAX}回まちがえたため、この端末ではあと${lk}分ログインできません。`; return; }
   busy = true; const p = pin; $('plogErr').textContent = '確認中…';
-  try { await signInWithEmailAndPassword(auth, mgrEmail(pick.key, pick.v), pinPw(p)); localStorage.removeItem(PIN_FAIL); pick = null; pin = ''; }
+  try { await signInBoth(mgrEmail(pick.key, pick.v), pinPw(p)); localStorage.removeItem(PIN_FAIL); pick = null; pin = ''; }
   catch (e) {
     pin = ''; buildLogin();
     const bad = /invalid-credential|wrong-password|user-not-found|invalid-login/.test((e && e.code) || '');
@@ -282,10 +296,18 @@ let draft = null;   // 編集中の役割（保存するまで本物は変えな
 function openSettings() {
   if (me.kind !== 'owner') return;
   draft = roles.map(r => ({ ...r, apps: r.apps.slice() }));
-  let ov = $('pov'); if (!ov) { ov = el('div', 'pov'); ov.id = 'pov'; document.body.appendChild(ov); ov.addEventListener('click', e => { if (e.target === ov) closeSettings(); }); }
-  ov.hidden = false; document.body.style.overflow = 'hidden'; renderSettings();
+  // 画面に重ねず、ページの中に出す（重ねるとスマホでチェックを押す位置がずれた。2026-12-21）
+  const main = document.querySelector('main');
+  let ov = $('pov'); if (!ov) { ov = el('section', 'pov'); ov.id = 'pov'; main.insertBefore(ov, main.firstChild); }
+  [...main.children].forEach(c => { if (c !== ov) { c.dataset.permHid = c.hidden ? '1' : ''; c.hidden = true; } });
+  ov.hidden = false; renderSettings(); window.scrollTo(0, 0);
 }
-function closeSettings() { const ov = $('pov'); if (ov) ov.hidden = true; document.body.style.overflow = ''; }
+function closeSettings() {
+  const ov = $('pov'); if (!ov || ov.hidden) return;
+  ov.hidden = true;
+  [...document.querySelector('main').children].forEach(c => { if (c !== ov && 'permHid' in c.dataset) { c.hidden = c.dataset.permHid === '1'; delete c.dataset.permHid; } });
+  renderAll();
+}
 function dirty() { return JSON.stringify(draft) !== JSON.stringify(roles); }
 function smsg(id, t, bad) { const m = $(id); if (m) { m.textContent = t || ''; m.className = 'msg' + (bad ? ' bad' : ''); } }
 function storesText(ss) { return !ss || !ss.length || ss.includes('all') ? '全店舗' : ss.map(s => STORE_NAME[s] || s).join('、'); }
@@ -322,10 +344,10 @@ function renderSettings() {
   APPS.forEach(a => {
     const tr = el('tr'); tr.appendChild(el('td', '', a.name));
     draft.forEach(r => {
-      const td = el('td'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = r.apps.includes(a.id);
+      const td = el('td', 'ck'); const lb = el('label'); td.appendChild(lb); const cb = el('input'); cb.type = 'checkbox'; cb.checked = r.apps.includes(a.id);
       cb.setAttribute('aria-label', `${r.name}：${a.name}`);
       cb.onchange = () => { r.apps = cb.checked ? [...new Set([...r.apps, a.id])] : r.apps.filter(i => i !== a.id); smsg('rmsg', dirty() ? 'まだ保存していません' : ''); };
-      td.appendChild(cb); tr.appendChild(td);
+      lb.appendChild(cb); tr.appendChild(td);
     });
     tb.appendChild(tr);
   });
