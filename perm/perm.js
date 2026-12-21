@@ -108,6 +108,10 @@ header .hin h1{margin:0}
 .plog h2{margin:0 0 4px;font-size:18px}.plog p{margin:0 0 10px;font-size:13px;color:#667085}
 .plog .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .plog .names button,.plog .pad button{padding:12px 6px;border-radius:10px;border:1px solid #d6dbe3;background:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;color:#1d2330}
+.plog .pick{font-size:14px;color:#475467;margin-bottom:6px}
+.plog .names .ownb{background:#1d2330;color:#fff;border-color:#1d2330}
+.plog .names .ownb.on{box-shadow:0 0 0 3px rgba(43,92,230,.35)}
+.plog .none{font-size:12px;color:#98a2b3;margin:8px 0 0}
 .plog .pin{max-width:280px;margin:0 auto;text-align:center}
 .plog .dots{display:flex;gap:12px;justify-content:center;margin:10px 0}
 .plog .dots span{width:16px;height:16px;border-radius:50%;border:2px solid #2b5ce6;display:inline-block}
@@ -195,13 +199,14 @@ function buildLogin() {
   s.append(el('h2', '', 'ログイン'), el('p', '', 'ログインすると、役割に合わせたアプリが出ます。ログインしなくても使えるアプリは下に出ています。'));
   const err = el('div', 'err'); err.id = 'plogErr';
   if (!pick) {
-    if (list.length) {
-      const nm = el('div', 'names');
-      list.forEach(m => { const b = el('button', '', m.name); b.type = 'button'; b.onclick = () => { pick = m; pin = ''; buildLogin(); }; nm.appendChild(b); });
-      s.appendChild(nm);
-    }
-    const lk = el('button', 'lnk', 'オーナー（パスワード）で入る'); lk.type = 'button';
-    const own = el('div', 'own'); own.hidden = !!list.length;
+    // 名前を選ぶ（いちばん左はオーナー。オーナーはパスワード、ほかの人は4桁の暗証番号）
+    s.appendChild(el('div', 'pick', '名前を選んでください'));
+    const nm = el('div', 'names');
+    const ob = el('button', 'ownb', 'オーナー'); ob.type = 'button'; nm.appendChild(ob);
+    list.forEach(m => { const b = el('button', '', m.name); b.type = 'button'; b.onclick = () => { pick = m; pin = ''; buildLogin(); }; nm.appendChild(b); });
+    s.appendChild(nm);
+    if (!list.length) s.appendChild(el('p', 'none', '指導員などの名前は、オーナーでログインして「権限の設定」で追加すると、ここに出ます。'));
+    const own = el('div', 'own'); own.hidden = true;
     const pw = el('input'); pw.type = 'password'; pw.placeholder = 'オーナーのパスワード'; pw.autocomplete = 'current-password';
     const go = el('button', '', 'ログイン'); go.type = 'button';
     go.onclick = async () => {
@@ -212,8 +217,7 @@ function buildLogin() {
     };
     pw.addEventListener('keydown', e => { if (e.key === 'Enter') go.click(); });
     own.append(pw, go);
-    lk.onclick = () => { own.hidden = !own.hidden; if (!own.hidden) pw.focus(); };
-    if (list.length) s.appendChild(lk);
+    ob.onclick = () => { own.hidden = !own.hidden; ob.classList.toggle('on', !own.hidden); if (!own.hidden) pw.focus(); };
     s.append(own, err);
   } else {
     const p = el('div', 'pin');
