@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script>
+// 新しい版が出ていたら、開いたときにすぐ読み直す（スマホに残った古い写しを使わない）
+(async function(){try{
+ var u=location.pathname,q=new URLSearchParams(location.search);
+ var r=await Promise.all([fetch(u,{cache:'no-store'}).then(function(x){return x.ok?x.text():''}),fetch(u).then(function(x){return x.ok?x.text():''})]);
+ var a=r[0]; if(!a||a===r[1])return;
+ var h=0;for(var i=0;i<a.length;i++)h=(h*31+a.charCodeAt(i))|0;h=(h>>>0).toString(36);
+ if(q.get('v')===h)return; q.set('v',h); location.replace(u+'?'+q+location.hash);
+}catch(e){}})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>報告まとめ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f5;color:#1d2330;font:16px/1.5 "Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif}
+header{background:#1d2330;color:#fff;padding:16px}
+header .in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:22px;letter-spacing:.04em}
+header a{color:#cbd5e1;font-size:14px}
+header .sp{flex:1}
+header .who{font-size:13px;color:#cbd5e1}
+header button{background:transparent;border:1px solid #64748b;color:#fff;border-radius:6px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+main{max-width:1040px;margin:0 auto;padding:16px 16px 60px}
+.box{background:#fff;border:1px solid #d6dbe3;border-radius:12px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 4px;font-size:19px}
+h3{margin:0 0 10px;font-size:16px}
+.sub{font-size:13px;color:#667085}
+.gate p{margin:0 0 10px;font-size:14px;color:#475467}
+.gate input{width:100%;max-width:320px;border:1px solid #c9d0db;border-radius:8px;padding:10px;font:inherit;font-size:16px}
+.btn{border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;background:#2b5ce6;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.msg{font-size:14px;margin-top:8px;min-height:1em;color:#c8371e}
+/* 上のタブ */
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;scrollbar-width:thin}
+.tabs button{flex:none;border:1px solid #d6dbe3;background:#fff;border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:#1d2330;color:#fff;border-color:#1d2330}
+.tabs .n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:#c8371e;color:#fff;font-size:12px;line-height:20px}
+/* 店ごとの残り */
+.left{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.left button{display:flex;align-items:center;gap:8px;border:1px solid #d6dbe3;background:#fff;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer;text-align:left}
+.left button .nm{flex:1;font-weight:700}
+.left button .c{min-width:30px;text-align:center;border-radius:999px;padding:1px 8px;font-weight:700;font-size:14px}
+.left button.z .c{background:#dcfae6;color:#067647}
+.left button.y .c{background:#c8371e;color:#fff}
+.left button.on{outline:3px solid #2b5ce6;outline-offset:1px}
+.filt{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;color:#344054}
+.filt button{border:1px solid #c9d0db;background:#fff;border-radius:6px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+/* 指示ごとのカード */
+.task{border-top:1px solid #eef1f5;padding:14px 0}
+.task:first-child{border-top:none;padding-top:4px}
+.task .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.task .tt{font-weight:700;font-size:16px;flex:1 1 300px}
+.task .meta{font-size:13px;color:#667085;white-space:nowrap}
+.bar{display:flex;align-items:center;gap:10px;margin-top:8px}
+.bar .tr{flex:1;height:10px;border-radius:999px;background:#eef1f5;overflow:hidden;max-width:420px}
+.bar .tr i{display:block;height:100%;background:#16a34a;border-radius:999px}
+.bar .tx{font-size:14px;font-weight:700;white-space:nowrap}
+.task.done .bar .tx{color:#067647}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.chip.todo{background:#fee4e2;color:#b42318}
+.chip.part{background:#fef0c7;color:#93370d}
+.chip.ok{background:#dcfae6;color:#067647}
+.chip.wait{background:#eef1f5;color:#475467}
+.task .memo{font-size:14px;color:#475467;margin-top:6px}
+.badge{font-size:12px;border-radius:6px;padding:1px 8px;font-weight:700;white-space:nowrap}
+.badge.done{background:#dcfae6;color:#067647}.badge.todo{background:#fee4e2;color:#b42318}.badge.wait{background:#eef1f5;color:#475467}.badge.opt{background:#eef1f5;color:#475467}
+/* 表 */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid #eef1f5;padding:6px 8px;text-align:center;white-space:nowrap}
+thead th{font-size:12px;color:#475467;background:#f8fafc;position:sticky;top:0}
+.mx th.l,.mx td.l{text-align:left;position:sticky;left:0;background:#fff;z-index:1;max-width:210px;white-space:normal;min-width:170px;font-weight:700;font-size:13px}
+.mx thead th.l{background:#f8fafc}
+.mx td.s{width:38px;font-weight:700}
+.mx .o{color:#16a34a}.mx .x{color:#fff;background:#d92d20;border-radius:6px;display:inline-block;width:24px;line-height:24px}.mx .p{color:#b54708}.mx .n{color:#d0d5dd}.mx .w{color:#98a2b3}
+.mx thead th.s{writing-mode:vertical-rl;padding:8px 4px;height:84px;letter-spacing:.05em}
+.legend{font-size:13px;color:#475467;margin-top:8px;display:flex;gap:14px;flex-wrap:wrap}
+.num td{text-align:right}.num td.l,.num th.l{text-align:left}
+.num td.bad{color:#b42318;font-weight:700}
+.minibar{display:inline-block;height:8px;border-radius:4px;background:#93c5fd;vertical-align:middle;margin-left:6px}
+.minibar.ok{background:#16a34a}
+/* 流れ */
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:92px 1fr;gap:4px 12px;padding:8px 0;border-top:1px solid #eef1f5;font-size:14px}
+.log li:first-child{border-top:none}
+.log .d{color:#2b5ce6;font-weight:700;font-size:13px}
+.log .g{display:inline-block;background:#eef1f5;border-radius:6px;padding:0 6px;font-size:12px;color:#344054;margin-right:6px}
+details summary{cursor:pointer;font-weight:700;font-size:16px;list-style-position:outside}
+details[open] summary{margin-bottom:10px}
+.notes{margin:0;padding-left:20px;font-size:13px;color:#667085}
+/* 航空祭 */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.fact{border:1px solid #d6dbe3;border-radius:10px;padding:12px}
+.fact .k{font-size:13px;color:#475467;font-weight:700}
+.fact .v{font-size:24px;font-weight:800;letter-spacing:.01em;margin:2px 0}
+.fact .s{font-size:13px;color:#667085}
+.fact.warn{border-color:#fdb022;background:#fffcf5}
+.fact .tag{display:inline-block;margin-top:6px;background:#fef0c7;color:#93370d;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700}
+.todo{margin:0;padding-left:20px}.todo li{margin:4px 0}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.plan table{width:100%}.plan td{text-align:left;white-space:normal;vertical-align:top}.plan td:first-child{font-weight:700;width:46%}
+.empty{color:#98a2b3;font-size:14px}
+[hidden]{display:none!important}
+@media (max-width:600px){main{padding:12px 10px 50px}.box{padding:12px}.log li{grid-template-columns:1fr}.fact .v{font-size:21px}}
+@media print{header,.tabs,.gate,.filt button{display:none!important}body{background:#fff}.box{border:0;padding:0 0 10px}}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>報告まとめ</h1><a href="../">← 総合管理画面</a><span class="sp"></span><span class="who" id="who"></span><button type="button" id="logout" hidden>ログアウト</button></div></header>
+<main>
+ <section class="box gate" id="gate" hidden>
+  <h2>ログイン</h2>
+  <p>店長・指導員の方は、総合管理画面の「ログイン」で名前を選んで入ってから開いてください。オーナーはここでパスワードを入れても入れます。</p>
+  <input type="password" id="pw" autocomplete="current-password" placeholder="オーナーのパスワード">
+  <div class="row"><button type="button" class="btn" id="asOwner">オーナーでログイン</button><a href="../" style="font-size:14px">総合管理画面でログインする</a></div>
+  <div class="msg" id="gateMsg"></div>
+ </section>
+ <div id="app" hidden>
+  <div class="tabs" id="tabs"></div>
+  <div id="view"></div>
+ </div>
+</main>
+
+<script type="module">
+// 報告まとめ（2026-12-21）：LINE の報告グループを Claude が読んでまとめたものを、見やすく出す
+// データ：Firestore reportDigests/{id} = { json: まとめ本体の JSON 文字列, at }（Claude が書く。名前・金額が入るので公開ファイルには置かない）
+// 見られる人：オーナーと、総合管理画面でログインして役割に「報告まとめ」がある人（担当店舗だけ）
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { portalPerm } from "../perm/mystores.js";
+
+// 並び：築城 → 小倉地区 → 八幡地区 → 宗像地区 → 新宮（ほかのアプリと同じ）。2つめは表に出す短い名前
+const STORES = [
+  ['koku-jietai-tsuki','航空自衛隊築城基地','築城'],
+  ['monorail-katano','モノレール片野駅前店','モノ'],['kokura-katano4','小倉片野４丁目店','片野4'],['kokura-tokuryoku5','小倉徳力５丁目店','徳力'],['kikugaoka-ekimae','企救丘駅前店','企救丘'],
+  ['sangidai-dori','産医大通り店','産医大'],['yahata-rikimaru','八幡力丸店','力丸'],['yahata-fujiwara','八幡藤原一丁目店','藤原'],['yahata-tamachi','八幡田町店','田町'],['yahata-norimatu','八幡則松','則松'],['ebistu-ekimae','海老津駅前店','海老津'],
+  ['munakata-saburomaru','宗像三郎丸店','三郎丸'],['munakata-zone','宗像ZONE店','ZONE'],['munakata-togo5','宗像東郷５丁目店','東郷'],
+  ['shingu-fukamachi','新宮深町店','深町']
+];
+const SHORT = Object.fromEntries(STORES.map(s => [s[0], s[2]]));
+const OWNER = 'admin@shift.ykousandx.com';
+const app = initializeApp({ apiKey: "AIzaSyA3vBi-6kHgifiJfI46pQG02D2QRK2OKnA", authDomain: "shift-manager-df1f9.firebaseapp.com",
+  projectId: "shift-manager-df1f9", appId: "1:649573674845:web:60736d9284fc0d536082b4" }, 'report-digest');
+const auth = getAuth(app), pageDb = getFirestore(app);
+const P = await portalPerm('houkoku');
+const LIMITED = P.kind === 'person' && !!P.stores;
+const MY = LIMITED ? STORES.filter(s => P.stores.includes(s[0])) : STORES;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DOW = '日月火水木金土';
+const md = s => { const [y, m, d] = s.split('-').map(Number); return `${m}/${d}(${DOW[new Date(y, m - 1, d).getDay()]})`; };
+let digests = [], cur = '', pick = '';
+
+// ---- ログイン ----
+$('asOwner').onclick = async () => {
+  const pw = $('pw').value; if (!pw) { $('gateMsg').textContent = 'パスワードを入れてください'; return; }
+  try { await signInWithEmailAndPassword(auth, OWNER, pw); $('pw').value = ''; $('gateMsg').textContent = ''; }
+  catch (e) { $('gateMsg').textContent = 'ログインできませんでした'; }
+};
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('asOwner').click(); });
+$('logout').onclick = () => signOut(auth);
+onAuthStateChanged(auth, async u => {
+  const pageOwner = !!(u && u.email === OWNER);
+  const viaPortal = !pageOwner && P.kind !== 'none' && P.ok;
+  const ok = pageOwner || viaPortal;
+  $('gate').hidden = ok; $('app').hidden = !ok; $('logout').hidden = !pageOwner;
+  $('who').textContent = ok ? (pageOwner || P.kind === 'owner' ? 'オーナー' : P.name + ' さん' + (LIMITED ? '（担当店舗）' : '')) : '';
+  if (P.kind === 'person' && !P.ok) $('gateMsg').textContent = 'このアプリを使う権限がありません。オーナーに確認してください。';
+  if (u && !pageOwner) { await signOut(auth); return; }
+  if (ok) await load(pageOwner ? pageDb : P.db);
+});
+
+async function load(db) {
+  try {
+    const snap = await getDocs(collection(db, 'reportDigests'));
+    digests = snap.docs.map(d => { try { return JSON.parse(d.data().json); } catch (e) { return null; } }).filter(Boolean).sort((a, b) => (a.order || 99) - (b.order || 99));
+  } catch (e) { digests = []; }
+  if (!digests.length) { $('view').innerHTML = '<section class="box"><p class="empty">まだまとめがありません。</p></section>'; return; }
+  const h = location.hash.slice(1);
+  cur = digests.some(d => d.id === h) ? h : digests[0].id;
+  render();
+}
+
+// 指示ごとの店の状態：'done' | 'todo' | 'part' | 'na'（対象外）| 'wait'（期限前）| 'opt'（任意で未送信）
+function stateOf(t, id) {
+  if (t.only && !t.only.includes(id)) return 'na';
+  if (t.optional) return (t.done || []).includes(id) ? 'done' : 'opt';
+  if (t.part && t.part[id]) return 'part';
+  const todo = t.todo === 'all' || (t.todo || []).includes(id);
+  if (todo) return t.wait ? 'wait' : 'todo';
+  return 'done';
+}
+function openCount(d) { let n = 0; (d.tasks || []).forEach(t => MY.forEach(s => { const st = stateOf(t, s[0]); if (st === 'todo' || st === 'part') n++; })); return n; }
+
+function render() {
+  const tb = $('tabs'); tb.textContent = '';
+  digests.forEach(d => {
+    const b = document.createElement('button'); b.type = 'button'; if (d.id === cur) b.className = 'on';
+    const n = d.kind === 'tasks' ? openCount(d) : 0;
+    b.innerHTML = esc(d.short || d.title) + (n ? `<span class="n">${n}</span>` : '');
+    b.onclick = () => { cur = d.id; pick = ''; history.replaceState(null, '', '#' + d.id); render(); };
+    tb.appendChild(b);
+  });
+  const d = digests.find(x => x.id === cur);
+  $('view').innerHTML = d.kind === 'tasks' ? tasksHtml(d) : eventHtml(d);
+  $('view').querySelectorAll('[data-store]').forEach(b => b.onclick = () => { pick = pick === b.dataset.store ? '' : b.dataset.store; render(); });
+  const cl = $('clearPick'); if (cl) cl.onclick = () => { pick = ''; render(); };
+}
+
+function head(d) {
+  return `<section class="box"><h2>${esc(d.title)}</h2><div class="sub">${esc(d.asOf)} 時点 ・ ${esc(d.source)}</div></section>`;
+}
+
+// ---- 指示と報告（クリスマス準備など） ----
+function tasksHtml(d) {
+  const tasks = d.tasks || [];
+  let h = head(d);
+  // 1. 店ごとの残り
+  const cnt = MY.map(s => [s, tasks.filter(t => ['todo', 'part'].includes(stateOf(t, s[0]))).length]).sort((a, b) => b[1] - a[1]);
+  h += `<section class="box"><h3>店ごとの「まだ」の数</h3><div class="left">` +
+    cnt.map(([s, n]) => `<button type="button" data-store="${s[0]}" class="${n ? 'y' : 'z'}${pick === s[0] ? ' on' : ''}"><span class="nm">${esc(s[2])}</span><span class="c">${n || '✓'}</span></button>`).join('') +
+    `</div>` + (pick ? `<div class="filt">${esc(SHORT[pick])} の分だけ出しています <button type="button" id="clearPick">全店に戻す</button></div>` : `<div class="filt">店を押すと、その店の分だけ出します</div>`) + `</section>`;
+  // 2. 指示ごと
+  const ids = pick ? [pick] : MY.map(s => s[0]);
+  const rank = t => { const st = ids.map(id => stateOf(t, id)); return st.some(x => x === 'todo' || x === 'part') ? 0 : st.some(x => x === 'wait') ? 1 : t.optional ? 3 : 2; };
+  const list = tasks.map((t, i) => ({ t, i, r: rank(t) })).filter(o => !pick || stateOf(o.t, pick) !== 'na').sort((a, b) => a.r - b.r || b.t.date.localeCompare(a.t.date) || a.i - b.i);
+  h += `<section class="box"><h3>指示ごとの報告</h3>` + list.map(({ t, r }) => {
+    const sts = ids.map(id => [id, stateOf(t, id)]).filter(x => x[1] !== 'na');
+    const done = sts.filter(x => x[1] === 'done').length, all = sts.length;
+    const badge = r === 0 ? '<span class="badge todo">まだの店あり</span>' : r === 1 ? '<span class="badge wait">期限前</span>' : t.optional ? '<span class="badge opt">任意</span>' : '<span class="badge done">全店完了</span>';
+    const chip = (cls, id, note) => `<span class="chip ${cls}"${note ? ` title="${esc(note)}"` : ''}>${esc(SHORT[id])}${note ? '（' + esc(note) + '）' : ''}</span>`;
+    let chips = '';
+    const todo = sts.filter(x => x[1] === 'todo'), part = sts.filter(x => x[1] === 'part'), wait = sts.filter(x => x[1] === 'wait');
+    if (todo.length || part.length) chips = `<div class="chips"><span class="sub">まだ：</span>${todo.map(x => chip('todo', x[0])).join('')}${part.map(x => chip('part', x[0], t.part[x[0]])).join('')}</div>`;
+    else if (wait.length) chips = `<div class="chips"><span class="sub">${wait.length === MY.length ? '全店' : wait.map(x => SHORT[x[0]]).join('・')}、${esc(t.due || '')}に撤収予定</span></div>`;
+    else if (t.optional && done) chips = `<div class="chips"><span class="sub">送った店：</span>${sts.filter(x => x[1] === 'done').map(x => chip('ok', x[0])).join('')}</div>`;
+    return `<div class="task${r >= 2 ? ' done' : ''}"><div class="top"><span class="tt">${esc(t.title)}</span>${badge}<span class="meta">${esc(t.group)} ・ ${md(t.date)} 指示${t.due ? ' ・ 期限 ' + esc(t.due) : ''}</span></div>` +
+      `<div class="bar"><span class="tr"><i style="width:${all ? Math.round(done / all * 100) : 0}%"></i></span><span class="tx">${done} / ${all} 店${t.optional ? '（任意）' : ''}</span></div>` +
+      chips + (t.memo ? `<div class="memo">${esc(t.memo)}</div>` : '') + `</div>`;
+  }).join('') + `</section>`;
+  // 3. 一覧表
+  if (!pick) {
+    const mk = st => ({ done: '<span class="o">○</span>', todo: '<span class="x">×</span>', part: '<span class="p">△</span>', na: '<span class="n">－</span>', wait: '<span class="w">…</span>', opt: '<span class="n">・</span>' }[st]);
+    h += `<section class="box"><h3>一覧表（指示 × 店）</h3><div class="tw"><table class="mx"><thead><tr><th class="l">指示</th>${MY.map(s => `<th class="s">${esc(s[2])}</th>`).join('')}</tr></thead><tbody>` +
+      list.map(({ t }) => `<tr><td class="l">${esc(t.title)}<div class="sub">${md(t.date)}</div></td>${MY.map(s => `<td class="s">${mk(stateOf(t, s[0]))}</td>`).join('')}</tr>`).join('') +
+      `</tbody></table></div><div class="legend"><span><b class="o" style="color:#16a34a">○</b> 報告あり</span><span><b style="color:#d92d20">×</b> まだ</span><span><b style="color:#b54708">△</b> 一部</span><span>… 期限前</span><span>－ 対象外</span><span>・ 任意で未送信</span></div></section>`;
+  }
+  // 4. 数字
+  const show = id => !pick || pick === id;
+  if (d.stock) {
+    const [tf, tc] = d.stock.target, rows = MY.filter(s => show(s[0]));
+    const max = Math.max(...Object.values(d.stock.rows).map(v => v[0]), tf);
+    h += `<section class="box"><h3>${esc(d.stock.title)}</h3><div class="tw"><table class="num"><thead><tr><th class="l">店</th><th>ファミチキ（${tf}以上）</th><th>クリスピー（${tc}以上）</th></tr></thead><tbody>` +
+      rows.map(s => { const v = d.stock.rows[s[0]];
+        if (!v) return `<tr><td class="l">${esc(s[2])}</td><td class="bad" colspan="2" style="text-align:left">まだ報告なし</td></tr>`;
+        return `<tr><td class="l">${esc(s[2])}</td><td${v[0] < tf ? ' class="bad"' : ''}>${v[0].toLocaleString()}<span class="minibar${v[0] >= tf ? ' ok' : ''}" style="width:${Math.round(v[0] / max * 80)}px"></span></td><td${v[1] < tc ? ' class="bad"' : ''}>${v[1].toLocaleString()}</td></tr>`; }).join('') +
+      `</tbody></table></div></section>`;
+  }
+  if (d.shortage) {
+    const rows = MY.filter(s => show(s[0]));
+    h += `<section class="box"><h3>${esc(d.shortage.title)}</h3><div class="tw"><table class="num"><thead><tr><th class="l">店</th>${d.shortage.cols.map(c => `<th>${esc(c)}の不足</th>`).join('')}</tr></thead><tbody>` +
+      rows.map(s => { const v = d.shortage.rows[s[0]];
+        if (!v) return `<tr><td class="l">${esc(s[2])}</td><td class="bad" colspan="${d.shortage.cols.length}" style="text-align:left">まだ報告なし</td></tr>`;
+        return `<tr><td class="l">${esc(s[2])}</td>${v.map(n => n ? `<td class="bad">${n}</td>` : '<td style="color:#98a2b3">0</td>').join('')}</tr>`; }).join('') +
+      `</tbody></table></div>${d.shortage.memo ? `<div class="sub" style="margin-top:6px">${esc(d.shortage.memo)}</div>` : ''}</section>`;
+  }
+  // 5. 指示の流れ
+  if (d.log && d.log.length) {
+    h += `<section class="box"><details><summary>本部からの指示の流れ（${d.log.length}件・新しい順）</summary><ul class="log">` +
+      d.log.map(r => `<li><span class="d">${md(r[0])} ${esc(r[1])}</span><span><span class="g">${esc(r[2])}</span>${esc(r[3])}</span></li>`).join('') + `</ul></details></section>`;
+  }
+  if (d.notes && d.notes.length) h += `<section class="box"><h3>このまとめについて</h3><ul class="notes">${d.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></section>`;
+  return h;
+}
+
+// ---- 1つのイベントの記録（航空祭など） ----
+function eventHtml(d) {
+  let h = head(d);
+  if (d.facts) h += `<section class="box"><h3>数字</h3><div class="facts">` + d.facts.map(f =>
+    `<div class="fact${f.st === 'warn' ? ' warn' : ''}"><div class="k">${esc(f.k)}</div><div class="v">${esc(f.v)}</div><div class="s">${esc(f.s)}</div>${f.tag ? `<span class="tag">${esc(f.tag)}</span>` : ''}</div>`).join('') + `</div></section>`;
+  if (d.todo && d.todo.length) h += `<section class="box" style="border-color:#fdb022"><h3>まだ決まっていない・確かめること</h3><ol class="todo">${d.todo.map(t => `<li>${esc(t)}</li>`).join('')}</ol></section>`;
+  if (d.plan) h += `<section class="box"><h3>当日の段取り</h3><div class="plan">` + d.plan.map(p =>
+    `<div><div style="font-weight:700;margin-bottom:6px">${esc(p.h)}</div><table>${p.rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>${p.memo ? `<div class="sub" style="margin-top:6px">${esc(p.memo)}</div>` : ''}</div>`).join('') + `</div></section>`;
+  if (d.log) {
+    let last = '';
+    h += `<section class="box"><h3>日付ごとの流れ（${d.log.length}件）</h3><ul class="log">` + d.log.map(r => {
+      const day = r[0] !== last ? md(r[0]) : ''; last = r[0];
+      return `<li><span class="d">${day}<br><span style="color:#667085;font-weight:400">${esc(r[1])}</span></span><span><span class="g">${esc(r[2])}</span>${r[3] ? '<b>' + esc(r[3]) + '</b>：' : ''}${esc(r[4])}</span></li>`; }).join('') + `</ul></section>`;
+  }
+  if (d.notes && d.notes.length) h += `<section class="box"><h3>このまとめについて</h3><ul class="notes">${d.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></section>`;
+  return h;
+}
+</script>
+<!-- ログイン端末の記録（総合管理画面の権限の設定で見る） -->
+<script type="module" src="../perm/track.js?app=houkoku"></script>
+</body>
+</html>
