@@ -26,6 +26,19 @@ header .sp{flex:1}
 header .who{font-size:13px;color:#cbd5e1}
 header button{background:transparent;border:1px solid #64748b;color:#fff;border-radius:6px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
 main{max-width:960px;margin:0 auto;padding:16px 16px 60px}
+/* 前週・次週：画面の左はし・右はしに、上から下まで（2026-12-21） */
+.wknav{position:fixed;top:0;bottom:0;width:44px;z-index:20;border:0;margin:0;padding:0;cursor:pointer;
+  background:rgba(14,116,144,.10);color:#0e7490;font:inherit;font-weight:700;font-size:15px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;-webkit-tap-highlight-color:transparent}
+.wknav:hover,.wknav:focus-visible{background:rgba(14,116,144,.22);outline:none}
+.wknav:active{background:rgba(14,116,144,.32)}
+.wknav .ar{font-size:22px;line-height:1}
+.wknav .lb{writing-mode:vertical-rl;letter-spacing:.2em}
+.wknav.prev{left:0;border-right:1px solid rgba(14,116,144,.25)}
+.wknav.next{right:0;border-left:1px solid rgba(14,116,144,.25)}
+.wknav[hidden]{display:none}
+body.has-wknav{padding:0 44px}
+@media (max-width:600px){.wknav{width:30px;font-size:13px}.wknav .ar{font-size:18px}body.has-wknav{padding:0 30px}}
 .box{background:#fff;border:1px solid #d6dbe3;border-radius:12px;padding:16px;margin-bottom:14px}
 h2{margin:0 0 10px;font-size:18px}
 .gate p{margin:0 0 10px;font-size:14px;color:#475467}
@@ -58,12 +71,12 @@ h2{margin:0 0 10px;font-size:18px}
 .list .meta .sp{flex:1}
 .list .pic{display:block;width:100%;max-height:75vh;object-fit:contain;background:#f2f4f7;border-radius:8px;cursor:zoom-in;min-height:120px}
 .empty{color:#98a2b3;font-size:14px}
-.zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9;overflow:auto;display:flex;align-items:flex-start;justify-content:center}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:30;overflow:auto;display:flex;align-items:flex-start;justify-content:center}
 .zoom img{max-width:none;width:100%;max-width:2000px}
 .zoom.fit img{width:auto;max-width:100%;max-height:100vh;margin:auto}
 .zoom .bar{position:fixed;top:10px;right:10px;display:flex;gap:8px}
 .zoom .bar button{background:rgba(255,255,255,.9);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
-.dlg{position:fixed;inset:0;background:rgba(16,24,40,.55);z-index:20;display:grid;place-items:center;padding:16px}
+.dlg{position:fixed;inset:0;background:rgba(16,24,40,.55);z-index:40;display:grid;place-items:center;padding:16px}
 .dlg .in{background:#fff;border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .dlg h3{margin:0 0 8px;font-size:18px}
 .dlg p{margin:0 0 6px;font-size:15px;color:#344054;word-break:break-all}
@@ -111,6 +124,8 @@ h2{margin:0 0 10px;font-size:18px}
   </section>
  </div>
 </main>
+<button type="button" class="wknav prev" id="wkPrev" hidden aria-label="前の週"><span class="ar">◀</span><span class="lb">前週</span></button>
+<button type="button" class="wknav next" id="wkNext" hidden aria-label="次の週"><span class="ar">▶</span><span class="lb">次週</span></button>
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgTitle"><div class="in"><h3 id="dlgTitle">写真を消しますか？</h3><p id="dlgText"></p><img id="dlgImg" alt=""><p style="color:#c8371e;font-size:14px">消すと元に戻せません。</p><div class="row"><button type="button" class="btn sub" id="dlgNo">やめる</button><button type="button" class="btn danger" id="dlgYes">消す</button></div></div></div>
 <div class="zoom fit" id="zoom" hidden><div class="bar"><button type="button" id="zoomFit">大きく</button><button type="button" id="zoomClose">✕ 閉じる</button></div><img id="zoomImg" alt=""></div>
 
@@ -227,13 +242,24 @@ async function loadThumbs() {
 let viewWeek = ymd(THIS_MON);
 function renderWeekSelects() {
   const vw = $('week'); vw.textContent = '';
-  weekKeys(-4, 8, thumbs.map(wkOf)).reverse().forEach(k => vw.add(new Option(weekText(k), k)));
+  weekKeys(-4, 8, thumbs.map(wkOf).concat(viewWeek ? [viewWeek] : [])).reverse().forEach(k => vw.add(new Option(weekText(k), k)));
   vw.add(new Option('すべての週（各店のいちばん新しい写真）', ''));
   vw.value = viewWeek; if (vw.value !== viewWeek) { viewWeek = ymd(THIS_MON); vw.value = viewWeek; }
   showUpWeek();
 }
 function showUpWeek() { $('upWeekText').textContent = viewWeek ? weekText(viewWeek) : '上の「週」で週を選んでください'; $('upWeekNote').hidden = !viewWeek; }
 $('week').onchange = () => { viewWeek = $('week').value; showUpWeek(); renderGrid(); if (cur) openStore(cur, true); };
+// 前週・次週ボタン（「すべての週」のときは今週から）
+function stepWeek(n) {
+  const base = viewWeek ? parseYmd(viewWeek) : THIS_MON;
+  viewWeek = ymd(addDays(base, viewWeek ? n * 7 : 0));
+  renderWeekSelects(); renderGrid(); if (cur) openStore(cur, true);
+}
+$('wkPrev').onclick = () => stepWeek(-1);
+$('wkNext').onclick = () => stepWeek(1);
+// 写真を見られるとき（ログイン後）だけ出す
+new MutationObserver(() => { const on = !$('app').hidden; $('wkPrev').hidden = $('wkNext').hidden = !on; document.body.classList.toggle('has-wknav', on); })
+  .observe($('app'), { attributes: true, attributeFilter: ['hidden'] });
 function latestOf(id) { return thumbs.find(t => t.store === id && (!viewWeek || wkOf(t) === viewWeek)); }
 function renderStores() {
   const el = $('stores'); el.textContent = '';
