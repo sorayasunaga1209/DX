@@ -6,7 +6,7 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const CFG = { apiKey: "AIzaSyA3vBi-6kHgifiJfI46pQG02D2QRK2OKnA", authDomain: "shift-manager-df1f9.firebaseapp.com",
   projectId: "shift-manager-df1f9", appId: "1:649573674845:web:60736d9284fc0d536082b4" };
@@ -414,6 +414,11 @@ function renderSettings() {
   const nb = el('button', 'b', '＋ 追加'); nb.onclick = () => addPerson(nn.value.trim(), np.value.trim(), ns.value, nb);
   r2.append(nn, np, ns, nb); box.appendChild(r2);
   const m2 = el('div', 'msg'); m2.id = 'pmsg'; box.appendChild(m2);
+
+  // --- 3. ログイン中の端末 ---
+  const h3 = el('h3', '', '3. ログインしている端末 '); const rf = el('button', 'b sub sm', '読み直す'); h3.appendChild(rf); box.appendChild(h3);
+  box.appendChild(el('p', 'note', 'ログインした人が総合管理画面を開いたときに記録されます（新しい順）。「ログアウトさせる」は、その端末で次に総合管理画面を開いたときにログアウトします。'));
+  const dv = el('div'); box.appendChild(dv); rf.onclick = () => renderDevices(dv); renderDevices(dv);
 }
 async function addPerson(name, p, role, btn) {
   if (!name) return smsg('pmsg', '名前を入れてください', true);
@@ -462,6 +467,79 @@ async function removePerson(m) {
   } catch (e) { smsg('pmsg', '外せませんでした（' + (e.code || e.message) + '）', true); }
 }
 
+// ================= ログイン中の端末（2026-12-21 ユーザー「オーナー画面でログインデバイスの確認」） =================
+// 総合管理画面を開いたとき（ログインしていれば）、この端末の記録を loginDevices/{端末番号} に書く。
+// オーナーは「権限の設定」の 3. で一覧を見て、「ログアウトさせる」（次に開いたときにログアウト）・「一覧から消す」ができる
+const DEV_KEY = 'portal.deviceId';
+function deviceId() {
+  let d = ''; try { d = localStorage.getItem(DEV_KEY) || ''; } catch (e) {}
+  if (!d) { d = 'd' + randomKey() + randomKey(); try { localStorage.setItem(DEV_KEY, d); } catch (e) {} }
+  return d;
+}
+function deviceText() {
+  const ua = navigator.userAgent || '';
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad'
+    : /Android/.test(ua) ? (/Mobile/.test(ua) ? 'Androidスマホ' : 'Androidタブレット') : /Windows/.test(ua) ? 'Windowsパソコン' : /Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'その他';
+  const br = /Edg\//.test(ua) ? 'Edge' : /Line\//.test(ua) ? 'LINEの中' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'ブラウザ';
+  return os + '・' + br;
+}
+const devDoc = id => doc(db, 'loginDevices', id);
+async function recordDevice() {
+  if (me.kind === 'none' || !auth.currentUser) return false;
+  const id = deviceId(), now = new Date().toISOString();
+  try {
+    const s = await getDoc(devDoc(id)); const old = s.exists() ? s.data() : null;
+    // オーナーが「ログアウトさせる」を押していて、同じ人のままなら、ここでログアウトする
+    if (old && old.kick && old.uid === auth.currentUser.uid) {
+      await setDoc(devDoc(id), { kick: false, kickedAt: now, lastAt: now }, { merge: true });
+      await signOutBoth(); alert('オーナーの操作で、この端末はログアウトされました。'); return true;
+    }
+    const role = me.kind === 'owner' ? 'オーナー' : ((roleOf(me.role) || {}).name || '役割なし');
+    await setDoc(devDoc(id), { uid: auth.currentUser.uid, email: auth.currentUser.email, name: me.name || '', role, device: deviceText(),
+      firstAt: old && old.uid === auth.currentUser.uid && old.firstAt ? old.firstAt : now, lastAt: now, kick: false }, { merge: true });
+  } catch (e) {}
+  return false;
+}
+function agoText(iso) {
+  if (!iso) return '';
+  const d = new Date(iso), p = n => String(n).padStart(2, '0'), min = (Date.now() - d) / 60000;
+  const s = `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  return min < 60 ? `${s}（${Math.max(0, Math.round(min))}分前）` : min < 1440 ? `${s}（${Math.round(min / 60)}時間前）` : `${s}（${Math.round(min / 1440)}日前）`;
+}
+async function renderDevices(box) {
+  box.textContent = '読み込み中…';
+  let rows = [];
+  try { rows = (await getDocs(collection(db, 'loginDevices'))).docs.map(d => ({ id: d.id, ...d.data() })); }
+  catch (e) { box.textContent = '読み込めませんでした（' + (e.code || e.message) + '）'; return; }
+  rows.sort((a, b) => String(b.lastAt || '').localeCompare(String(a.lastAt || '')));
+  box.textContent = '';
+  if (!rows.length) { box.appendChild(el('p', 'note', 'まだ記録がありません。')); return; }
+  const me_ = deviceId();
+  const tw = el('div', 'tw'); const t = el('table'); tw.appendChild(t); box.appendChild(tw);
+  const h = el('tr'); ['だれ', '端末', '最後に開いた', 'はじめて', ''].forEach(x => h.appendChild(el('th', '', x))); t.appendChild(h);
+  rows.forEach(r => {
+    const tr = el('tr');
+    const who = el('td', 'who', (r.name || r.email || '?')); who.appendChild(el('div', 'note', r.role || '')); tr.appendChild(who);
+    const dv = el('td', '', r.device || ''); if (r.id === me_) dv.appendChild(el('div', 'note', '← この端末')); tr.appendChild(dv);
+    tr.appendChild(el('td', '', agoText(r.lastAt))); tr.appendChild(el('td', '', agoText(r.firstAt)));
+    const td = el('td');
+    if (r.kick) td.appendChild(el('div', 'note', '次に開いたときにログアウト'));
+    else if (r.id !== me_) {
+      const k = el('button', 'b red sm', 'ログアウトさせる');
+      k.onclick = async () => {
+        if (!confirm(`${r.name || r.email} さんの「${r.device || ''}」を、次に総合管理画面を開いたときにログアウトさせますか？`)) return;
+        try { await setDoc(devDoc(r.id), { kick: true, kickAskedAt: new Date().toISOString() }, { merge: true }); renderDevices(box); }
+        catch (e) { alert('できませんでした（' + (e.code || e.message) + '）'); }
+      };
+      td.appendChild(k);
+    }
+    const del = el('button', 'b sub sm', '一覧から消す');
+    del.onclick = async () => { if (!confirm('この記録を一覧から消しますか？（その端末のログインはそのままです）')) return; try { await deleteDoc(devDoc(r.id)); renderDevices(box); } catch (e) { alert('消せませんでした'); } };
+    td.append(document.createTextNode(' '), del); tr.appendChild(td);
+    t.appendChild(tr);
+  });
+}
+
 function renderAll() { renderHeader(); buildLogin(); renderCards(); }
 tagCards();
 onAuthStateChanged(auth, async u => {
@@ -469,4 +547,5 @@ onAuthStateChanged(auth, async u => {
   me = await resolveMe(u);
   if (me.kind !== 'owner') closeSettings();
   renderAll(); emit();
+  if (await recordDevice()) return;
 });
