@@ -329,7 +329,7 @@ STORES.forEach(s => { storeData[s.id] = null; });
 let unsubscribers = {};
 
 function defaultSettings(storeId) {
-  return { nightRate: 25, dayStartHour: 5, dayEndHour: 5, minWage: 1057, businessHours: '24時間営業' };
+  return { nightRate: 25, dayStartHour: 5, dayEndHour: 5, minWage: 1114, businessHours: '24時間営業' };
 }
 function emptyWeekPattern() { return { weekday: [], weekend: [] }; }
 function emptyStoreData(storeId) { return { weekPattern: emptyWeekPattern(), settings: defaultSettings(storeId), savedAt: 0 }; }
@@ -810,7 +810,7 @@ function renderBandCard(b, index) {
   const count = Number(b.count) || 0;
   const sdCur = storeData[currentStoreId] || {};
   const nightRate = Number(sdCur.settings && sdCur.settings.nightRate) || 0;
-  const minWage = Number(sdCur.settings && sdCur.settings.minWage) || 1057;
+  const minWage = Number(sdCur.settings && sdCur.settings.minWage) || 1114;
   const belowMin = wage > 0 && wage < minWage;
   const basePay = wage * (d.work / 60) * count;
   const nightPay = wage * (nightRate / 100) * (d.night / 60) * count;
@@ -860,7 +860,7 @@ function nightZonesHtml() {
 window.switchDayType = function (dayType) { currentDayType = dayType; renderContent(); };
 window.addBand = function () {
   const sd = storeData[currentStoreId];
-  const defaultWage = Number(sd.settings.minWage) || 1057;
+  const defaultWage = Number(sd.settings.minWage) || 1114;
   sd.weekPattern[currentDayType].push({ id: newBandId(), start: 540, end: 1020, count: 1, wage: defaultWage, label: '' });
   scheduleSave(currentStoreId);
   renderContent();
@@ -943,7 +943,7 @@ function renderSettingsTab(el, sd) {
   const st = sd.settings;
   const startH = normalizeStartH(sd);
   const endH = normalizeEndH(sd);
-  const minWage = Number(st.minWage) || 1057;
+  const minWage = Number(st.minWage) || 1114;
   const businessHours = st.businessHours || '';
   const startOptions = Array.from({ length: 24 }, (_, h) => '<option value="' + h + '"' + (h === startH ? ' selected' : '') + '>' + pad2(h) + ':00</option>').join('');
   const endOptions = Array.from({ length: 24 }, (_, h) => '<option value="' + h + '"' + (h === endH ? ' selected' : '') + '>' + pad2(h) + ':00</option>').join('');
@@ -960,7 +960,7 @@ function renderSettingsTab(el, sd) {
     + '<div class="helper-text" style="margin-top:-4px"><i class="ti ti-info-circle"></i>「営業時間」は表示用のテキストです。週間タイムラインの上部に店舗名と一緒に表示されます（人件費の計算には使用しません）。</div>'
     + '<div class="helper-text"><i class="ti ti-info-circle"></i>22:00〜翌5:00にかかる時間に対して、時間帯ごとに設定した時給へこの割増率を上乗せして計算します。</div>'
     + '<div class="helper-text"><i class="ti ti-info-circle"></i>週間タイムラインに表示する時間の範囲です（既定値5:00〜5:00＝24時間表示）。開始と終了が同じ時刻の場合は1日まるごと表示します。終了時刻が開始時刻より前（例：開始5:00・終了2:00）の場合は翌日の2:00までを表示し、範囲外の時間帯はタイムライン上では非表示になります（下の個別カードでは引き続き編集できます）。人件費の計算結果には影響しません。</div>'
-    + '<div class="helper-text"><i class="ti ti-info-circle"></i>「最低賃金」の初期値は福岡県の現行額（時給1,057円・2025年11月16日発効分、2026年8月時点）です。新しい時間帯を追加した際の時給の初期値として使われるほか、これを下回る時給を設定すると時間帯カードに警告が表示されます。2026年秋にも改定が見込まれているため、必要に応じて更新してください。</div>'
+    + '<div class="helper-text"><i class="ti ti-info-circle"></i>「最低賃金」の初期値は福岡県の現行額（時給1,114円・2026年10月4日発効分）です。新しい時間帯を追加した際の時給の初期値として使われるほか、これを下回る時給を設定すると時間帯カードに警告が表示されます。改定があったら更新してください。</div>'
     + '<button class="btn btn-primary" onclick="saveSettings()"><i class="ti ti-check"></i>設定を保存</button>'
     + '</div></div>';
 }
