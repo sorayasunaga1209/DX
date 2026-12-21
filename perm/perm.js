@@ -417,7 +417,7 @@ function renderSettings() {
 
   // --- 3. ログイン中の端末 ---
   const h3 = el('h3', '', '3. ログインしている端末 '); const rf = el('button', 'b sub sm', '読み直す'); h3.appendChild(rf); box.appendChild(h3);
-  box.appendChild(el('p', 'note', 'ログインした人が総合管理画面を開いたときに記録されます（新しい順）。「ログアウトさせる」は、その端末で次に総合管理画面を開いたときにログアウトします。'));
+  box.appendChild(el('p', 'note', 'オーナー・ここで追加した人がログインして、総合管理画面やアプリ（シフト管理・シフト表の写真・イベント記録・発注・打刻・人件費・業務確認表）を開いたときに記録されます（新しい順）。合言葉・スタッフのログインは記録しません。「ログアウトさせる」は、その端末で次にどれかを開いたときにログアウトします。'));
   const dv = el('div'); box.appendChild(dv); rf.onclick = () => renderDevices(dv); renderDevices(dv);
 }
 async function addPerson(name, p, role, btn) {
@@ -495,8 +495,10 @@ async function recordDevice() {
       await signOutBoth(); alert('オーナーの操作で、この端末はログアウトされました。'); return true;
     }
     const role = me.kind === 'owner' ? 'オーナー' : ((roleOf(me.role) || {}).name || '役割なし');
+    const same = !!(old && old.uid === auth.currentUser.uid);
     await setDoc(devDoc(id), { uid: auth.currentUser.uid, email: auth.currentUser.email, name: me.name || '', role, device: deviceText(),
-      firstAt: old && old.uid === auth.currentUser.uid && old.firstAt ? old.firstAt : now, lastAt: now, kick: false }, { merge: true });
+      firstAt: same && old.firstAt ? old.firstAt : now, lastAt: now, lastApp: '総合管理画面',
+      apps: Object.assign(same && old.apps ? old.apps : {}, { portal: now }), kick: false }, { merge: same });
   } catch (e) {}
   return false;
 }
@@ -516,12 +518,18 @@ async function renderDevices(box) {
   if (!rows.length) { box.appendChild(el('p', 'note', 'まだ記録がありません。')); return; }
   const me_ = deviceId();
   const tw = el('div', 'tw'); const t = el('table'); tw.appendChild(t); box.appendChild(tw);
-  const h = el('tr'); ['だれ', '端末', '最後に開いた', 'はじめて', ''].forEach(x => h.appendChild(el('th', '', x))); t.appendChild(h);
+  const h = el('tr'); ['だれ', '端末', '最後に開いた', '使ったアプリ', 'はじめて', ''].forEach(x => h.appendChild(el('th', '', x))); t.appendChild(h);
   rows.forEach(r => {
     const tr = el('tr');
     const who = el('td', 'who', (r.name || r.email || '?')); who.appendChild(el('div', 'note', r.role || '')); tr.appendChild(who);
     const dv = el('td', '', r.device || ''); if (r.id === me_) dv.appendChild(el('div', 'note', '← この端末')); tr.appendChild(dv);
-    tr.appendChild(el('td', '', agoText(r.lastAt))); tr.appendChild(el('td', '', agoText(r.firstAt)));
+    const la = el('td', '', agoText(r.lastAt)); if (r.lastApp) la.appendChild(el('div', 'note', r.lastApp));
+    tr.appendChild(la);
+    // 使ったアプリ（新しい順）
+    const AN = { portal: '総合管理画面', shift: 'シフト管理', shiftphoto: 'シフト表の写真', event: 'イベント記録', hachu: '発注', dakoku: '打刻', laborcost: '人件費', shinchoku: '業務確認表' };
+    const used = Object.entries(r.apps || {}).sort((a, b) => String(b[1]).localeCompare(String(a[1]))).map(([k]) => AN[k] || k);
+    const ua = el('td', 'st', used.join('、') || '—'); tr.appendChild(ua);
+    tr.appendChild(el('td', '', agoText(r.firstAt)));
     const td = el('td');
     if (r.kick) td.appendChild(el('div', 'note', '次に開いたときにログアウト'));
     else if (r.id !== me_) {
