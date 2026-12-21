@@ -128,6 +128,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs, writeBatch, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { portalPerm } from "../perm/mystores.js";
 
 const STORES = [
   // 並び：築城 → 小倉地区 → 八幡地区 → 宗像地区 → 新宮（地区の中は北から順）
@@ -142,7 +143,12 @@ const OWNER = 'admin@shift.ykousandx.com', APPS = 'apps@shift.ykousandx.com';
 const MAX_PICS = 4;
 const app = initializeApp({ apiKey: "AIzaSyA3vBi-6kHgifiJfI46pQG02D2QRK2OKnA", authDomain: "shift-manager-df1f9.firebaseapp.com",
   projectId: "shift-manager-df1f9", appId: "1:649573674845:web:60736d9284fc0d536082b4" }, 'event-rec');
-const auth = getAuth(app), db = getFirestore(app);
+const auth = getAuth(app), pageDb = getFirestore(app);
+let db = pageDb;
+// 総合管理画面でログインした人（2026-12-21 権限の設定）：役割にこのアプリが無ければ使えない・担当店舗（と全店舗の催し）だけ出す
+const P = await portalPerm('event');
+const LIMITED = P.kind === 'person' && !!P.stores;
+if (LIMITED) STORES.splice(0, STORES.length, ...STORES.filter(([id]) => P.stores.includes(id)));
 const $ = id => document.getElementById(id);
 let events = [], isOwner = false, curStore = '', curMonth = '', editing = null, pics = [];
 
@@ -172,12 +178,18 @@ $('asOwner').onclick = () => login(OWNER);
 $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(APPS); });
 $('logout').onclick = () => signOut(auth);
 onAuthStateChanged(auth, async u => {
-  const ok = u && (u.email === OWNER || u.email === APPS);
-  isOwner = !!(u && u.email === OWNER);
-  $('gate').hidden = !!ok; $('app').hidden = !ok; $('logout').hidden = !ok; $('newBtn').hidden = !isOwner;
+  const pageOk = !!(u && (u.email === OWNER || u.email === APPS));
+  const pageOwner = !!(u && u.email === OWNER);
+  const blocked = P.kind === 'person' && !P.ok && !pageOwner;      // 役割にこのアプリが入っていない人
+  const viaPortal = !pageOk && P.kind !== 'none' && P.ok;           // 総合管理画面のログインで入る
+  const ok = (pageOk || viaPortal) && !blocked;
+  isOwner = pageOwner || (viaPortal && P.kind === 'owner');
+  db = viaPortal ? P.db : pageDb;
+  $('gate').hidden = !!ok; $('app').hidden = !ok; $('logout').hidden = !(ok && pageOk); $('newBtn').hidden = !isOwner;
   if (!isOwner) $('form').hidden = true;
-  $('who').textContent = ok ? (isOwner ? 'オーナー' : '見るだけ') : '';
-  if (u && !ok) { await signOut(auth); return; }
+  $('who').textContent = ok ? (isOwner ? 'オーナー' : P.kind === 'person' ? P.name + ' さん' + (LIMITED ? '（担当店舗）' : '') : '見るだけ') : '';
+  if (blocked) { say($('gateMsg'), 'このアプリを使う権限がありません。オーナーに確認してください。', true); return; }
+  if (u && !pageOk) { await signOut(auth); return; }
   if (ok) await load();
 });
 
@@ -185,7 +197,7 @@ onAuthStateChanged(auth, async u => {
 async function load() {
   try {
     const snap = await getDocs(collection(db, 'eventRecords'));
-    events = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => e.date)
+    events = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => e.date && (!LIMITED || e.store === 'all' || P.stores.includes(e.store)))
       .sort((a, b) => b.date.localeCompare(a.date) || (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0));
   } catch (e) { events = []; alert('記録を読めませんでした：' + e.code); }
   renderFilters(); renderList();
@@ -198,7 +210,7 @@ function renderFilters() {
   [...ms].sort().reverse().forEach(k => sel.add(new Option(monthText(k), k)));
   sel.value = curMonth; if (sel.value !== curMonth) { curMonth = ''; sel.value = ''; }
   const el = $('stores'); el.textContent = '';
-  [['', 'すべての店舗'], ['all', '全店舗の催し'], ...STORES].forEach(([id, nm]) => {
+  [['', LIMITED ? '担当の店舗すべて' : 'すべての店舗'], ['all', '全店舗の催し'], ...STORES].forEach(([id, nm]) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = nm; if (curStore === id) b.className = 'on';
     b.onclick = () => { curStore = id; renderFilters(); renderList(); }; el.appendChild(b);
   });

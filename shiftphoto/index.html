@@ -122,6 +122,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs, writeBatch, query, where, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { portalPerm } from "../perm/mystores.js";
 
 const STORES = [
   // 並び：築城 → 小倉地区 → 八幡地区 → 宗像地区 → 新宮（地区の中は北から順）
@@ -135,9 +136,15 @@ const NAME = Object.fromEntries(STORES);
 const OWNER = 'admin@shift.ykousandx.com', APPS = 'apps@shift.ykousandx.com';
 const app = initializeApp({ apiKey: "AIzaSyA3vBi-6kHgifiJfI46pQG02D2QRK2OKnA", authDomain: "shift-manager-df1f9.firebaseapp.com",
   projectId: "shift-manager-df1f9", appId: "1:649573674845:web:60736d9284fc0d536082b4" }, 'shift-photo');
-const auth = getAuth(app), db = getFirestore(app);
+const auth = getAuth(app), pageDb = getFirestore(app);
+let db = pageDb;
+// 総合管理画面でログインした人（2026-12-21 権限の設定）：役割にこのアプリが無ければ使えない・担当店舗だけ出す
+const P = await portalPerm('shiftphoto');
+const LIMITED = P.kind === 'person' && !!P.stores;
+if (LIMITED) STORES.splice(0, STORES.length, ...STORES.filter(([id]) => P.stores.includes(id)));
 const $ = id => document.getElementById(id);
 let thumbs = [], cur = localStorage.getItem('shiftPhoto.store') || '', isOwner = false;
+if (cur && !STORES.some(([id]) => id === cur)) cur = '';
 
 function say(el, s, bad) { el.textContent = s || ''; el.className = 'msg' + (bad ? ' bad' : ''); }
 function fmt(ts) { if (!ts || !ts.toDate) return ''; const d = ts.toDate(), p = n => String(n).padStart(2, '0'); return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; }
@@ -192,11 +199,17 @@ $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(APPS); }
 $('logout').onclick = () => signOut(auth);
 
 onAuthStateChanged(auth, async u => {
-  const ok = u && (u.email === OWNER || u.email === APPS);
-  isOwner = !!(u && u.email === OWNER);
-  $('gate').hidden = !!ok; $('app').hidden = !ok; $('logout').hidden = !ok; $('upBox').hidden = !isOwner;
-  $('who').textContent = ok ? (isOwner ? 'オーナー' : '見るだけ') : '';
-  if (u && !ok) { await signOut(auth); return; }
+  const pageOk = !!(u && (u.email === OWNER || u.email === APPS));
+  const pageOwner = !!(u && u.email === OWNER);
+  const blocked = P.kind === 'person' && !P.ok && !pageOwner;      // 役割にこのアプリが入っていない人
+  const viaPortal = !pageOk && P.kind !== 'none' && P.ok;           // 総合管理画面のログインで入る
+  const ok = (pageOk || viaPortal) && !blocked;
+  isOwner = pageOwner || (viaPortal && P.kind === 'owner');
+  db = viaPortal ? P.db : pageDb;
+  $('gate').hidden = !!ok; $('app').hidden = !ok; $('logout').hidden = !(ok && pageOk); $('upBox').hidden = !isOwner;
+  $('who').textContent = ok ? (isOwner ? 'オーナー' : P.kind === 'person' ? P.name + ' さん' + (LIMITED ? '（担当店舗）' : '') : '見るだけ') : '';
+  if (blocked) { say($('gateMsg'), 'このアプリを使う権限がありません。オーナーに確認してください。', true); return; }
+  if (u && !pageOk) { await signOut(auth); return; }
   if (ok) await loadThumbs();
 });
 
@@ -224,7 +237,7 @@ $('week').onchange = () => { viewWeek = $('week').value; showUpWeek(); renderGri
 function latestOf(id) { return thumbs.find(t => t.store === id && (!viewWeek || wkOf(t) === viewWeek)); }
 function renderStores() {
   const el = $('stores'); el.textContent = '';
-  const all = document.createElement('button'); all.textContent = '全店舗'; all.className = cur ? '' : 'on';
+  const all = document.createElement('button'); all.textContent = LIMITED ? '担当の店舗' : '全店舗'; all.className = cur ? '' : 'on';
   all.onclick = () => { cur = ''; localStorage.removeItem('shiftPhoto.store'); renderStores(); $('overview').hidden = false; $('storeView').hidden = true; };
   el.appendChild(all);
   STORES.forEach(([id, nm]) => { const b = document.createElement('button'); b.textContent = nm; if (cur === id) b.className = 'on'; b.onclick = () => openStore(id); el.appendChild(b); });
@@ -233,7 +246,7 @@ function renderStores() {
 }
 function renderGrid() {
   const g = $('grid'); g.textContent = '';
-  document.querySelector('#overview h2').textContent = viewWeek ? `全店舗（${weekText(viewWeek)}）` : '全店舗の最新';
+  document.querySelector('#overview h2').textContent = (LIMITED ? '担当の店舗' : '全店舗') + (viewWeek ? `（${weekText(viewWeek)}）` : 'の最新');
   STORES.forEach(([id, nm]) => {
     const t = latestOf(id), b = document.createElement('button'); b.type = 'button'; b.className = 'tile' + (t ? '' : ' none');
     const im = document.createElement('div'); im.className = 'im';
