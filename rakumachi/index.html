@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>楽待 おすすめ物件</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f5;color:#1d2330;font:15px/1.55 "Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif}
+header{background:#1d2330;color:#fff;padding:16px}
+header .in{max-width:860px;margin:0 auto}
+header h1{margin:0;font-size:21px;letter-spacing:.04em}
+header p{margin:2px 0 0;font-size:12px;color:#aeb7c2}
+nav.tabs{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #d6dbe3}
+nav.tabs .in{max-width:860px;margin:0 auto;display:flex}
+nav.tabs button{flex:1;border:0;background:none;font:inherit;font-weight:700;color:#667085;padding:13px 4px;border-bottom:3px solid transparent;cursor:pointer;min-height:48px}
+nav.tabs button[aria-selected="true"]{color:#0f5f4c;border-bottom-color:#0f766e}
+main{max-width:860px;margin:0 auto;padding:14px 12px 48px}
+.box{background:#fff;border:1px solid #d6dbe3;border-radius:12px;padding:14px;margin:0 0 14px}
+.box h2{margin:0 0 10px;font-size:17px}
+.box h3{margin:14px 0 6px;font-size:15px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg button{border:1px solid #c9d0db;background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed="true"]{background:#0f766e;border-color:#0f766e;color:#fff;font-weight:700}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ctl label{display:flex;flex-direction:column;font-size:12px;color:#667085;gap:3px}
+.ctl select,.ctl input{font:inherit;font-size:16px;border:1px solid #c9d0db;border-radius:8px;padding:8px;background:#fff;min-height:42px}
+.ctl .wide{grid-column:1/-1}
+.count{font-size:13px;color:#667085;margin:4px 2px 10px}
+.card{background:#fff;border:1px solid #d6dbe3;border-radius:12px;padding:12px 14px;margin:0 0 10px;display:grid;grid-template-columns:44px 1fr;gap:4px 12px}
+.rank{grid-row:1/span 3;width:44px;height:44px;border-radius:10px;background:#0f766e;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;line-height:1.1;text-align:center}
+.rank small{display:block;font-size:9px;font-weight:400;opacity:.85}
+.rank.fk{background:#2b5ce6}
+.nm{font-weight:700;font-size:16px;word-break:break-all}
+.tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{font-size:12px;border-radius:4px;padding:1px 7px;background:#eef1f5;color:#344054}
+.tag.down{background:#fee2e2;color:#b91c1c;font-weight:700}
+.tag.area{background:#e0f2f1;color:#0f5f4c}
+.tag.area.fk{background:#e0e7ff;color:#1e3a8a}
+.nums{display:flex;gap:16px;flex-wrap:wrap;align-items:baseline}
+.nums b{font-size:19px}
+.nums .y{color:#0f766e}
+.dl{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px;margin-top:4px}
+.dl dt{color:#667085}
+.dl dd{margin:0;word-break:break-all}
+.why{grid-column:1/-1;font-size:13px;background:#f6f7f9;border-left:3px solid #0f766e;border-radius:4px;padding:6px 9px;margin-top:4px}
+.foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#667085;margin-top:4px;flex-wrap:wrap}
+.foot a{display:inline-block;background:#0f766e;color:#fff;text-decoration:none;font-weight:700;font-size:14px;border-radius:8px;padding:8px 14px}
+.foot .nolink{font-size:12px;color:#98a2b3}
+.empty{text-align:center;color:#98a2b3;padding:30px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.kpi{border:1px solid #e4e7ec;border-radius:10px;padding:10px}
+.kpi span{display:block;font-size:12px;color:#667085}
+.kpi b{font-size:20px}
+.kpi small{font-size:12px;color:#667085}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid #eef1f5;padding:6px 4px;text-align:left}
+th{font-size:12px;color:#667085;font-weight:400}
+td.r,th.r{text-align:right}
+.bar{height:10px;background:#0f766e;border-radius:3px;min-width:2px}
+.fkb .bar{background:#2b5ce6}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ul.plain{margin:0;padding-left:1.2em}
+ul.plain li{margin:4px 0}
+.small{font-size:12px;color:#667085}
+@media (max-width:640px){.cols{grid-template-columns:1fr}.nums b{font-size:17px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>楽待 おすすめ物件</h1><p id="sub"></p></div></header>
+<nav class="tabs"><div class="in" role="tablist">
+ <button type="button" role="tab" data-tab="rec" aria-selected="true">おすすめ</button>
+ <button type="button" role="tab" data-tab="sum" aria-selected="false">掲載動向まとめ</button>
+ <button type="button" role="tab" data-tab="note" aria-selected="false">注意点</button>
+</div></nav>
+<main>
+ <section id="tab-rec">
+  <div class="box">
+   <div class="seg" id="areaSeg"></div>
+   <div class="ctl">
+    <label>種別<select id="type"></select></label>
+    <label>並び替え<select id="sort">
+     <option value="score">スコア順</option><option value="yield">利回り順（高い順）</option>
+     <option value="price">価格順（安い順）</option><option value="walk">駅距離順（近い順）</option>
+    </select></label>
+    <label class="wide">物件名・駅で探す<input id="q" type="search" placeholder="例：教育大前、香椎、マンション"></label>
+   </div>
+  </div>
+  <div class="count" id="count"></div>
+  <div id="list"></div>
+ </section>
+ <section id="tab-sum" hidden></section>
+ <section id="tab-note" hidden></section>
+</main>
+
+<!-- ここから下の DATA を差し替えれば、次回の更新ができる（画面のしくみは触らなくてよい） -->
+<script type="application/json" id="DATA">
+{
+ "asOf": "2026-12-17",
+ "areas": [
+  {"id": "kita", "name": "北九州"},
+  {"id": "fuku", "name": "福岡"}
+ ],
+ "summary": {
+  "scope": "JR鹿児島本線・駅徒歩10分以内・全種別",
+  "areaDefs": [
+   "北九州＝門司〜東福間の18駅",
+   "福岡＝福間〜大野城（ししぶ駅は楽待になく該当なしのため16駅で検索）"
+  ],
+  "savedSearch": "楽待の保存条件：検索条件8＝北九州、検索条件9＝福岡",
+  "areas": {
+   "kita": {
+    "search": 83, "strict": 67, "priceMedian": "4,500万円", "yieldMedian": "10.82%", "priceDown": 3,
+    "stations": [["教育大前", 13], ["黒崎", 9], ["赤間", 7], ["小倉", 6], ["折尾", 6]],
+    "listed": [["2026年10〜12月", 22], ["2025年以前", 22]]
+   },
+   "fuku": {
+    "search": 286, "strict": 216, "priceMedian": "2,725万円", "yieldMedian": "6.43%", "priceDown": 8,
+    "stations": [["博多", 62], ["吉塚", 25], ["笹原", 24], ["南福岡", 16], ["九産大前", 14], ["香椎", 14], ["箱崎", 14]],
+    "listed": [["2026年10〜12月", 99], ["2025年以前", 35]]
+   }
+  },
+  "trend": {"date": "2026-12-18", "kita": 82, "fuku": 285, "note": "前日から各1件減"},
+  "reading": [
+   "北九州は利回り中央値が高く、1棟が中心。",
+   "福岡は区分が多く、件数が厚い。",
+   "どちらも値下げ表示は少数。",
+   "古い掲載も一定数残っている。"
+  ],
+  "cautions": [
+   "厳密対象は、詳細ページの交通で「対象駅まで徒歩10分以内」をもう一度判定したもの。",
+   "件数は掲載の数で、同じ物件の重複掲載を含む。",
+   "値下げはバッジだけで、前の価格は分からない。",
+   "おすすめは、利回り・駅距離・値下げ・掲載の新しさ・築年の簡単なスコア順。",
+   "異常値（利回り20%以上・価格200万円未満）と、重複らしき掲載は除いた候補リスト。",
+   "購入を決める前に、現地・賃料・空室・修繕の確認が必要。"
+  ]
+ },
+ "properties": [
+  {"area":"kita","rank":1,"score":22.7,"name":"ビブレ西小倉B館","type":"区分マンション","price":200,"yield":19.20,"station":"西小倉駅","walk":2,"address":"北九州市小倉北区大門2丁目","built":"1990/01（築37年）","listed":"2026/12/07","down":false,"reason":"利回り高め・駅近・新しめの掲載","id":"3822779","url":"https://www.rakumachi.jp/syuuekibukken/kyushu/fukuoka/dim2001/3822779/show.html"},
+  {"area":"kita","rank":2,"score":16.58,"name":"宗像市一棟アパート","type":"1棟アパート","price":3800,"yield":13.98,"station":"教育大前駅","walk":5,"address":"宗像市石丸1丁目","built":"1990/04（築37年）","listed":"2026/11/09","down":false,"reason":"利回り高め・駅近・新しめの掲載","id":"3792444","url":"https://www.rakumachi.jp/syuuekibukken/kyushu/fukuoka/dim1002/3792444/show.html"},
+  {"area":"kita","rank":3,"score":15.96,"name":"人気の折尾エリア オーナーチェンジ 賃貸中","type":"区分マンション","price":250,"yield":15.36,"station":"折尾駅","walk":9,"address":"北九州市八幡西区折尾三丁目","built":"1992/03（築35年）","listed":"2026/01/19","down":false,"reason":"利回り高め","id":"3520602","url":"https://www.rakumachi.jp/syuuekibukken/kyushu/fukuoka/dim2001/3520602/show.html"},
+  {"area":"kita","rank":4,"score":15.91,"name":"宗像市栄町 1棟マンション","type":"1棟マンション","price":4780,"yield":13.01,"station":"赤間駅","walk":3,"address":"宗像市栄町","built":"1985/01（築42年）","listed":"2026/10/06","down":false,"reason":"駅近・1棟","id":"3760093","url":"https://www.rakumachi.jp/syuuekibukken/kyushu/fukuoka/dim1001/3760093/show.html"},
+  {"area":"kita","rank":5,"score":15.88,"name":"グリーンコーポ赤間","type":"1棟マンション","price":5300,"yield":15.48,"station":"教育大前駅","walk":10,"address":"宗像市石丸2丁目","built":"1989/03（築38年）","listed":"2026/08/22","down":false,"reason":"利回り高め・1棟","id":"3717466","url":"https://www.rakumachi.jp/syuuekibukken/kyushu/fukuoka/dim1001/3717466/show.html"},
+  {"area":"kita","rank":6,"score":15.86,"name":"梅ノ木マンション","type":"区分マンション","price":270,"yield":14.66,"station":"門司駅","walk":6,"address":"北九州市門司区梅ノ木町3-9","built":"1973/10（築54年）","listed":"2026/11/04","down":false,"reason":"利回り高め・新しめの掲載","id":"3787744","url":"https://www.rakumachi.jp/syuuekibukken/kyushu/fukuoka/dim2001/3787744/show.html"},
+  {"area":"kita","rank":7,"score":13.99,"name":"ゼフィール教育大前","type":"1棟マンション","price":11000,"yield":10.79,"station":"教育大前駅","walk":4,"address":"宗像市陵厳寺4丁目","built":"1987/02（築40年）","listed":"2026/09/14","down":true,"reason":"駅近・値下げ表示・1棟","id":"3739498","url":"https://www.rakumachi.jp/syuuekibukken/kyushu/fukuoka/dim1001/3739498/show.html"},
+  {"area":"kita","rank":8,"score":13.64,"name":"コーポ森山","type":"1棟マンション","price":7500,"yield":13.64,"station":"八幡駅","walk":5,"address":"北九州市八幡東区西本町4丁目","built":"1980/01（築47年）","listed":"2023/10/03","down":false,"reason":"駅近・1棟","id":"2869122","url":"https://www.rakumachi.jp/syuuekibukken/kyushu/fukuoka/dim1001/2869122/show.html"},
+  {"area":"kita","rank":9,"score":13.41,"name":"グリーンヒルズ枝光","type":"1棟マンション","price":6710,"yield":11.51,"station":"枝光駅","walk":8,"address":"北九州市八幡東区宮田町","built":"1991/03（築36年）","listed":"2026/04/03","down":true,"reason":"値下げ表示・1棟","id":"3584540","url":"https://www.rakumachi.jp/syuuekibukken/kyushu/fukuoka/dim1001/3584540/show.html"},
+  {"area":"kita","rank":10,"score":13.17,"name":"ブルールーフ","type":"1棟アパート","price":2500,"yield":10.27,"station":"教育大前駅","walk":3,"address":"宗像市赤間6丁目","built":"1986/02（築41年）","listed":"2026/11/12","down":false,"reason":"駅近・新しめの掲載・1棟","id":"3795995","url":"https://www.rakumachi.jp/syuuekibukken/kyushu/fukuoka/dim1002/3795995/show.html"},
+  {"area":"fuku","rank":1,"score":14.62,"name":"エスポワール井尻　1階","type":"区分マンション","price":350,"yield":13.02,"station":"笹原駅","walk":6,"address":"南区井尻3","built":"1988/02","listed":"2026/09/28","down":false,"reason":"利回り高め","id":"3752034","url":""},
+  {"area":"fuku","rank":2,"score":14.3,"name":"JR鹿児島本線 九産大前駅 徒歩6分 区分マンション・12％","type":"区分マンション","price":370,"yield":12.00,"station":"JR九産大前駅","walk":6,"address":"東区","built":"1996/03","listed":"2026/10/30（年は推定）","down":false,"reason":"利回り高め","id":"3783381","url":""},
+  {"area":"fuku","rank":3,"score":14.06,"name":"【売主】福岡再開発エリア◆12.96％◆区分マンション","type":"区分マンション","price":250,"yield":12.96,"station":"箱崎駅","walk":9,"address":"東区箱崎2","built":"1988/03","listed":"2026/11/19","down":false,"reason":"利回り高め・新しめの掲載","id":"3804089","url":""},
+  {"area":"fuku","rank":4,"score":12.63,"name":"エクセル和白","type":"1棟アパート","price":3090,"yield":9.63,"station":"JR福工大前駅","walk":7,"address":"東区和白東5","built":"1990/11","listed":"2026/11/04（年は推定）","down":true,"reason":"利回り高め・値下げ表示・新しめの掲載","id":"3795167","url":""},
+  {"area":"fuku","rank":5,"score":11.33,"name":"2棟一括×約120坪×駐車場有","type":"1棟アパート","price":4500,"yield":10.43,"station":"JR九産大前駅","walk":7,"address":"東区唐原","built":"1989/03","listed":"2026/06/19（年は推定）","down":false,"reason":"利回り高め・1棟","id":"3659340","url":""},
+  {"area":"fuku","rank":6,"score":10.93,"name":"パラシオ香椎","type":"1棟マンション","price":10700,"yield":7.43,"station":"JR香椎線香椎駅","walk":2,"address":"東区香椎駅東2","built":"1990/01","listed":"2026/10/26（年は推定）","down":false,"reason":"駅近・1棟","id":"2747173","url":""},
+  {"area":"fuku","rank":7,"score":10.77,"name":"西鉄・JRの駅までともに徒歩5分圏内！Wアクセス！","type":"1棟マンション","price":15700,"yield":8.17,"station":"JR大野城駅","walk":4,"address":"大野城市白木原1","built":"1988/07","listed":"2026/10/18（年は推定）","down":false,"reason":"駅近・1棟","id":"3447462","url":""},
+  {"area":"fuku","rank":8,"score":10.52,"name":"福間駅徒歩5分の１棟アパート","type":"1棟アパート","price":2990,"yield":9.02,"station":"JR福間駅","walk":5,"address":"福津市中央2","built":"1980/03","listed":"2026/01/06（年は推定）","down":false,"reason":"駅近・1棟","id":"3510050","url":""},
+  {"area":"fuku","rank":9,"score":10.21,"name":"ヴィラージュ香椎Ⅰ・Ⅱ","type":"1棟アパート","price":9500,"yield":8.11,"station":"JR香椎駅","walk":4,"address":"東区香椎駅東2","built":"1994/03","listed":"2026/06/25（年は推定）","down":false,"reason":"駅近・1棟","id":"3664518","url":""},
+  {"area":"fuku","rank":10,"score":9.65,"name":"サンハウス笹原","type":"1棟マンション","price":7500,"yield":7.05,"station":"JR笹原駅","walk":5,"address":"南区井尻3丁目","built":"1991/01","listed":"2026/12/10（年は推定）","down":false,"reason":"駅近・新しめの掲載・1棟","id":"3826401","url":""}
+ ]
+}
+</script>
+
+<script>
+// 楽待のおすすめ物件（2026-12-23）。データは上の DATA だけ。ここは画面のしくみ
+const D = JSON.parse(document.getElementById('DATA').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const areaName = id => (D.areas.find(a => a.id === id) || {}).name || id;
+const man = n => Number(n).toLocaleString('ja-JP') + '万円';
+const yen = s => s; // 中央値はデータの文字のまま出す
+const safeUrl = u => /^https:\/\/www\.rakumachi\.jp\//.test(u || '') ? u : '';
+
+$('sub').textContent = '基準日 ' + D.asOf + '　' + D.summary.scope;
+
+// ── タブ
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+function showTab(t) {
+  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  ['rec', 'sum', 'note'].forEach(x => $('tab-' + x).hidden = x !== t);
+  try { localStorage.setItem('rakumachi.tab', t); } catch (e) {}
+}
+
+// ── おすすめ
+let area = 'all';
+try { area = localStorage.getItem('rakumachi.area') || 'all'; } catch (e) {}
+const segs = D.areas.map(a => [a.id, a.name]).concat([['all', '全部']]);
+$('areaSeg').innerHTML = segs.map(([id, nm]) => `<button type="button" data-a="${id}">${esc(nm)}</button>`).join('');
+$('areaSeg').querySelectorAll('button').forEach(b => b.onclick = () => { area = b.dataset.a; try { localStorage.setItem('rakumachi.area', area); } catch (e) {} renderList(); });
+const types = [...new Set(D.properties.map(p => p.type))];
+$('type').innerHTML = '<option value="">すべて</option>' + types.map(t => `<option>${esc(t)}</option>`).join('');
+['type', 'sort'].forEach(id => $(id).onchange = renderList);
+$('q').oninput = renderList;
+
+function renderList() {
+  $('areaSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.a === area)));
+  const type = $('type').value, sort = $('sort').value, q = $('q').value.trim().toLowerCase();
+  let rows = D.properties.filter(p => (area === 'all' || p.area === area) && (!type || p.type === type)
+    && (!q || (p.name + ' ' + p.station).toLowerCase().includes(q)));
+  const cmp = {
+    score: (a, b) => b.score - a.score,
+    yield: (a, b) => b.yield - a.yield,
+    price: (a, b) => a.price - b.price,
+    walk: (a, b) => a.walk - b.walk || b.score - a.score
+  }[sort];
+  rows.sort(cmp);
+  $('count').textContent = rows.length + '件' + (area === 'all' ? '（北九州・福岡 各10件の候補から）' : '（' + areaName(area) + 'の上位10件の候補から）');
+  if (!rows.length) { $('list').innerHTML = '<div class="empty">条件に合う物件がありません</div>'; return; }
+  $('list').innerHTML = rows.map(p => {
+    const fk = p.area === 'fuku' ? ' fk' : '';
+    const url = safeUrl(p.url);
+    return `<article class="card">
+  <div class="rank${fk}"><div><small>${esc(areaName(p.area))}</small>${p.rank}位</div></div>
+  <div class="nm">${esc(p.name)}</div>
+  <div class="tags"><span class="tag area${fk}">${esc(areaName(p.area))}</span><span class="tag">${esc(p.type)}</span>${p.down ? '<span class="tag down">値下げ</span>' : ''}<span class="tag">スコア ${p.score}</span></div>
+  <div class="nums"><span>価格 <b>${man(p.price)}</b></span><span>利回り <b class="y">${p.yield.toFixed(2)}%</b></span></div>
+  <dl class="dl">
+   <dt>最寄り</dt><dd>${esc(p.station)} 徒歩${p.walk}分</dd>
+   <dt>所在地</dt><dd>${esc(p.address)}</dd>
+   <dt>築年</dt><dd>${esc(p.built)}</dd>
+   <dt>登録日</dt><dd>${esc(p.listed)}</dd>
+   <dt>値下げ</dt><dd>${p.down ? 'あり' : 'なし'}</dd>
+  </dl>
+  <div class="why">おすすめ理由：${esc(p.reason)}</div>
+  <div class="foot"><span>物件ID ${esc(p.id)}</span>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">楽待で見る ↗</a>` : '<span class="nolink">詳細URLなし（楽待で物件IDを検索）</span>'}</div>
+</article>`;
+  }).join('');
+}
+
+// ── 掲載動向まとめ
+function renderSum() {
+  const S = D.summary;
+  const areaBox = id => {
+    const a = S.areas[id], fk = id === 'fuku' ? ' fkb' : '';
+    const max = Math.max(...a.stations.map(s => s[1]));
+    return `<div class="box"><h2>${esc(areaName(id))}</h2>
+ <div class="kpis">
+  <div class="kpi"><span>検索件数</span><b>${a.search}</b><small>件</small></div>
+  <div class="kpi"><span>厳密対象</span><b>${a.strict}</b><small>件</small></div>
+  <div class="kpi"><span>価格 中央値</span><b>${esc(a.priceMedian)}</b></div>
+  <div class="kpi"><span>利回り 中央値</span><b>${esc(a.yieldMedian)}</b></div>
+  <div class="kpi"><span>値下げ表示</span><b>${a.priceDown}</b><small>件</small></div>
+ </div>
+ <div class="cols">
+  <div><h3>駅別（上位）</h3><table class="${fk}"><thead><tr><th>駅</th><th class="r">件数</th><th style="width:45%"></th></tr></thead><tbody>
+   ${a.stations.map(s => `<tr><td>${esc(s[0])}</td><td class="r">${s[1]}</td><td><div class="bar" style="width:${Math.round(s[1] / max * 100)}%"></div></td></tr>`).join('')}
+  </tbody></table></div>
+  <div><h3>登録の時期</h3><table><thead><tr><th>登録</th><th class="r">件数</th></tr></thead><tbody>
+   ${a.listed.map(s => `<tr><td>${esc(s[0])}</td><td class="r">${s[1]}</td></tr>`).join('')}
+  </tbody></table></div>
+ </div></div>`;
+  };
+  const T = S.trend;
+  $('tab-sum').innerHTML = `
+<div class="box"><h2>比べると</h2>
+ <table><thead><tr><th></th>${D.areas.map(a => `<th class="r">${esc(a.name)}</th>`).join('')}</tr></thead><tbody>
+  <tr><td>検索件数（${esc(D.asOf)}）</td>${D.areas.map(a => `<td class="r">${S.areas[a.id].search}件</td>`).join('')}</tr>
+  <tr><td>検索件数（${esc(T.date)}）</td>${D.areas.map(a => `<td class="r">${T[a.id]}件</td>`).join('')}</tr>
+  <tr><td>厳密対象</td>${D.areas.map(a => `<td class="r">${S.areas[a.id].strict}件</td>`).join('')}</tr>
+  <tr><td>価格 中央値</td>${D.areas.map(a => `<td class="r">${esc(S.areas[a.id].priceMedian)}</td>`).join('')}</tr>
+  <tr><td>利回り 中央値</td>${D.areas.map(a => `<td class="r">${esc(S.areas[a.id].yieldMedian)}</td>`).join('')}</tr>
+  <tr><td>値下げ表示</td>${D.areas.map(a => `<td class="r">${S.areas[a.id].priceDown}件</td>`).join('')}</tr>
+ </tbody></table>
+ <p class="small">${esc(T.date)} の検索件数は${esc(T.note)}。</p>
+ <h3>読み取り</h3><ul class="plain">${S.reading.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+</div>
+${D.areas.map(a => areaBox(a.id)).join('')}`;
+}
+
+// ── 注意点
+function renderNote() {
+  const S = D.summary;
+  $('tab-note').innerHTML = `
+<div class="box"><h2>注意点</h2><ul class="plain">${S.cautions.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>
+<div class="box"><h2>調べた条件</h2><ul class="plain">
+ <li>基準日：${esc(D.asOf)}</li>
+ <li>${esc(S.scope)}</li>
+ ${S.areaDefs.map(c => `<li>${esc(c)}</li>`).join('')}
+ <li>${esc(S.savedSearch)}</li>
+</ul></div>`;
+}
+
+renderList(); renderSum(); renderNote();
+let t0 = 'rec'; try { t0 = localStorage.getItem('rakumachi.tab') || 'rec'; } catch (e) {}
+showTab(['rec', 'sum', 'note'].includes(t0) ? t0 : 'rec');
+</script>
+</body>
+</html>

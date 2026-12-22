@@ -39,6 +39,7 @@ export const APPS = [
   { id: 'laborcost', name: '人件費', href: 'laborcost/' },
   { id: 'shinchoku', name: '業務確認表', href: 'shinchoku/' },
   { id: 'kariire', name: '借入金ダッシュボード', href: 'Kariire/' },
+  { id: 'rakumachi', name: '楽待おすすめ物件', href: 'rakumachi/' },
   { id: 'artifacts', name: 'アーティファクト一覧', href: 'artifacts/' },
   { id: 'files', name: 'ファイル一覧', href: 'files/' }
 ];
