@@ -112,7 +112,7 @@ details[open] summary{margin-bottom:10px}
 </style>
 </head>
 <body>
-<header><div class="in"><h1>報告まとめ</h1><a href="../">← 総合管理画面</a><span class="sp"></span><span class="who" id="who"></span><button type="button" id="logout" hidden>ログアウト</button></div></header>
+<header><div class="in"><h1>報告まとめ</h1><a href="../" id="toPortal" hidden>← 総合管理画面</a><span class="sp"></span><span class="who" id="who"></span><button type="button" id="logout" hidden>ログアウト</button></div></header>
 <main>
  <section class="box gate" id="gate" hidden>
   <h2>ログイン</h2>
@@ -171,6 +171,7 @@ onAuthStateChanged(auth, async u => {
   const viaPortal = !pageOwner && P.kind !== 'none' && P.ok;
   const ok = pageOwner || viaPortal;
   $('gate').hidden = ok; $('app').hidden = !ok; $('logout').hidden = !pageOwner;
+  $('toPortal').hidden = !(ok && (pageOwner || P.kind === 'owner'));
   $('who').textContent = ok ? (pageOwner || P.kind === 'owner' ? 'オーナー' : P.name + ' さん' + (LIMITED ? '（担当店舗）' : '')) : '';
   if (P.kind === 'person' && !P.ok) $('gateMsg').textContent = 'このアプリを使う権限がありません。オーナーに確認してください。';
   if (u && !pageOwner) { await signOut(auth); return; }

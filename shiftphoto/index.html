@@ -87,7 +87,7 @@ h2{margin:0 0 10px;font-size:18px}
 </style>
 </head>
 <body>
-<header><div class="in"><h1>シフト表の写真</h1><a href="../">← 総合管理画面</a><span class="sp"></span><span class="who" id="who"></span><button type="button" id="logout" hidden>ログアウト</button></div></header>
+<header><div class="in"><h1>シフト表の写真</h1><a href="../" id="toPortal" hidden>← 総合管理画面</a><span class="sp"></span><span class="who" id="who"></span><button type="button" id="logout" hidden>ログアウト</button></div></header>
 <main>
  <section class="box gate" id="gate" hidden>
   <h2>ログイン</h2>
@@ -221,7 +221,7 @@ onAuthStateChanged(auth, async u => {
   const ok = (pageOk || viaPortal) && !blocked;
   isOwner = pageOwner || (viaPortal && P.kind === 'owner');
   db = viaPortal ? P.db : pageDb;
-  $('gate').hidden = !!ok; $('app').hidden = !ok; $('logout').hidden = !(ok && pageOk); $('upBox').hidden = !isOwner;
+  $('gate').hidden = !!ok; $('app').hidden = !ok; $('logout').hidden = !(ok && pageOk); $('upBox').hidden = !isOwner; $('toPortal').hidden = !isOwner;
   $('who').textContent = ok ? (isOwner ? 'オーナー' : P.kind === 'person' ? P.name + ' さん' + (LIMITED ? '（担当店舗）' : '') : '見るだけ') : '';
   if (blocked) { say($('gateMsg'), 'このアプリを使う権限がありません。オーナーに確認してください。', true); return; }
   if (u && !pageOk) { await signOut(auth); return; }

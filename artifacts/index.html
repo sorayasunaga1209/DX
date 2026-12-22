@@ -24,7 +24,7 @@ a.card:hover,a.card:focus-visible{border-color:#2b5ce6;outline:none;box-shadow:0
 </style>
 </head>
 <body>
-<header><div><a href="../">← 総合管理画面</a><h1>アーティファクト一覧</h1></div></header>
+<header><div><a href="../" id="toPortal" hidden>← 総合管理画面</a><h1>アーティファクト一覧</h1></div></header>
 <main>
  <h2>アプリ</h2>
  <div class="grid">
@@ -33,5 +33,10 @@ a.card:hover,a.card:focus-visible{border-color:#2b5ce6;outline:none;box-shadow:0
  </div>
  <p class="note">claude.ai で作ったものです。開くには claude.ai へのログインが必要で、作った本人のアカウントでしか開けません。</p>
 </main>
+<script type="module">
+// 総合管理画面に戻るリンクはオーナーだけ（2026-12-22）
+import { portalPerm } from "../perm/mystores.js";
+portalPerm('artifacts').then(P => { if (P.kind === 'owner') document.getElementById('toPortal').hidden = false; }).catch(() => {});
+</script>
 </body>
 </html>
