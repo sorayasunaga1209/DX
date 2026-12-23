@@ -30,6 +30,6 @@ export async function portalPerm(appId) {
       ok = has('public') || (!!pp.role && has(pp.role));
     }
     const stores = Array.isArray(pp.stores) && pp.stores.length && !pp.stores.includes('all') ? pp.stores.slice() : null;
-    return { kind: 'person', name, ok, stores, db };
+    return { kind: 'person', name, ok, stores, db, role: pp.role || '' };   // role：役割id（2026-12-23 イベント記録の売上表で使う）
   } catch (e) { return { kind: 'none', ok: false, stores: null, db }; }
 }
