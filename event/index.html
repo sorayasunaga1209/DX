@@ -64,6 +64,32 @@ h2{margin:0 0 10px;font-size:18px}
 .ev .th{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .ev .th img{width:120px;height:90px;object-fit:cover;border-radius:6px;background:#f2f4f7;cursor:zoom-in;border:1px solid #d6dbe3}
 .empty{color:#98a2b3;font-size:14px}
+/* 一覧 → 押すと詳細（2026-12-23） */
+details.ev{padding:0}
+details.ev>summary{list-style:none;cursor:pointer;padding:14px 0;display:block}
+details.ev>summary::-webkit-details-marker{display:none}
+details.ev:first-child>summary{padding-top:0}
+details.ev .gist{font-size:14px;color:#475467;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.ev .tot{font-size:14px;font-weight:700;color:#1d2330;margin-top:2px}
+details.ev .more{font-size:13px;color:#2b5ce6;margin-left:auto}
+details.ev .more::after{content:'詳しく ▼'}
+details.ev[open] .more::after{content:'閉じる ▲'}
+details.ev .body{padding:0 0 16px}
+details.ev .acts{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px}
+.sales{width:100%;border-collapse:collapse;margin-top:4px;font-size:15px;font-variant-numeric:tabular-nums}
+.sales th,.sales td{padding:8px 6px;border-bottom:1px solid #eef1f5;text-align:right;white-space:nowrap}
+.sales th:first-child,.sales td:first-child{text-align:left;white-space:normal;word-break:break-word}
+.sales thead th{font-size:12px;color:#667085;font-weight:700;background:#f6f7f9}
+.sales td.pn small{display:block;font-size:11px;color:#b45309}
+.sales tfoot td{border-top:2px solid #1d2330;border-bottom:none;font-weight:800;font-size:18px;background:#fff7e6}
+.sales tfoot td.am{font-size:22px;color:#b45309}
+.total-big{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 4px}
+.total-big div{flex:1 1 130px;background:#fff7e6;border:1px solid #f5d49a;border-radius:10px;padding:8px 12px}
+.total-big span{display:block;font-size:12px;color:#92400e;font-weight:700}
+.total-big b{font-size:26px;font-variant-numeric:tabular-nums}
+.memo{margin:4px 0 0;padding-left:1.2em;font-size:14px;color:#344054}
+.memo li{margin:2px 0}
+@media (max-width:480px){.sales{font-size:14px}.sales th,.sales td{padding:7px 4px}.sales tfoot td{font-size:16px}.sales tfoot td.am{font-size:19px}}
 .zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9;overflow:auto;display:flex;align-items:flex-start;justify-content:center}
 .zoom img{max-width:none;width:100%;max-width:2000px}
 .zoom.fit img{width:auto;max-width:100%;max-height:100vh;margin:auto}
@@ -104,6 +130,8 @@ h2{margin:0 0 10px;font-size:18px}
    <label>イベント名<span class="req">必須</span><input type="text" id="fTitle" maxlength="60" placeholder="例：恵方巻 予約受付"></label>
    <label>内容（やったこと）<textarea id="fBody" maxlength="2000" placeholder="例：レジ前に予約チラシ、声かけ。のぼり2本"></textarea></label>
    <label>結果（売上・数・気づき）<textarea id="fResult" maxlength="1000" placeholder="例：予約 85本（去年 70本）。夕方の声かけが効いた"></textarea></label>
+   <label>売上の表（1行に「商品／個数／単価／金額」。金額を空けると 個数×単価。単価に「600円換算」のように書いてもよい）<textarea id="fSales" maxlength="4000" placeholder="例：ファミチキ／120／250／30000"></textarea></label>
+   <label>補足メモ（1行に1つ）<textarea id="fMemo" maxlength="2000" placeholder="例：途中集金 12:15"></textarea></label>
    <label>写真（4枚まで。大きい写真は自動で小さくします）</label>
    <div class="pics" id="fPics"></div>
    <div class="row"><input type="file" id="fFile" accept="image/*" multiple hidden><button type="button" class="btn sub" id="fPick">写真をえらぶ</button></div>
@@ -124,6 +152,7 @@ h2{margin:0 0 10px;font-size:18px}
 // イベント記録（2026-12-19）：お店の催し・販促を、日付・店舗・名前・内容・結果・写真で残す
 // 保存：Firestore eventRecords/{id}（文と小さい写真 thumbs[]・photoIds[]）と eventPhotos/{写真id}（大きい写真）
 // 書く・直す・消す：オーナー(admin@)だけ。見る：オーナーと合言葉(apps@)
+// 売上の表・補足メモ（2026-12-23）：eventSales/{id} に分けて、オーナーと担当の指導員・店長だけ（canSales）
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs, writeBatch, serverTimestamp }
@@ -200,7 +229,27 @@ async function load() {
     events = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => e.date && (!LIMITED || e.store === 'all' || P.stores.includes(e.store)))
       .sort((a, b) => b.date.localeCompare(a.date) || (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0));
   } catch (e) { events = []; alert('記録を読めませんでした：' + e.code); }
+  // 売上の表・補足メモは eventSales に分けてある。見られる人の分だけ読む（合言葉の人は読みに行かない。2026-12-23）
+  try {
+    if (isOwner) {
+      const ss = await getDocs(collection(db, 'eventSales')), m = {};
+      ss.docs.forEach(d => { m[d.id] = d.data(); });
+      events.forEach(e => { const s = m[e.id]; if (s) { e.sales = s.sales || []; e.memo = s.memo || ''; } });
+    } else {
+      await Promise.all(events.filter(canSales).map(async e => {
+        const s = await getDoc(doc(db, 'eventSales', e.id));
+        if (s.exists()) { e.sales = s.data().sales || []; e.memo = s.data().memo || ''; }
+      }));
+    }
+  } catch (e) { /* 読めなければ売上の表は出さない */ }
   renderFilters(); renderList();
+}
+// 売上の表を見られる人：オーナー／総合管理画面でログインした指導員(sv)・店長(mgr)で、その記録の店を担当している人（2026-12-23 ユーザー決定）
+const SALES_ROLES = ['sv', 'mgr'];
+function canSales(e) {
+  if (isOwner) return true;
+  if (!(P.kind === 'person' && P.ok && SALES_ROLES.includes(P.role || ''))) return false;
+  return !P.stores || e.store === 'all' || P.stores.includes(e.store);
 }
 function renderFilters() {
   const ms = new Set([ymd(new Date()).slice(0, 7)]);
@@ -223,29 +272,89 @@ function renderList() {
   const rows = events.filter(e => (!curMonth || inMonth(e, curMonth)) && (!curStore || e.store === curStore || (curStore !== 'all' && e.store === 'all')));
   $('listTitle').textContent = `${curMonth ? monthText(curMonth) : 'すべての月'}・${curStore ? NAME[curStore] === '全店舗' ? '全店舗の催し' : NAME[curStore] : 'すべての店舗'}（${rows.length}件）`;
   if (!rows.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'この条件の記録はまだありません。'; list.appendChild(p); return; }
+  // 一覧は 日付・店舗・イベント名・概要・合計 だけ。押すと詳細（2026-12-23）
   rows.forEach(e => {
-    const it = document.createElement('article'); it.className = 'ev';
+    const it = document.createElement('details'); it.className = 'ev';
+    const sm = document.createElement('summary');
     const top = document.createElement('div'); top.className = 'top';
     const dt = document.createElement('span'); dt.className = 'dt'; dt.textContent = rangeText(e);
     const st = document.createElement('span'); st.className = 'st'; st.textContent = NAME[e.store] || e.store;
-    const sp = document.createElement('span'); sp.className = 'sp';
-    top.append(dt, st, sp);
+    const mo = document.createElement('span'); mo.className = 'more';
+    top.append(dt, st, mo);
+    const h = document.createElement('h3'); h.textContent = e.title || '（名前なし）';
+    sm.append(top, h);
+    const gist = (e.body || e.result || '').split('\n')[0];
+    if (gist) { const g = document.createElement('div'); g.className = 'gist'; g.textContent = gist; sm.appendChild(g); }
+    const S = salesSum(e.sales);
+    if (S) { const t = document.createElement('div'); t.className = 'tot'; t.textContent = `合計 ${yen(S.qty)}個・${yen(S.amount)}円`; sm.appendChild(t); }
+    it.appendChild(sm);
+    const bd = document.createElement('div'); bd.className = 'body';
     if (isOwner) {
+      const ac = document.createElement('div'); ac.className = 'acts';
       const ed = document.createElement('button'); ed.type = 'button'; ed.className = 'btn edit'; ed.textContent = '直す'; ed.onclick = () => openForm(e);
       const dl = document.createElement('button'); dl.type = 'button'; dl.className = 'btn del'; dl.textContent = '消す'; dl.onclick = () => removeEvent(e);
-      top.append(ed, dl);
+      ac.append(ed, dl); bd.appendChild(ac);
     }
-    const h = document.createElement('h3'); h.textContent = e.title || '（名前なし）';
-    it.append(top, h);
-    if (e.body) { const l = document.createElement('div'); l.className = 'lb'; l.textContent = '内容'; const t = document.createElement('div'); t.className = 'tx'; t.textContent = e.body; it.append(l, t); }
-    if (e.result) { const l = document.createElement('div'); l.className = 'lb'; l.textContent = '結果'; const t = document.createElement('div'); t.className = 'tx'; t.textContent = e.result; it.append(l, t); }
+    if (e.body) { const l = document.createElement('div'); l.className = 'lb'; l.textContent = '内容'; const t = document.createElement('div'); t.className = 'tx'; t.textContent = e.body; bd.append(l, t); }
+    if (S) bd.appendChild(salesTable(e.sales, S));
+    if (e.result) { const l = document.createElement('div'); l.className = 'lb'; l.textContent = '結果'; const t = document.createElement('div'); t.className = 'tx'; t.textContent = e.result; bd.append(l, t); }
+    const memo = (e.memo || '').split('\n').map(s => s.trim()).filter(Boolean);
+    if (memo.length) {
+      const l = document.createElement('div'); l.className = 'lb'; l.textContent = '補足メモ';
+      const ul = document.createElement('ul'); ul.className = 'memo';
+      memo.forEach(s => { const li = document.createElement('li'); li.textContent = s.replace(/^[・\-]\s*/, ''); ul.appendChild(li); });
+      bd.append(l, ul);
+    }
     if (e.thumbs && e.thumbs.length) {
       const th = document.createElement('div'); th.className = 'th';
       e.thumbs.forEach((src, i) => { const im = document.createElement('img'); im.src = src; im.alt = (e.title || '') + ' 写真' + (i + 1); im.onclick = () => zoomPhoto(src, (e.photoIds || [])[i]); th.appendChild(im); });
-      it.appendChild(th);
+      bd.appendChild(th);
     }
+    it.appendChild(bd);
     list.appendChild(it);
   });
+}
+
+// ---- 売上の表（eventRecords の sales：[{name, qty, price, amount, priceText}]） ----
+const yen = n => Number(n || 0).toLocaleString('ja-JP');
+function salesSum(sales) {
+  if (!Array.isArray(sales) || !sales.length) return null;
+  return { qty: sales.reduce((a, r) => a + (+r.qty || 0), 0), amount: sales.reduce((a, r) => a + (+r.amount || 0), 0) };
+}
+function salesTable(sales, S) {
+  const wrap = document.createElement('div');
+  const l = document.createElement('div'); l.className = 'lb'; l.textContent = '売上の表（個数の多い順）'; wrap.appendChild(l);
+  const big = document.createElement('div'); big.className = 'total-big';
+  big.innerHTML = '<div><span>合計の個数</span><b></b></div><div><span>合計の金額</span><b></b></div>';
+  big.querySelectorAll('b')[0].textContent = yen(S.qty) + '個'; big.querySelectorAll('b')[1].textContent = yen(S.amount) + '円';
+  wrap.appendChild(big);
+  const tb = document.createElement('table'); tb.className = 'sales';
+  tb.innerHTML = '<thead><tr><th>商品</th><th>個数</th><th>単価</th><th>金額</th></tr></thead><tbody></tbody><tfoot><tr><td>合計</td><td></td><td></td><td class="am"></td></tr></tfoot>';
+  const body = tb.querySelector('tbody');
+  [...sales].sort((a, b) => (+b.qty || 0) - (+a.qty || 0)).forEach(r => {
+    const tr = document.createElement('tr');
+    const c = [r.name || '', yen(r.qty), yen(r.price) + '円', yen(r.amount) + '円'].map(s => { const td = document.createElement('td'); td.textContent = s; return td; });
+    if (r.priceText && r.priceText !== String(r.price)) { c[2].className = 'pn'; const sm = document.createElement('small'); sm.textContent = r.priceText; c[2].appendChild(sm); }
+    c.forEach(td => tr.appendChild(td)); body.appendChild(tr);
+  });
+  const ft = tb.querySelectorAll('tfoot td'); ft[1].textContent = yen(S.qty) + '個'; ft[3].textContent = yen(S.amount) + '円';
+  wrap.appendChild(tb);
+  return wrap;
+}
+// 入力欄の文 ⇔ sales
+function salesToText(sales) { return (sales || []).map(r => [r.name, r.qty, r.priceText || r.price, r.amount].join('／')).join('\n'); }
+function parseSales(text) {
+  const out = [], bad = [];
+  text.split('\n').map(s => s.trim()).filter(Boolean).forEach((line, i) => {
+    const f = line.split(/[／\/\t]/).map(s => s.trim());
+    const num = s => { const m = String(s || '').replace(/[,，]/g, '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).match(/\d+/); return m ? +m[0] : NaN; };
+    const qty = num(f[1]), price = num(f[2]); let amount = num(f[3]);
+    if (!f[0] || isNaN(qty) || isNaN(price)) { bad.push(i + 1); return; }
+    if (isNaN(amount)) amount = qty * price;
+    const pt = (f[2] || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[,，\s]/g, '').replace(/円$/, '');
+    out.push({ name: f[0], qty, price, amount, priceText: /^\d+$/.test(pt) ? '' : f[2] });
+  });
+  return { sales: out, bad };
 }
 
 // ---- 拡大（大きい写真は押したときに読む） ----
@@ -279,6 +388,7 @@ function openForm(e) {
   $('fDate').value = e ? e.date : ymd(new Date()); $('fEnd').value = e ? (e.end || '') : '';
   $('fStore').value = e ? e.store : (curStore || 'all');
   $('fTitle').value = e ? e.title || '' : ''; $('fBody').value = e ? e.body || '' : ''; $('fResult').value = e ? e.result || '' : '';
+  $('fSales').value = e ? salesToText(e.sales) : ''; $('fMemo').value = e ? e.memo || '' : '';
   // pics：{thumb, pid}（今ある写真）か {thumb, big}（新しく足す写真）
   pics = e ? (e.thumbs || []).map((t, i) => ({ thumb: t, pid: (e.photoIds || [])[i] })) : [];
   renderPics(); say($('fMsg'), ''); $('form').hidden = false; $('form').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -311,6 +421,8 @@ $('fSave').onclick = async () => {
   if (!date) { say($('fMsg'), 'はじまりの日を入れてください', true); return; }
   if (end && end < date) { say($('fMsg'), '終わりの日が、はじまりの日より前になっています', true); return; }
   if (!title) { say($('fMsg'), 'イベント名を入れてください', true); return; }
+  const SP = parseSales($('fSales').value);
+  if (SP.bad.length) { say($('fMsg'), `売上の表の ${SP.bad.join('・')} 行目が読めません（商品／個数／単価／金額 の形で）`, true); return; }
   $('fSave').disabled = true; say($('fMsg'), '保存しています…');
   try {
     const id = editing ? editing.id : doc(collection(db, 'eventRecords')).id, b = writeBatch(db);
@@ -326,6 +438,10 @@ $('fSave').onclick = async () => {
       thumbs, photoIds, by: auth.currentUser.email, updatedAt: serverTimestamp() };
     data.at = editing && editing.at ? editing.at : serverTimestamp();
     b.set(doc(db, 'eventRecords', id), data);
+    // 売上の表・補足メモは eventSales に分けて保存（見られる人を絞るため）
+    const memo = $('fMemo').value.trim();
+    if (SP.sales.length || memo) b.set(doc(db, 'eventSales', id), { event: id, store, sales: SP.sales, memo, updatedAt: serverTimestamp() });
+    else if (editing) b.delete(doc(db, 'eventSales', id));
     await b.commit();
     $('form').hidden = true; editing = null;
     curMonth = date.slice(0, 7); await load();
@@ -350,6 +466,7 @@ async function removeEvent(e) {
   try {
     const b = writeBatch(db);
     (e.photoIds || []).forEach(pid => b.delete(doc(db, 'eventPhotos', pid)));
+    b.delete(doc(db, 'eventSales', e.id));
     b.delete(doc(db, 'eventRecords', e.id)); await b.commit();
     if (editing && editing.id === e.id) { $('form').hidden = true; editing = null; }
     await load();
