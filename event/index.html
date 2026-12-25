@@ -100,32 +100,27 @@ details.ev .acts{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px
 .dlg h3{margin:0 0 8px;font-size:18px}
 .dlg p{margin:0 0 6px;font-size:15px;color:#344054;word-break:break-all}
 .dlg .row{justify-content:flex-end;margin-top:14px}
-/* イベントの一覧とイベントの画面（2026-12-25） */
-.evbtn{display:flex;width:100%;align-items:center;gap:10px;text-align:left;border:1px solid #d6dbe3;background:#fff;border-radius:12px;padding:16px;margin-top:10px;font:inherit;color:inherit;cursor:pointer;min-height:76px}
-.evbtn:hover{border-color:#2b5ce6}.evbtn .l{flex:1;min-width:0}.evbtn b{display:block;font-size:19px;word-break:break-word}.evbtn small{display:block;font-size:14px;color:#667085;margin-top:2px}.evbtn i{font-style:normal;font-size:24px;color:#98a2b3}
-.back{border:0;background:none;color:#2b5ce6;font:inherit;font-weight:700;padding:8px 0;min-height:44px;cursor:pointer}
-.ehead h2{font-size:23px;margin:2px 0}.ehead p{margin:0;font-size:14px;color:#667085}
-.etabs{display:flex;gap:4px;margin:14px 0 18px;border-bottom:2px solid #d6dbe3}
-.etabs button{flex:1;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:#667085;padding:11px 2px;min-height:46px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
-.etabs button.on{color:#1d2330;border-color:#2b5ce6}
-.ev.epage{border:0;padding:0}.epage .th img{width:calc(50% - 4px);max-width:260px;height:auto;aspect-ratio:4/3}.epage .lb{font-weight:700;font-size:14px;color:#1d2330;margin:18px 0 4px}.epage .tx{font-size:16px;line-height:1.7}.epage .lb:first-child{margin-top:0}
-.dayb{border:1px solid #d6dbe3;border-radius:10px;margin-top:8px;overflow:hidden}
-.dayb>summary,.ln>summary{list-style:none;cursor:pointer}.dayb>summary::-webkit-details-marker,.ln>summary::-webkit-details-marker{display:none}
-.dayb>summary{display:flex;align-items:center;gap:10px;padding:13px 14px;font-size:16px}
-.dayb>summary b{white-space:nowrap}.dayb>summary span{flex:1;min-width:0;font-size:14px;color:#667085;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dayb>summary em{font-style:normal;font-size:13px;color:#667085;white-space:nowrap}.dayb>summary::after,.ln>summary::after{content:'›';color:#98a2b3;font-size:20px;line-height:1;transform:rotate(90deg)}
-.dayb[open]>summary{background:#f6f7f9}.dayb[open]>summary::after,.ln[open]>summary::after{transform:rotate(-90deg)}.dayb[open]>summary span{visibility:hidden}
-.ln{border-top:1px solid #eef1f5}.ln>summary{display:flex;align-items:center;gap:10px;padding:11px 14px;min-height:46px}
-.ln>summary .tt{flex:1;min-width:0;font-size:15px;line-height:1.45;word-break:break-word}
-.ln .st{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap;background:#dcfce7;color:#166534}.ln .st.no{background:#fee4e2;color:#b42318}
-.ln .in2{padding:0 14px 14px}.ln .meta{font-size:13px;color:#667085}.ln .in2 .tx{font-size:15px}
-.ln .chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.ln .chips span{font-size:13px;border-radius:6px;padding:3px 8px;background:#fee4e2;color:#b42318}
-.nt2{margin:6px 0 0;padding:0;list-style:none;font-size:14px}.nt2 li{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #eef1f5}.nt2 b{flex:0 0 5em}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
-.impc{border:1px solid #f5d49a;border-radius:10px;padding:12px 14px;margin-top:8px}.impc small{display:block;color:#667085;font-size:13px}.impc div{white-space:pre-wrap;word-break:break-word;font-size:16px;margin-top:2px}.impc.old{border-color:#b9c8f5}
-/* 店ごとの記録（2026-12-25） */
-.kids{margin-top:10px}.kids h4{margin:0 0 6px;font-size:16px}
-.kids details.ev{border:1px solid #d6dbe3;border-radius:10px;padding:0 12px;margin-top:8px}.kids details.ev>summary{padding:12px 0!important}
+/* 1ページの表（2026-12-25） */
+main{max-width:1240px}header .in{max-width:1240px}
+.sec{margin:22px 0 6px;font-size:16px;font-weight:700}.sec small{font-weight:400;font-size:13px;color:#667085;margin-left:8px}
+.xw{overflow-x:auto;border:1px solid #9aa4b2}
+.xl{border-collapse:separate;border-spacing:0;font-size:14px;width:100%;background:#fff;font-variant-numeric:tabular-nums}
+.xl th,.xl td{border-right:1px solid #c9d0db;border-bottom:1px solid #c9d0db;padding:6px 7px;text-align:left;vertical-align:middle;line-height:1.4}
+.xl tr>*:last-child{border-right:0}.xl tbody tr:last-child>*{border-bottom:0}
+.xl thead th{background:#e2efda;color:#1d2330;font-size:13px;position:sticky;top:0;z-index:2}
+.xl tbody th{background:#f6f7f9;font-weight:600}
+.xl .n{text-align:right;white-space:nowrap}.xl .w{white-space:pre-wrap;word-break:break-word}.xl .dd{white-space:nowrap;width:1%}
+.xl tr.sum>*{background:#fff2cc;font-weight:700}
+.xl.grid{table-layout:fixed}.xl.grid .i{width:148px;position:sticky;left:0;z-index:1}.xl.grid thead .i{z-index:3}.xl.grid .t{width:50px}
+.xl.grid thead .s{writing-mode:vertical-rl;text-align:left;height:84px;padding:6px 0;letter-spacing:.04em}
+.xl.grid td{text-align:center;padding:6px 1px;font-size:13px}.xl.grid td.o{color:#166534}.xl.grid td.x{background:#f8cbad;color:#9c0006;font-weight:700}
+.xl.grid .i small{display:block;font-weight:400;font-size:11px;color:#667085}
+.xl tr.ed{cursor:pointer}.xl tr.ed:hover>*{background:#eef4ff}
+.im{color:#b45309}.foot{margin:6px 0 0;font-size:13px;color:#475467;white-space:pre-wrap}
+@media (min-width:900px){.xl.grid .i{width:270px}.xl.grid thead .s{writing-mode:horizontal-tb;text-align:center;height:auto}}
+.ph{display:flex;gap:6px;margin-top:12px}.ph img{flex:1 1 0;min-width:0;max-width:200px;aspect-ratio:4/3;object-fit:cover;border-radius:6px;cursor:zoom-in}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#evSel{font-size:18px;font-weight:700;width:100%;padding:10px;border:1px solid #c9d0db;border-radius:8px;background:#fff;font-family:inherit}
 /* 時系列（2026-12-25） */
 .tl{margin-top:14px;border-top:2px solid #1d2330;padding-top:10px}
 .tl .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -165,11 +160,6 @@ details.ev .acts{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px
  </section>
 
  <div id="app" hidden>
-  <section class="box" id="fltBox">
-   <div class="flt"><button type="button" class="btn pri" id="newBtn" hidden>＋ 新しく記録する</button></div>
-   <div class="stores" id="stores"></div>
-  </section>
-
   <section class="box form" id="form" hidden>
    <h2 id="formTitle">新しく記録する</h2>
    <div class="two">
@@ -187,13 +177,14 @@ details.ev .acts{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px
    <label>写真（4枚まで。大きい写真は自動で小さくします）</label>
    <div class="pics" id="fPics"></div>
    <div class="row"><input type="file" id="fFile" accept="image/*" multiple hidden><button type="button" class="btn sub" id="fPick">写真をえらぶ</button></div>
-   <div class="row"><button type="button" class="btn pri" id="fSave">保存する</button><button type="button" class="btn sub" id="fCancel">やめる</button></div>
+   <div class="row"><button type="button" class="btn pri" id="fSave">保存する</button><button type="button" class="btn sub" id="fCancel">やめる</button><button type="button" class="btn del" id="fDel" hidden>この記録を消す</button></div>
    <div class="msg" id="fMsg"></div>
   </section>
 
   <section class="box">
-   <h2 id="listTitle">イベント</h2>
+   <select id="evSel" aria-label="イベントを選ぶ"></select>
    <div id="list"></div>
+   <div class="tools"><button type="button" class="mini" id="newBtn" hidden>＋ 新しいイベントを記録する</button></div>
   </section>
  </div>
 </main>
@@ -241,7 +232,7 @@ const P = await portalPerm('event');
 const LIMITED = P.kind === 'person' && !!P.stores;
 if (LIMITED) STORES.splice(0, STORES.length, ...STORES.filter(([id]) => P.stores.includes(id)));
 const $ = id => document.getElementById(id);
-let events = [], isOwner = false, curStore = '', curEvent = '', editing = null, pics = [];
+let events = [], isOwner = false, editing = null, pics = [];
 
 function say(el, s, bad) { el.textContent = s || ''; el.className = 'msg' + (bad ? ' bad' : ''); }
 const DOW = '日月火水木金土';
@@ -313,111 +304,25 @@ function canSales(e) {
 // 親のイベントがあるもの（店ごとの記録）は、そのイベントの中に出す。親が見えないときは一覧に出す
 function isTop(e) { return !e.parent || !events.some(x => x.id === e.parent); }
 function kidsOf(e) { return events.filter(x => x.parent === e.id && x.id !== e.id); }
-function hitStore(e) { return !curStore || e.store === curStore || (curStore !== 'all' && e.store === 'all'); }
 function renderFilters() {
-  const el = $('stores'); el.textContent = '';
-  [['', LIMITED ? '担当の店舗すべて' : 'すべての店舗'], ['all', '全店舗の催し'], ...STORES].forEach(([id, nm]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = nm; if (curStore === id) b.className = 'on';
-    b.onclick = () => { curStore = id; renderFilters(); renderList(); }; el.appendChild(b);
-  });
   const fs = $('fStore'); if (!fs.options.length) { fs.add(new Option('全店舗（全店でやる催し）', 'all')); STORES.forEach(([id, nm]) => fs.add(new Option(nm, id))); }
 }
-// 一覧はイベント名だけ → 押すとイベントの画面（#id。スマホの「戻る」でも一覧に戻れる）
-let tabOf = {};
+// 上でイベントを選ぶ → その下に1ページの表（2026-12-25 ユーザー「1ページの表で見れるようにして単純でいい」）
 function renderList() {
-  const list = $('list'), h = $('listTitle'); list.textContent = '';
-  curEvent = decodeURIComponent(location.hash.slice(1));
-  const now = events.find(e => e.id === curEvent && isTop(e));
-  $('fltBox').hidden = !!now; h.hidden = !!now;
-  if (now) { eventPage(now, list); return; }
-  const rows = events.filter(e => isTop(e) && (hitStore(e) || kidsOf(e).some(hitStore)));
-  h.textContent = 'イベント';
-  if (!rows.length) { list.appendChild(E('p', 'empty', 'この店舗の記録はまだありません。')); return; }
-  rows.forEach(e => {
-    const b = btn('evbtn', '', () => openEvent(e.id)), l = E('div', 'l');
-    l.append(E('b', '', e.title || '（名前なし）'), E('small', '', `${rangeText(e)}　${NAME[e.store] || e.store}`)); b.append(l, E('i', '', '›')); list.appendChild(b);
-  });
+  const list = $('list'), sel = $('evSel'), rows = events.filter(isTop); list.textContent = ''; sel.textContent = '';
+  const now = rows.find(e => e.id === decodeURIComponent(location.hash.slice(1))) || rows[0];
+  sel.hidden = !now; if (!now) { list.appendChild(E('p', 'empty', '記録はまだありません。')); return; }
+  rows.forEach(e => sel.add(new Option(e.title || '（名前なし）', e.id))); sel.value = now.id;
+  const box = E('div'); list.appendChild(box); renderTl(now, box);
+  if (canTimeline()) loadTl(now, box);
 }
-window.addEventListener('hashchange', () => { if (!$('app').hidden) { $('form').hidden = true; renderList(); window.scrollTo(0, 0); } });
-function eventPage(e, list) {
-  const box = E('div', 'ev epage'); box._tab = tabOf[e.id] || 'sum'; box._days = new Set(); box._rows = new Set();
-  const hd = E('div', 'ehead'); hd.append(btn('back', '‹ イベントの一覧', () => { location.hash = ''; }), E('h2', '', e.title || '（名前なし）'), E('p', '', `${rangeText(e)}　${NAME[e.store] || e.store}`));
-  list.append(hd, box); renderTl(e, box);
-  if (canTimeline()) loadTl(e, box);
-}
-// 一覧は 日付・店舗・イベント名・概要・合計 だけ。押すと詳細（2026-12-23）。isKid＝イベントの中の、店ごとの記録
-function eventCard(e, isKid) {
-    const it = document.createElement('details'); it.className = 'ev';
-    const sm = document.createElement('summary');
-    const top = document.createElement('div'); top.className = 'top';
-    const dt = document.createElement('span'); dt.className = 'dt'; dt.textContent = rangeText(e);
-    const st = document.createElement('span'); st.className = 'st'; st.textContent = NAME[e.store] || e.store;
-    const mo = document.createElement('span'); mo.className = 'more';
-    top.append(dt, st, mo);
-    const h = document.createElement('h3'); h.textContent = e.title || '（名前なし）';
-    sm.append(top, h);
-    const gist = (e.body || e.result || '').split('\n')[0];
-    if (gist) { const g = document.createElement('div'); g.className = 'gist'; g.textContent = gist; sm.appendChild(g); }
-    const S = salesSum(e.sales);
-    if (S) { const t = document.createElement('div'); t.className = 'tot'; t.textContent = `合計 ${yen(S.qty)}個・${yen(S.amount)}円`; sm.appendChild(t); }
-    it.appendChild(sm);
-    const bd = document.createElement('div'); bd.className = 'body';
-    if (isOwner) {
-      const ac = document.createElement('div'); ac.className = 'acts';
-      const ed = document.createElement('button'); ed.type = 'button'; ed.className = 'btn edit'; ed.textContent = '直す'; ed.onclick = () => openForm(e);
-      const dl = document.createElement('button'); dl.type = 'button'; dl.className = 'btn del'; dl.textContent = '消す'; dl.onclick = () => removeEvent(e);
-      ac.append(ed, dl); bd.appendChild(ac);
-    }
-    fillBody(e, bd);
-    it.dataset.id = e.id; it.appendChild(bd);
-    return it;
-}
-
-// 内容・売上・結果・メモ・写真
-function fillBody(e, bd) {
-    const S = salesSum(e.sales);
-    if (e.body) { const l = document.createElement('div'); l.className = 'lb'; l.textContent = '内容'; const t = document.createElement('div'); t.className = 'tx'; t.textContent = e.body; bd.append(l, t); }
-    if (S) bd.appendChild(salesTable(e.sales, S));
-    if (e.result) { const l = document.createElement('div'); l.className = 'lb'; l.textContent = '結果'; const t = document.createElement('div'); t.className = 'tx'; t.textContent = e.result; bd.append(l, t); }
-    const memo = (e.memo || '').split('\n').map(s => s.trim()).filter(Boolean);
-    if (memo.length) {
-      const l = document.createElement('div'); l.className = 'lb'; l.textContent = '補足メモ';
-      const ul = document.createElement('ul'); ul.className = 'memo';
-      memo.forEach(s => { const li = document.createElement('li'); li.textContent = s.replace(/^[・\-]\s*/, ''); ul.appendChild(li); });
-      bd.append(l, ul);
-    }
-    if (e.thumbs && e.thumbs.length) {
-      const th = document.createElement('div'); th.className = 'th';
-      e.thumbs.forEach((src, i) => { const im = document.createElement('img'); im.src = src; im.alt = (e.title || '') + ' 写真' + (i + 1); im.onclick = () => zoomPhoto(src, (e.photoIds || [])[i]); th.appendChild(im); });
-      bd.appendChild(th);
-    }
-}
-
+$('evSel').onchange = () => { location.hash = $('evSel').value; };
+window.addEventListener('hashchange', () => { if (!$('app').hidden) { $('form').hidden = true; renderList(); } });
 // ---- 売上の表（eventRecords の sales：[{name, qty, price, amount, priceText}]） ----
 const yen = n => Number(n || 0).toLocaleString('ja-JP');
 function salesSum(sales) {
   if (!Array.isArray(sales) || !sales.length) return null;
   return { qty: sales.reduce((a, r) => a + (+r.qty || 0), 0), amount: sales.reduce((a, r) => a + (+r.amount || 0), 0) };
-}
-function salesTable(sales, S) {
-  const wrap = document.createElement('div');
-  const l = document.createElement('div'); l.className = 'lb'; l.textContent = '売上の表（個数の多い順）'; wrap.appendChild(l);
-  const big = document.createElement('div'); big.className = 'total-big';
-  big.innerHTML = '<div><span>合計の個数</span><b></b></div><div><span>合計の金額</span><b></b></div>';
-  big.querySelectorAll('b')[0].textContent = yen(S.qty) + '個'; big.querySelectorAll('b')[1].textContent = yen(S.amount) + '円';
-  wrap.appendChild(big);
-  const tb = document.createElement('table'); tb.className = 'sales';
-  tb.innerHTML = '<thead><tr><th>商品</th><th>個数</th><th>単価</th><th>金額</th></tr></thead><tbody></tbody><tfoot><tr><td>合計</td><td></td><td></td><td class="am"></td></tr></tfoot>';
-  const body = tb.querySelector('tbody');
-  [...sales].sort((a, b) => (+b.qty || 0) - (+a.qty || 0)).forEach(r => {
-    const tr = document.createElement('tr');
-    const c = [r.name || '', yen(r.qty), yen(r.price) + '円', yen(r.amount) + '円'].map(s => { const td = document.createElement('td'); td.textContent = s; return td; });
-    if (r.priceText && r.priceText !== String(r.price)) { c[2].className = 'pn'; const sm = document.createElement('small'); sm.textContent = r.priceText; c[2].appendChild(sm); }
-    c.forEach(td => tr.appendChild(td)); body.appendChild(tr);
-  });
-  const ft = tb.querySelectorAll('tfoot td'); ft[1].textContent = yen(S.qty) + '個'; ft[3].textContent = yen(S.amount) + '円';
-  wrap.appendChild(tb);
-  return wrap;
 }
 // 入力欄の文 ⇔ sales
 function salesToText(sales) { return (sales || []).map(r => [r.name, r.qty, r.priceText || r.price, r.amount].join('／')).join('\n'); }
@@ -462,9 +367,10 @@ async function toJpeg(file, maxSide, limit) {
 }
 function openForm(e) {
   editing = e || null;
+  $('fDel').hidden = !(e && !isTop(e)); $('fDel').onclick = () => removeEvent(e);
   $('formTitle').textContent = e ? '記録を直す' : '新しく記録する';
   $('fDate').value = e ? e.date : ymd(new Date()); $('fEnd').value = e ? (e.end || '') : '';
-  $('fStore').value = e ? e.store : (curStore || 'all');
+  $('fStore').value = e ? e.store : 'all';
   const fp = $('fParent'); fp.textContent = ''; fp.add(new Option('新しいイベントとして出す', ''));
   if (!e || !kidsOf(e).length) events.filter(x => isTop(x) && !(e && x.id === e.id)).forEach(x => fp.add(new Option(`「${x.title}」の中に入れる`, x.id)));
   fp.value = e && !isTop(e) ? e.parent : '';
@@ -528,7 +434,7 @@ $('fSave').onclick = async () => {
     else if (editing) b.delete(doc(db, 'eventSales', id));
     await b.commit();
     $('form').hidden = true; editing = null;
-    curEvent = ''; curStore = ''; await load(); openEvent(data.parent || id);
+    await load(); openEvent(data.parent || id);
   } catch (e) { say($('fMsg'), '保存できませんでした（' + (e.code || e.message) + '）', true); }
   $('fSave').disabled = false;
 };
@@ -562,7 +468,6 @@ async function removeEvent(e) {
 const SHORT = { 'koku-jietai-tsuki':'築城','monorail-katano':'モノレール','kokura-katano4':'片四','kokura-tokuryoku5':'徳力','kikugaoka-ekimae':'企救丘','sangidai-dori':'産医大','yahata-rikimaru':'力丸','yahata-fujiwara':'藤原','yahata-tamachi':'田町','yahata-norimatu':'則松','ebistu-ekimae':'海老津','munakata-saburomaru':'三郎丸','munakata-zone':'ゾーン','munakata-togo5':'東郷','shingu-fukamachi':'深町' };
 const E = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
 const btn = (cls, text, fn) => { const x = E('button', cls, text); x.type = 'button'; x.onclick = fn; return x; };
-function impBox(title, text, old) { const d = E('div', 'imp' + (old ? ' old' : '')); d.append(E('strong', '', title), document.createTextNode(text)); return d; }
 // 見てよい店：null＝全部、[]＝何も出さない
 function myStores() {
   if (isOwner) return null;
@@ -577,62 +482,78 @@ async function loadTl(e, box) {
   catch (err) { box.textContent = '時系列を読めませんでした（' + (err.code || err.message) + '）'; }
 }
 function renderTl(e, box) {
-  const mine = myStores(), see = id => !mine || mine.includes(id), kids = kidsOf(e), T = e.tl && e.tl.filter(t => !t.store || t.store === 'all' || see(t.store));
-  const imps = (T || []).filter(t => t.improve || t.prevImprove);
-  const tabs = [['sum', 'まとめ']]; if (canTimeline()) tabs.push(['flow', '流れ']); if (kids.length) tabs.push(['shop', '店ごと']); if (isOwner || e.improve || e.prevImprove || imps.length) tabs.push(['imp', '改善']);
-  if (!tabs.some(x => x[0] === box._tab)) box._tab = 'sum';
+  const mine = myStores(), see = id => !mine || mine.includes(id), kids = kidsOf(e), wait = canTimeline() && !e.tl;
+  const T = (e.tl || []).filter(t => (!t.store || t.store === 'all' || see(t.store)) && !kids.some(k => (t.body || '').includes(`「${k.title}」`)));
+  const md = s => { const d = parseYmd(s); return `${d.getMonth() + 1}/${d.getDate()}(${DOW[d.getDay()]})`; };
+  const edit = (r, fn) => { if (!isOwner) return r; r.className += ' ed'; r.tabIndex = 0; r.onclick = fn; r.onkeydown = ev => { if (ev.key === 'Enter') fn(); }; return r; };
+  // 表を1つ作る。head・rows＝[[文, クラス]…]
+  const sheet = (title, note, head, rows, cls) => {
+    const h = E('div', 'sec', title); if (note) h.appendChild(E('small', '', note)); const w = E('div', 'xw'), tb = E('table', 'xl' + (cls ? ' ' + cls : '')), bd = E('tbody');
+    if (head) { const th = E('thead'), r = E('tr'); head.forEach(([x, c]) => r.appendChild(E('th', c || '', x))); th.appendChild(r); tb.appendChild(th); }
+    rows.forEach(r => bd.appendChild(r)); tb.appendChild(bd); w.appendChild(tb); box.append(h, w);
+  };
+  const line = (cells, cls) => { const r = E('tr', cls || ''); cells.forEach(([x, c, tag]) => r.appendChild(E(tag || 'td', c || '', x))); return r; };
+  const old = box.querySelector('.grid'), keep = old ? old.parentNode.scrollLeft : 0;
   box.textContent = '';
-  if (tabs.length > 1) { const tb = E('div', 'etabs'); tabs.forEach(([k, nm]) => tb.appendChild(btn(box._tab === k ? 'on' : '', nm, () => { box._tab = tabOf[e.id] = k; renderTl(e, box); }))); box.appendChild(tb); }
-  const tools = (...bs) => { const r = E('div', 'tools'); r.append(...bs); box.appendChild(r); };
-  if (box._tab === 'sum') {
-    fillBody(e, box);
-    if (isOwner) tools(btn('btn edit', '直す', () => openForm(e)), btn('btn del', '消す', () => removeEvent(e)));
-  } else if (box._tab === 'shop') {
-    kids.forEach(k => { const c = eventCard(k, true); if (kids.length === 1) c.open = true; const w = E('div', 'kids'); w.appendChild(c); box.appendChild(w); });
-  } else if (!T) { box.appendChild(E('p', 'empty', '読んでいます…'));
-  } else if (box._tab === 'imp') {
-    const card = (title, text, old, fn) => { const c = E('div', 'impc' + (old ? ' old' : '')); c.append(E('small', '', title), E('div', '', text)); if (fn && isOwner) { const r = E('div', 'row'); r.appendChild(btn('mini', '直す', fn)); c.appendChild(r); } box.appendChild(c); };
-    if (e.prevImprove || imps.some(t => t.prevImprove)) { box.appendChild(E('div', 'lb', '去年の改善メモ')); if (e.prevImprove) card('イベント全体', e.prevImprove, true); imps.filter(t => t.prevImprove).forEach(t => card(`${dtx(t.date)}　${t.title}`, t.prevImprove, true)); }
-    box.appendChild(E('div', 'lb', '来年への改善'));
-    if (e.improve) card('イベント全体', e.improve, false, () => openForm(e)); imps.filter(t => t.improve).forEach(t => card(`${dtx(t.date)}　${t.title}`, t.improve, false, () => openTl(e, t, box)));
-    if (!e.improve && !imps.some(t => t.improve)) box.appendChild(E('p', 'empty', 'まだ書かれていません。'));
-    if (isOwner) { box.appendChild(E('p', 'empty', '1件ごとの改善は「流れ」で行を押して書けます。')); tools(btn('btn pri', '来年の分を作る', () => copyNext(e))); }
-    const prev = e.from && events.find(x => x.id === e.from); if (prev) tools(btn('mini', '去年の記録を見る', () => openEvent(prev.id)));
-  } else {
-    if (!T.length) box.appendChild(E('p', 'empty', 'まだありません。'));
-    const days = [...new Set(T.map(t => t.date))];
-    days.forEach(d => {
-      const rows = T.filter(t => t.date === d), dd = parseYmd(d), D = E('details', 'dayb'), sm = E('summary');
-      sm.append(E('b', '', `${dd.getMonth() + 1}/${dd.getDate()}(${DOW[dd.getDay()]})`), E('span', '', rows.map(t => t.title).join('、')), E('em', '', rows.length + '件')); D.appendChild(sm);
-      D.open = box._days.has(d); D.addEventListener('toggle', () => { if (D.open) { box._days.add(d); if (rows.length === 1) D.querySelector('.ln').open = true; } else box._days.delete(d); });
-      rows.forEach(t => D.appendChild(tlRow(e, t, box, mine, see))); box.appendChild(D);
-    });
-    if (isOwner) tools(btn('mini', '＋ 足す', () => openTl(e, null, box)), btn('mini', '報告アプリから取り込む', ev => pullReports(e, box, ev.target)));
+
+  sheet('イベント', '', null, [['期間', `${rangeText(e)}　${NAME[e.store] || e.store}`], ['内容', e.body], ['結果', e.result], ['メモ', e.memo]].filter(x => x[1]).map(([k, v]) => line([[k, 'dd', 'th'], [v, 'w']])));
+
+  // 1. 横に店・縦に項目：○＝済、×＝まだ、数字
+  const G = T.filter(t => [...(t.done || []), ...(t.todo || []), ...Object.keys(t.numbers || {})].some(see));
+  if (G.length) {
+    const cols = Object.keys(SHORT).filter(id => see(id) && G.some(t => (t.done || []).includes(id) || (t.todo || []).includes(id) || id in (t.numbers || {})));
+    const one = G.every(t => t.date === G[0].date);
+    sheet('店ごとの報告', (one ? md(G[0].date) + ' の時点　' : '') + '○ 済　× まだ　空き 対象外', [['項目', 'i'], ['全体', 't'], ...cols.map(id => [SHORT[id], 's'])], G.map(t => {
+      const r = E('tr'), i = E('th', 'i', t.title), done = (t.done || []).filter(see), todo = (t.todo || []).filter(see), num = t.numbers || {}, isNum = Object.keys(num).some(see); if (!one) i.prepend(E('small', '', md(t.date))); r.appendChild(i);
+      r.appendChild(E('td', todo.length ? 'x' : 'o', isNum && !mine ? yen(cols.reduce((a, id) => a + (+num[id] || 0), 0)) : `${done.length}/${done.length + todo.length}`));
+      cols.forEach(id => r.appendChild(id in num ? E('td', '', yen(num[id])) : done.includes(id) ? E('td', 'o', '○') : todo.includes(id) ? E('td', 'x', '×') : E('td')));
+      return edit(r, () => openTl(e, t, box));
+    }), 'grid');
+    const g = box.querySelector('.grid'); g.style.minWidth = (198 + cols.length * 33) + 'px'; g.parentNode.scrollLeft = keep;
+    const foot = x => box.appendChild(E('p', 'foot', '※ ' + x));
+    G.forEach(t => { if (!mine && t.total && Object.keys(t.numbers || {}).length) foot(t.title + '：' + t.total); const ns = Object.entries(t.notes || {}).filter(([k, v]) => v && see(k)); if (ns.length && ns.length <= 2) foot(t.title + '：' + ns.map(([k, v]) => (SHORT[k] || k) + ' ' + v).join('、')); });
   }
-}
-// 流れの1行：ふだんはタイトルと「済／まだ○店」だけ。押すと中身
-function tlRow(e, t, box, mine, see) {
-  const it = E('details', 'ln'), sm = E('summary'), c = E('div', 'in2'), done = (t.done || []).filter(see), todo = (t.todo || []).filter(see);
-  sm.appendChild(E('div', 'tt', t.title));
-  if (todo.length) sm.appendChild(E('span', 'st no', mine && mine.length === 1 ? 'まだ' : `まだ${todo.length}店`)); else if (done.length) sm.appendChild(E('span', 'st', '済'));
-  it.append(sm, c); it.open = box._rows.has(t.id); it.addEventListener('toggle', () => it.open ? box._rows.add(t.id) : box._rows.delete(t.id));
-  const meta = [t.time, t.group, t.store && t.store !== 'all' ? SHORT[t.store] : '', done.length + todo.length && !(mine && mine.length === 1) ? `${done.length} / ${done.length + todo.length} 店が報告` : ''].filter(Boolean).join('　'); if (meta) c.appendChild(E('div', 'meta', meta));
-  if (t.body) c.appendChild(E('div', 'tx', t.body));
-  if (t.total && !mine) c.appendChild(E('div', 'tx', t.total));
-  if (todo.length) { const ch = E('div', 'chips'); todo.forEach(k => ch.appendChild(E('span', '', 'まだ：' + (SHORT[k] || k)))); c.appendChild(ch); }
-  const num = Object.entries(t.numbers || {}).filter(([k]) => see(k)).sort((a, b) => b[1] - a[1]), notes = Object.entries(t.notes || {}).filter(([k, v]) => v && see(k));
-  if (num.length) {
-    const tb = E('table', 'sales'), bd = E('tbody'), add = (a, v, w) => { const r = E('tr'); r.append(E('td', '', a), E('td', '', yen(v) + (t.unit || ''))); if (w) r.style.fontWeight = '700'; bd.appendChild(r); };
-    if (!mine && num.length > 1) add('合計', num.reduce((a, x) => a + (+x[1] || 0), 0), true); num.forEach(([k, v]) => add(SHORT[k] || k, v)); tb.appendChild(bd); c.appendChild(tb);
+
+  // 2. 上の表に入らないもの：売上／店ごとの数・メモ／指示の流れ／改善
+  [e, ...kids].forEach(k => {
+    const S = salesSum(k.sales); if (k === e && !S) return;
+    const rows = S ? [...[...k.sales].sort((a, b) => (+b.qty || 0) - (+a.qty || 0)).map(r => line([[r.name, 'w'], [yen(r.qty), 'n'], [yen(r.price), 'n'], [yen(r.amount), 'n']])), line([['合計'], [yen(S.qty), 'n'], ['', 'n'], [yen(S.amount), 'n']], 'sum')]
+      : null;
+    if (!S) {
+      // 「商品 個数 金額」の形の行は表に、ほかの行は表の下に
+      const L = (k.memo || k.body || '').split('\n').filter(Boolean), M = L.map(x => x.match(/^(.+?)\s+([\d,]+個)\s+([\d,]+円)$/));
+      const ok = M.filter(Boolean), rest = L.filter((x, i) => !M[i]);
+      if (ok.length) { sheet(k.title, `${md(k.date)}　${NAME[k.store] || k.store}`, [['商品'], ['個数', 'n'], ['金額', 'n']], ok.map(m => edit(line([[m[1], 'w'], [m[2], 'n'], [m[3], 'n']]), () => openForm(k)))); if (rest.length) box.appendChild(E('p', 'foot', rest.join('\n'))); }
+      else sheet(k.title, `${md(k.date)}　${NAME[k.store] || k.store}`, null, L.map(x => edit(line([[x, 'w']]), () => openForm(k))));
+      if (k.result) box.appendChild(E('p', 'foot', '結果：' + k.result)); return;
+    }
+    sheet(k === e ? '売上' : k.title, k === e ? '' : `${md(k.date)}　${NAME[k.store] || k.store}`, S ? [['商品'], ['個数', 'n'], ['単価', 'n'], ['金額', 'n']] : null, k === e ? rows : rows.map(r => edit(r, () => openForm(k))));
+    if (k !== e && k.memo) box.appendChild(E('p', 'foot', k.memo));
+    if (k !== e && k.result) box.appendChild(E('p', '', '結果：' + k.result));
+  });
+  const N0 = T.map(t => [t, Object.entries(t.notes || {}).filter(([k, v]) => v && see(k))]).filter(x => x[1].length), N = N0.filter(x => !G.includes(x[0]) || x[1].length > 2);
+  N.forEach(([t, ns]) => {
+    // 「商品A 数・商品B 数」のように全部の店が同じ形なら、列に分ける
+    const sp = ns.map(([, v]) => v.split('・').map(p => p.match(/^(\D+?)\s*(\d[\d,]*)\s*(\D*)$/))), names = sp[0].map(p => p && p[1]);
+    const cols = ns.length > 1 && names.every(Boolean) && sp.every(a => a.length === names.length && a.every((p, i) => p && p[1] === names[i]));
+    const at = Object.keys(SHORT); ns.sort((a, b) => at.indexOf(a[0]) - at.indexOf(b[0]));
+    const val = v => cols ? v.split('・').map(p => { const m = p.match(/^(\D+?)\s*(\d[\d,]*)\s*(\D*)$/); return [yen(m[2].replace(/,/g, '')) + m[3], 'n']; }) : [[v, 'w']];
+    sheet(t.title, [md(t.date), t.body].filter(Boolean).join('　'), [['店', 'dd'], ...(cols ? names.map(n => [n, 'n']) : [['内容']])], ns.map(([k, v]) => edit(line([[SHORT[k] || k, 'dd', 'th'], ...val(v)]), () => openTl(e, t, box))));
+  });
+  const F = T.filter(t => !G.includes(t) && !N.some(x => x[0] === t));
+  if (F.length) sheet('指示の流れ', '', [['日付', 'dd'], ['時刻', 'dd'], ['内容']], F.map((t, i) => edit(line([[i && F[i - 1].date === t.date ? '' : md(t.date), 'dd', 'th'], [t.time || '', 'dd'], [(t.store && t.store !== 'all' ? (SHORT[t.store] || '') + '：' : '') + t.title + (t.body ? '\n' + t.body : ''), 'w']]), () => openTl(e, t, box))));
+  const I = []; const addI = (nm, a, b, fn) => { if (a) I.push(edit(line([[nm, 'w', 'th'], ['去年：' + a, 'w']]), fn)); if (b) I.push(edit(line([[nm, 'w', 'th'], [b, 'w im']]), fn)); };
+  addI('全体', e.prevImprove, e.improve, () => openForm(e)); T.forEach(t => addI(t.title, t.prevImprove, t.improve, () => openTl(e, t, box))); kids.forEach(k => addI(k.title, '', k.improve, () => openForm(k)));
+  if (I.length) sheet('来年への改善', '', [['項目'], ['改善']], I);
+
+  if (wait) box.appendChild(E('p', 'empty', '読んでいます…'));
+  if (e.thumbs && e.thumbs.length) { box.appendChild(E('div', 'sec', '写真')); const p = E('div', 'ph'); e.thumbs.forEach((src, i) => { const im = E('img'); im.src = src; im.alt = (e.title || '') + ' 写真' + (i + 1); im.onclick = () => zoomPhoto(src, (e.photoIds || [])[i]); p.appendChild(im); }); box.appendChild(p); }
+  if (isOwner && !wait) {
+    box.appendChild(E('p', 'empty', '表の行を押すと、直す・改善を書く・消すができます。'));
+    const r = E('div', 'tools'); r.append(btn('mini', '＋ 行を足す', () => openTl(e, null, box)), btn('mini', 'イベントの欄・写真を直す', () => openForm(e)), btn('mini', '報告アプリから取り込む', ev => pullReports(e, box, ev.target)), btn('mini', '来年の分を作る', () => copyNext(e)), btn('btn del', 'このイベントを消す', () => removeEvent(e))); box.appendChild(r);
   }
-  if (notes.length) { const ul = E('ul', 'nt2'); notes.forEach(([k, v]) => { const li = E('li'); li.append(E('b', '', SHORT[k] || k), E('span', '', v)); ul.appendChild(li); }); c.appendChild(ul); }
-  if (t.prevImprove) c.appendChild(impBox('去年の改善メモ', t.prevImprove, true));
-  if (t.improve) c.appendChild(impBox('来年への改善', t.improve));
-  if (isOwner) { const r = E('div', 'row'); r.appendChild(btn('mini', '直す・改善を書く', () => openTl(e, t, box))); c.appendChild(r); }
-  return it;
 }function openEvent(id) {
-  curStore = ''; renderFilters();
-  if (decodeURIComponent(location.hash.slice(1)) === id) { renderList(); window.scrollTo(0, 0); } else location.hash = id;
+  if (decodeURIComponent(location.hash.slice(1)) === id) renderList(); else location.hash = id;
 }function ask(title, text) {
   return new Promise(res => { $('cT').textContent = title; $('cP').textContent = text; $('cDlg').hidden = false; $('cNo').focus();
     const end = v => { $('cDlg').hidden = true; res(v); }; $('cYes').onclick = () => end(true); $('cNo').onclick = () => end(false); });
