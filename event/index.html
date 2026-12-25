@@ -73,7 +73,7 @@ details.ev .gist{font-size:14px;color:#475467;white-space:nowrap;overflow:hidden
 details.ev .tot{font-size:14px;font-weight:700;color:#1d2330;margin-top:2px}
 details.ev .more{font-size:13px;color:#2b5ce6;margin-left:auto}
 details.ev .more::after{content:'詳しく ▼'}
-details.ev[open] .more::after{content:'閉じる ▲'}
+details.ev[open]>summary .more::after{content:'閉じる ▲'}
 details.ev .body{padding:0 0 16px}
 details.ev .acts{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px}
 .sales{width:100%;border-collapse:collapse;margin-top:4px;font-size:15px;font-variant-numeric:tabular-nums}
@@ -100,6 +100,9 @@ details.ev .acts{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px
 .dlg h3{margin:0 0 8px;font-size:18px}
 .dlg p{margin:0 0 6px;font-size:15px;color:#344054;word-break:break-all}
 .dlg .row{justify-content:flex-end;margin-top:14px}
+/* イベントの中の、店ごとの記録（2026-12-25） */
+.kids{margin-top:14px;border-top:2px solid #1d2330;padding-top:10px}.kids h4{margin:0 0 6px;font-size:16px}
+.kids details.ev{border:1px solid #d6dbe3;border-radius:10px;padding:0 12px;margin-top:8px}.kids details.ev>summary{padding:12px 0!important}
 /* 時系列（2026-12-25） */
 .tl{margin-top:14px;border-top:2px solid #1d2330;padding-top:10px}
 .tl .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -140,7 +143,7 @@ details.ev .acts{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px
 
  <div id="app" hidden>
   <section class="box">
-   <div class="flt"><label>月<select id="month"></select></label><button type="button" class="btn pri" id="newBtn" hidden>＋ 新しく記録する</button></div>
+   <div class="flt"><label>イベント<select id="month"></select></label><button type="button" class="btn pri" id="newBtn" hidden>＋ 新しく記録する</button></div>
    <div class="stores" id="stores"></div>
   </section>
 
@@ -151,6 +154,7 @@ details.ev .acts{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px
     <label>終わりの日（1日だけなら空けたまま）<input type="date" id="fEnd"></label>
    </div>
    <label>店舗<select id="fStore"></select></label>
+   <label>どのイベントに入れるか<select id="fParent"></select></label>
    <label>イベント名<span class="req">必須</span><input type="text" id="fTitle" maxlength="60" placeholder="例：恵方巻 予約受付"></label>
    <label>内容（やったこと）<textarea id="fBody" maxlength="2000" placeholder="例：レジ前に予約チラシ、声かけ。のぼり2本"></textarea></label>
    <label>結果（売上・数・気づき）<textarea id="fResult" maxlength="1000" placeholder="例：予約 85本（去年 70本）。夕方の声かけが効いた"></textarea></label>
@@ -214,7 +218,7 @@ const P = await portalPerm('event');
 const LIMITED = P.kind === 'person' && !!P.stores;
 if (LIMITED) STORES.splice(0, STORES.length, ...STORES.filter(([id]) => P.stores.includes(id)));
 const $ = id => document.getElementById(id);
-let events = [], isOwner = false, curStore = '', curMonth = '', editing = null, pics = [];
+let events = [], isOwner = false, curStore = '', curEvent = '', editing = null, pics = [];
 
 function say(el, s, bad) { el.textContent = s || ''; el.className = 'msg' + (bad ? ' bad' : ''); }
 const DOW = '日月火水木金土';
@@ -226,9 +230,6 @@ function rangeText(e) {
   const a = parseYmd(e.date), b = parseYmd(e.end);
   return dtx(e.date) + '〜' + (a.getFullYear() === b.getFullYear() ? `${b.getMonth()+1}/${b.getDate()}(${DOW[b.getDay()]})` : dtx(e.end));
 }
-function monthText(k) { const [y, m] = k.split('-'); return `${y}年${+m}月`; }
-// その月にかかっている記録（はじまり〜終わりが月をまたぐときは、どちらの月にも出す）
-function inMonth(e, k) { const s = e.date.slice(0, 7), t = (e.end || e.date).slice(0, 7); return s <= k && k <= t; }
 
 // ---- ログイン ----
 async function login(email) {
@@ -286,13 +287,14 @@ function canSales(e) {
   if (!(P.kind === 'person' && P.ok && SALES_ROLES.includes(P.role || ''))) return false;
   return !P.stores || e.store === 'all' || P.stores.includes(e.store);
 }
+// 親のイベントがあるもの（店ごとの記録）は、そのイベントの中に出す。親が見えないときは一覧に出す
+function isTop(e) { return !e.parent || !events.some(x => x.id === e.parent); }
+function kidsOf(e) { return events.filter(x => x.parent === e.id && x.id !== e.id); }
+function hitStore(e) { return !curStore || e.store === curStore || (curStore !== 'all' && e.store === 'all'); }
 function renderFilters() {
-  const ms = new Set([ymd(new Date()).slice(0, 7)]);
-  events.forEach(e => { let k = e.date.slice(0, 7); const t = (e.end || e.date).slice(0, 7); for (let i = 0; i < 24 && k <= t; i++) { ms.add(k); const [y, m] = k.split('-').map(Number); k = ymd(new Date(y, m, 1)).slice(0, 7); } });
-  const sel = $('month'); sel.textContent = '';
-  sel.add(new Option('すべての月', ''));
-  [...ms].sort().reverse().forEach(k => sel.add(new Option(monthText(k), k)));
-  sel.value = curMonth; if (sel.value !== curMonth) { curMonth = ''; sel.value = ''; }
+  const sel = $('month'); sel.textContent = ''; sel.add(new Option('すべてのイベント', ''));
+  events.filter(isTop).forEach(e => sel.add(new Option(e.title || '（名前なし）', e.id)));
+  sel.value = curEvent; if (sel.value !== curEvent) { curEvent = ''; sel.value = ''; }
   const el = $('stores'); el.textContent = '';
   [['', LIMITED ? '担当の店舗すべて' : 'すべての店舗'], ['all', '全店舗の催し'], ...STORES].forEach(([id, nm]) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = nm; if (curStore === id) b.className = 'on';
@@ -300,15 +302,17 @@ function renderFilters() {
   });
   const fs = $('fStore'); if (!fs.options.length) { fs.add(new Option('全店舗（全店でやる催し）', 'all')); STORES.forEach(([id, nm]) => fs.add(new Option(nm, id))); }
 }
-$('month').onchange = () => { curMonth = $('month').value; renderList(); };
+$('month').onchange = () => { curEvent = $('month').value; renderList(); };
 function renderList() {
   const list = $('list'); list.textContent = '';
-  // 店舗を選んだときは、その店の記録と「全店舗」の催しを出す
-  const rows = events.filter(e => (!curMonth || inMonth(e, curMonth)) && (!curStore || e.store === curStore || (curStore !== 'all' && e.store === 'all')));
-  $('listTitle').textContent = `${curMonth ? monthText(curMonth) : 'すべての月'}・${curStore ? NAME[curStore] === '全店舗' ? '全店舗の催し' : NAME[curStore] : 'すべての店舗'}（${rows.length}件）`;
+  // イベントごとに1つ（2026-12-25）。店舗を選んだときは、その店の記録があるイベントと「全店舗」の催しを出す
+  const rows = events.filter(e => isTop(e) && (!curEvent || e.id === curEvent) && (hitStore(e) || kidsOf(e).some(hitStore)));
+  $('listTitle').textContent = `イベント別・${curStore ? NAME[curStore] === '全店舗' ? '全店舗の催し' : NAME[curStore] : 'すべての店舗'}（${rows.length}件）`;
   if (!rows.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'この条件の記録はまだありません。'; list.appendChild(p); return; }
-  // 一覧は 日付・店舗・イベント名・概要・合計 だけ。押すと詳細（2026-12-23）
-  rows.forEach(e => {
+  rows.forEach(e => { const it = eventCard(e, false); list.appendChild(it); if (curEvent) it.open = true; });
+}
+// 一覧は 日付・店舗・イベント名・概要・合計 だけ。押すと詳細（2026-12-23）。isKid＝イベントの中の、店ごとの記録
+function eventCard(e, isKid) {
     const it = document.createElement('details'); it.className = 'ev';
     const sm = document.createElement('summary');
     const top = document.createElement('div'); top.className = 'top';
@@ -347,10 +351,11 @@ function renderList() {
       e.thumbs.forEach((src, i) => { const im = document.createElement('img'); im.src = src; im.alt = (e.title || '') + ' 写真' + (i + 1); im.onclick = () => zoomPhoto(src, (e.photoIds || [])[i]); th.appendChild(im); });
       bd.appendChild(th);
     }
-    if (canTimeline()) { const tl = document.createElement('div'); tl.className = 'tl'; tl.textContent = '時系列を読んでいます…'; bd.appendChild(tl); it.addEventListener('toggle', () => { if (it.open && !tl.dataset.ok) { tl.dataset.ok = 1; loadTl(e, tl); } }); }
+    const kids = isKid ? [] : kidsOf(e).filter(hitStore);
+    if (kids.length) { const k = document.createElement('div'); k.className = 'kids'; const kh = document.createElement('h4'); kh.textContent = `店ごとの記録（${kids.length}件）`; k.appendChild(kh); kids.forEach(x => k.appendChild(eventCard(x, true))); bd.appendChild(k); }
+    if (!isKid && canTimeline()) { const tl = document.createElement('div'); tl.className = 'tl'; tl.textContent = '時系列を読んでいます…'; bd.appendChild(tl); it.addEventListener('toggle', () => { if (it.open && !tl.dataset.ok) { tl.dataset.ok = 1; loadTl(e, tl); } }); }
     it.dataset.id = e.id; it.appendChild(bd);
-    list.appendChild(it);
-  });
+    return it;
 }
 
 // ---- 売上の表（eventRecords の sales：[{name, qty, price, amount, priceText}]） ----
@@ -425,6 +430,9 @@ function openForm(e) {
   $('formTitle').textContent = e ? '記録を直す' : '新しく記録する';
   $('fDate').value = e ? e.date : ymd(new Date()); $('fEnd').value = e ? (e.end || '') : '';
   $('fStore').value = e ? e.store : (curStore || 'all');
+  const fp = $('fParent'); fp.textContent = ''; fp.add(new Option('新しいイベントとして出す', ''));
+  if (!e || !kidsOf(e).length) events.filter(x => isTop(x) && !(e && x.id === e.id)).forEach(x => fp.add(new Option(`「${x.title}」の中に入れる`, x.id)));
+  fp.value = e && !isTop(e) ? e.parent : '';
   $('fTitle').value = e ? e.title || '' : ''; $('fBody').value = e ? e.body || '' : ''; $('fResult').value = e ? e.result || '' : '';
   $('fSales').value = e ? salesToText(e.sales) : ''; $('fMemo').value = e ? e.memo || '' : ''; $('fImprove').value = e ? e.improve || '' : '';
   // pics：{thumb, pid}（今ある写真）か {thumb, big}（新しく足す写真）
@@ -474,6 +482,7 @@ $('fSave').onclick = async () => {
     if (editing) (editing.photoIds || []).filter(pid => !photoIds.includes(pid)).forEach(pid => b.delete(doc(db, 'eventPhotos', pid)));
     const data = { date, end: end && end !== date ? end : '', store, title, body: $('fBody').value.trim(), result: $('fResult').value.trim(),
       thumbs, photoIds, by: auth.currentUser.email, updatedAt: serverTimestamp() };
+    if ($('fParent').value) data.parent = $('fParent').value;
     data.improve = $('fImprove').value.trim();
     if (editing) ['prevImprove', 'from'].forEach(k => { if (editing[k]) data[k] = editing[k]; });
     data.at = editing && editing.at ? editing.at : serverTimestamp();
@@ -484,7 +493,7 @@ $('fSave').onclick = async () => {
     else if (editing) b.delete(doc(db, 'eventSales', id));
     await b.commit();
     $('form').hidden = true; editing = null;
-    curMonth = date.slice(0, 7); await load();
+    curEvent = ''; curStore = ''; await load(); openEvent(data.parent || id);
   } catch (e) { say($('fMsg'), '保存できませんでした（' + (e.code || e.message) + '）', true); }
   $('fSave').disabled = false;
 };
@@ -577,7 +586,7 @@ function renderTl(e, box) {
   });
 }
 function openEvent(id) {
-  curMonth = ''; curStore = ''; renderFilters(); renderList();
+  curEvent = ''; curStore = ''; renderFilters(); renderList();
   const d = [...document.querySelectorAll('details.ev')].find(x => x.dataset.id === id); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); }
 }
 function ask(title, text) {
