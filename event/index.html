@@ -100,8 +100,31 @@ details.ev .acts{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px
 .dlg h3{margin:0 0 8px;font-size:18px}
 .dlg p{margin:0 0 6px;font-size:15px;color:#344054;word-break:break-all}
 .dlg .row{justify-content:flex-end;margin-top:14px}
-/* イベントの中の、店ごとの記録（2026-12-25） */
-.kids{margin-top:14px;border-top:2px solid #1d2330;padding-top:10px}.kids h4{margin:0 0 6px;font-size:16px}
+/* イベントの一覧とイベントの画面（2026-12-25） */
+.evbtn{display:flex;width:100%;align-items:center;gap:10px;text-align:left;border:1px solid #d6dbe3;background:#fff;border-radius:12px;padding:16px;margin-top:10px;font:inherit;color:inherit;cursor:pointer;min-height:76px}
+.evbtn:hover{border-color:#2b5ce6}.evbtn .l{flex:1;min-width:0}.evbtn b{display:block;font-size:19px;word-break:break-word}.evbtn small{display:block;font-size:14px;color:#667085;margin-top:2px}.evbtn i{font-style:normal;font-size:24px;color:#98a2b3}
+.back{border:0;background:none;color:#2b5ce6;font:inherit;font-weight:700;padding:8px 0;min-height:44px;cursor:pointer}
+.ehead h2{font-size:23px;margin:2px 0}.ehead p{margin:0;font-size:14px;color:#667085}
+.etabs{display:flex;gap:4px;margin:14px 0 18px;border-bottom:2px solid #d6dbe3}
+.etabs button{flex:1;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:#667085;padding:11px 2px;min-height:46px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.etabs button.on{color:#1d2330;border-color:#2b5ce6}
+.ev.epage{border:0;padding:0}.epage .th img{width:calc(50% - 4px);max-width:260px;height:auto;aspect-ratio:4/3}.epage .lb{font-weight:700;font-size:14px;color:#1d2330;margin:18px 0 4px}.epage .tx{font-size:16px;line-height:1.7}.epage .lb:first-child{margin-top:0}
+.dayb{border:1px solid #d6dbe3;border-radius:10px;margin-top:8px;overflow:hidden}
+.dayb>summary,.ln>summary{list-style:none;cursor:pointer}.dayb>summary::-webkit-details-marker,.ln>summary::-webkit-details-marker{display:none}
+.dayb>summary{display:flex;align-items:center;gap:10px;padding:13px 14px;font-size:16px}
+.dayb>summary b{white-space:nowrap}.dayb>summary span{flex:1;min-width:0;font-size:14px;color:#667085;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dayb>summary em{font-style:normal;font-size:13px;color:#667085;white-space:nowrap}.dayb>summary::after,.ln>summary::after{content:'›';color:#98a2b3;font-size:20px;line-height:1;transform:rotate(90deg)}
+.dayb[open]>summary{background:#f6f7f9}.dayb[open]>summary::after,.ln[open]>summary::after{transform:rotate(-90deg)}.dayb[open]>summary span{visibility:hidden}
+.ln{border-top:1px solid #eef1f5}.ln>summary{display:flex;align-items:center;gap:10px;padding:11px 14px;min-height:46px}
+.ln>summary .tt{flex:1;min-width:0;font-size:15px;line-height:1.45;word-break:break-word}
+.ln .st{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap;background:#dcfce7;color:#166534}.ln .st.no{background:#fee4e2;color:#b42318}
+.ln .in2{padding:0 14px 14px}.ln .meta{font-size:13px;color:#667085}.ln .in2 .tx{font-size:15px}
+.ln .chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.ln .chips span{font-size:13px;border-radius:6px;padding:3px 8px;background:#fee4e2;color:#b42318}
+.nt2{margin:6px 0 0;padding:0;list-style:none;font-size:14px}.nt2 li{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #eef1f5}.nt2 b{flex:0 0 5em}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.impc{border:1px solid #f5d49a;border-radius:10px;padding:12px 14px;margin-top:8px}.impc small{display:block;color:#667085;font-size:13px}.impc div{white-space:pre-wrap;word-break:break-word;font-size:16px;margin-top:2px}.impc.old{border-color:#b9c8f5}
+/* 店ごとの記録（2026-12-25） */
+.kids{margin-top:10px}.kids h4{margin:0 0 6px;font-size:16px}
 .kids details.ev{border:1px solid #d6dbe3;border-radius:10px;padding:0 12px;margin-top:8px}.kids details.ev>summary{padding:12px 0!important}
 /* 時系列（2026-12-25） */
 .tl{margin-top:14px;border-top:2px solid #1d2330;padding-top:10px}
@@ -142,8 +165,8 @@ details.ev .acts{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px
  </section>
 
  <div id="app" hidden>
-  <section class="box">
-   <div class="flt"><label>イベント<select id="month"></select></label><button type="button" class="btn pri" id="newBtn" hidden>＋ 新しく記録する</button></div>
+  <section class="box" id="fltBox">
+   <div class="flt"><button type="button" class="btn pri" id="newBtn" hidden>＋ 新しく記録する</button></div>
    <div class="stores" id="stores"></div>
   </section>
 
@@ -292,9 +315,6 @@ function isTop(e) { return !e.parent || !events.some(x => x.id === e.parent); }
 function kidsOf(e) { return events.filter(x => x.parent === e.id && x.id !== e.id); }
 function hitStore(e) { return !curStore || e.store === curStore || (curStore !== 'all' && e.store === 'all'); }
 function renderFilters() {
-  const sel = $('month'); sel.textContent = ''; sel.add(new Option('すべてのイベント', ''));
-  events.filter(isTop).forEach(e => sel.add(new Option(e.title || '（名前なし）', e.id)));
-  sel.value = curEvent; if (sel.value !== curEvent) { curEvent = ''; sel.value = ''; }
   const el = $('stores'); el.textContent = '';
   [['', LIMITED ? '担当の店舗すべて' : 'すべての店舗'], ['all', '全店舗の催し'], ...STORES].forEach(([id, nm]) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = nm; if (curStore === id) b.className = 'on';
@@ -302,14 +322,28 @@ function renderFilters() {
   });
   const fs = $('fStore'); if (!fs.options.length) { fs.add(new Option('全店舗（全店でやる催し）', 'all')); STORES.forEach(([id, nm]) => fs.add(new Option(nm, id))); }
 }
-$('month').onchange = () => { curEvent = $('month').value; renderList(); };
+// 一覧はイベント名だけ → 押すとイベントの画面（#id。スマホの「戻る」でも一覧に戻れる）
+let tabOf = {};
 function renderList() {
-  const list = $('list'); list.textContent = '';
-  // イベントごとに1つ（2026-12-25）。店舗を選んだときは、その店の記録があるイベントと「全店舗」の催しを出す
-  const rows = events.filter(e => isTop(e) && (!curEvent || e.id === curEvent) && (hitStore(e) || kidsOf(e).some(hitStore)));
-  $('listTitle').textContent = `イベント別・${curStore ? NAME[curStore] === '全店舗' ? '全店舗の催し' : NAME[curStore] : 'すべての店舗'}（${rows.length}件）`;
-  if (!rows.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'この条件の記録はまだありません。'; list.appendChild(p); return; }
-  rows.forEach(e => { const it = eventCard(e, false); list.appendChild(it); if (curEvent) it.open = true; });
+  const list = $('list'), h = $('listTitle'); list.textContent = '';
+  curEvent = decodeURIComponent(location.hash.slice(1));
+  const now = events.find(e => e.id === curEvent && isTop(e));
+  $('fltBox').hidden = !!now; h.hidden = !!now;
+  if (now) { eventPage(now, list); return; }
+  const rows = events.filter(e => isTop(e) && (hitStore(e) || kidsOf(e).some(hitStore)));
+  h.textContent = 'イベント';
+  if (!rows.length) { list.appendChild(E('p', 'empty', 'この店舗の記録はまだありません。')); return; }
+  rows.forEach(e => {
+    const b = btn('evbtn', '', () => openEvent(e.id)), l = E('div', 'l');
+    l.append(E('b', '', e.title || '（名前なし）'), E('small', '', `${rangeText(e)}　${NAME[e.store] || e.store}`)); b.append(l, E('i', '', '›')); list.appendChild(b);
+  });
+}
+window.addEventListener('hashchange', () => { if (!$('app').hidden) { $('form').hidden = true; renderList(); window.scrollTo(0, 0); } });
+function eventPage(e, list) {
+  const box = E('div', 'ev epage'); box._tab = tabOf[e.id] || 'sum'; box._days = new Set(); box._rows = new Set();
+  const hd = E('div', 'ehead'); hd.append(btn('back', '‹ イベントの一覧', () => { location.hash = ''; }), E('h2', '', e.title || '（名前なし）'), E('p', '', `${rangeText(e)}　${NAME[e.store] || e.store}`));
+  list.append(hd, box); renderTl(e, box);
+  if (canTimeline()) loadTl(e, box);
 }
 // 一覧は 日付・店舗・イベント名・概要・合計 だけ。押すと詳細（2026-12-23）。isKid＝イベントの中の、店ごとの記録
 function eventCard(e, isKid) {
@@ -334,6 +368,14 @@ function eventCard(e, isKid) {
       const dl = document.createElement('button'); dl.type = 'button'; dl.className = 'btn del'; dl.textContent = '消す'; dl.onclick = () => removeEvent(e);
       ac.append(ed, dl); bd.appendChild(ac);
     }
+    fillBody(e, bd);
+    it.dataset.id = e.id; it.appendChild(bd);
+    return it;
+}
+
+// 内容・売上・結果・メモ・写真
+function fillBody(e, bd) {
+    const S = salesSum(e.sales);
     if (e.body) { const l = document.createElement('div'); l.className = 'lb'; l.textContent = '内容'; const t = document.createElement('div'); t.className = 'tx'; t.textContent = e.body; bd.append(l, t); }
     if (S) bd.appendChild(salesTable(e.sales, S));
     if (e.result) { const l = document.createElement('div'); l.className = 'lb'; l.textContent = '結果'; const t = document.createElement('div'); t.className = 'tx'; t.textContent = e.result; bd.append(l, t); }
@@ -344,18 +386,11 @@ function eventCard(e, isKid) {
       memo.forEach(s => { const li = document.createElement('li'); li.textContent = s.replace(/^[・\-]\s*/, ''); ul.appendChild(li); });
       bd.append(l, ul);
     }
-    if (e.prevImprove) bd.appendChild(impBox('去年の改善メモ', e.prevImprove, true));
-    if (e.improve) bd.appendChild(impBox('来年への改善', e.improve));
     if (e.thumbs && e.thumbs.length) {
       const th = document.createElement('div'); th.className = 'th';
       e.thumbs.forEach((src, i) => { const im = document.createElement('img'); im.src = src; im.alt = (e.title || '') + ' 写真' + (i + 1); im.onclick = () => zoomPhoto(src, (e.photoIds || [])[i]); th.appendChild(im); });
       bd.appendChild(th);
     }
-    const kids = isKid ? [] : kidsOf(e).filter(hitStore);
-    if (kids.length) { const k = document.createElement('div'); k.className = 'kids'; const kh = document.createElement('h4'); kh.textContent = `店ごとの記録（${kids.length}件）`; k.appendChild(kh); kids.forEach(x => k.appendChild(eventCard(x, true))); bd.appendChild(k); }
-    if (!isKid && canTimeline()) { const tl = document.createElement('div'); tl.className = 'tl'; tl.textContent = '時系列を読んでいます…'; bd.appendChild(tl); it.addEventListener('toggle', () => { if (it.open && !tl.dataset.ok) { tl.dataset.ok = 1; loadTl(e, tl); } }); }
-    it.dataset.id = e.id; it.appendChild(bd);
-    return it;
 }
 
 // ---- 売上の表（eventRecords の sales：[{name, qty, price, amount, priceText}]） ----
@@ -542,54 +577,63 @@ async function loadTl(e, box) {
   catch (err) { box.textContent = '時系列を読めませんでした（' + (err.code || err.message) + '）'; }
 }
 function renderTl(e, box) {
-  const mine = myStores(), see = id => !mine || mine.includes(id);
-  const all = e.tl.filter(t => !t.store || t.store === 'all' || see(t.store)), rows = box._imp ? all.filter(t => t.improve || t.prevImprove) : all;
+  const mine = myStores(), see = id => !mine || mine.includes(id), kids = kidsOf(e), T = e.tl && e.tl.filter(t => !t.store || t.store === 'all' || see(t.store));
+  const imps = (T || []).filter(t => t.improve || t.prevImprove);
+  const tabs = [['sum', 'まとめ']]; if (canTimeline()) tabs.push(['flow', '流れ']); if (kids.length) tabs.push(['shop', '店ごと']); if (isOwner || e.improve || e.prevImprove || imps.length) tabs.push(['imp', '改善']);
+  if (!tabs.some(x => x[0] === box._tab)) box._tab = 'sum';
   box.textContent = '';
-  const hd = E('div', 'hd'); hd.appendChild(E('h4', '', `時系列（${all.length}件）`));
-  if (all.length) hd.appendChild(btn('mini' + (box._imp ? ' on' : ''), '改善だけ見る', () => { box._imp = !box._imp; renderTl(e, box); }));
-  if (isOwner) {
-    hd.appendChild(btn('mini', '＋ 足す', () => openTl(e, null, box)));
-    hd.appendChild(btn('mini', '報告アプリから取り込む', ev => pullReports(e, box, ev.target)));
-    hd.appendChild(btn('mini', '来年の分を作る', () => copyNext(e)));
+  if (tabs.length > 1) { const tb = E('div', 'etabs'); tabs.forEach(([k, nm]) => tb.appendChild(btn(box._tab === k ? 'on' : '', nm, () => { box._tab = tabOf[e.id] = k; renderTl(e, box); }))); box.appendChild(tb); }
+  const tools = (...bs) => { const r = E('div', 'tools'); r.append(...bs); box.appendChild(r); };
+  if (box._tab === 'sum') {
+    fillBody(e, box);
+    if (isOwner) tools(btn('btn edit', '直す', () => openForm(e)), btn('btn del', '消す', () => removeEvent(e)));
+  } else if (box._tab === 'shop') {
+    kids.forEach(k => { const c = eventCard(k, true); if (kids.length === 1) c.open = true; const w = E('div', 'kids'); w.appendChild(c); box.appendChild(w); });
+  } else if (!T) { box.appendChild(E('p', 'empty', '読んでいます…'));
+  } else if (box._tab === 'imp') {
+    const card = (title, text, old, fn) => { const c = E('div', 'impc' + (old ? ' old' : '')); c.append(E('small', '', title), E('div', '', text)); if (fn && isOwner) { const r = E('div', 'row'); r.appendChild(btn('mini', '直す', fn)); c.appendChild(r); } box.appendChild(c); };
+    if (e.prevImprove || imps.some(t => t.prevImprove)) { box.appendChild(E('div', 'lb', '去年の改善メモ')); if (e.prevImprove) card('イベント全体', e.prevImprove, true); imps.filter(t => t.prevImprove).forEach(t => card(`${dtx(t.date)}　${t.title}`, t.prevImprove, true)); }
+    box.appendChild(E('div', 'lb', '来年への改善'));
+    if (e.improve) card('イベント全体', e.improve, false, () => openForm(e)); imps.filter(t => t.improve).forEach(t => card(`${dtx(t.date)}　${t.title}`, t.improve, false, () => openTl(e, t, box)));
+    if (!e.improve && !imps.some(t => t.improve)) box.appendChild(E('p', 'empty', 'まだ書かれていません。'));
+    if (isOwner) { box.appendChild(E('p', 'empty', '1件ごとの改善は「流れ」で行を押して書けます。')); tools(btn('btn pri', '来年の分を作る', () => copyNext(e))); }
+    const prev = e.from && events.find(x => x.id === e.from); if (prev) tools(btn('mini', '去年の記録を見る', () => openEvent(prev.id)));
+  } else {
+    if (!T.length) box.appendChild(E('p', 'empty', 'まだありません。'));
+    const days = [...new Set(T.map(t => t.date))];
+    days.forEach(d => {
+      const rows = T.filter(t => t.date === d), dd = parseYmd(d), D = E('details', 'dayb'), sm = E('summary');
+      sm.append(E('b', '', `${dd.getMonth() + 1}/${dd.getDate()}(${DOW[dd.getDay()]})`), E('span', '', rows.map(t => t.title).join('、')), E('em', '', rows.length + '件')); D.appendChild(sm);
+      D.open = box._days.has(d); D.addEventListener('toggle', () => { if (D.open) { box._days.add(d); if (rows.length === 1) D.querySelector('.ln').open = true; } else box._days.delete(d); });
+      rows.forEach(t => D.appendChild(tlRow(e, t, box, mine, see))); box.appendChild(D);
+    });
+    if (isOwner) tools(btn('mini', '＋ 足す', () => openTl(e, null, box)), btn('mini', '報告アプリから取り込む', ev => pullReports(e, box, ev.target)));
   }
-  const prev = e.from && events.find(x => x.id === e.from);
-  if (prev) hd.appendChild(btn('mini', '去年の記録を見る', () => openEvent(prev.id)));
-  box.appendChild(hd);
-  if (!rows.length) { box.appendChild(E('p', 'empty', box._imp ? '改善はまだ書かれていません。' : '時系列はまだありません。')); return; }
-  let day = '';
-  rows.forEach(t => {
-    if (t.date !== day) { day = t.date; box.appendChild(E('div', 'day', dtx(day))); }
-    const it = E('div', 'it'), m = E('div', 'm');
-    if (t.time) m.appendChild(E('span', '', t.time));
-    if (t.group) m.appendChild(E('span', 'g', t.group));
-    if (t.store && t.store !== 'all') m.appendChild(E('span', 'g', SHORT[t.store] || t.store));
-    it.append(m, E('b', 't', t.title));
-    if (t.body) it.appendChild(E('div', 'tx', t.body));
-    const done = (t.done || []).filter(see), todo = (t.todo || []).filter(see), num = Object.entries(t.numbers || {}).filter(([k]) => see(k)), notes = Object.entries(t.notes || {}).filter(([k, v]) => v && see(k));
-    if (t.total && !mine) it.appendChild(E('div', 'tx', t.total));
-    if (done.length || todo.length || num.length || notes.length) {
-      const d = E('details'), n = done.length + todo.length;
-      d.appendChild(E('summary', '', n ? `報告済み ${done.length} / ${n} 店` : '店ごとの内容'));
-      const c = E('div', 'chips'); todo.forEach(k => c.appendChild(E('span', 'no', (SHORT[k] || k) + ' まだ'))); done.forEach(k => c.appendChild(E('span', '', (SHORT[k] || k) + ' 済'))); if (n) d.appendChild(c);
-      if (num.length) {
-        const tb = E('table', 'sales'), bd = E('tbody'); num.sort((a, b) => b[1] - a[1]).forEach(([k, v]) => { const r = E('tr'); r.append(E('td', '', SHORT[k] || k), E('td', '', yen(v) + (t.unit || ''))); bd.appendChild(r); });
-        if (!mine && num.length > 1) { const r = E('tr'); r.append(E('td', '', '合計'), E('td', '', yen(num.reduce((a, x) => a + (+x[1] || 0), 0)) + (t.unit || ''))); r.style.fontWeight = '700'; bd.appendChild(r); }
-        tb.appendChild(bd); d.appendChild(tb);
-      }
-      notes.forEach(([k, v]) => d.appendChild(E('div', '', `${SHORT[k] || k}：${v}`)));
-      it.appendChild(d);
-    }
-    if (t.prevImprove) it.appendChild(impBox('去年の改善メモ', t.prevImprove, true));
-    if (t.improve) it.appendChild(impBox('来年への改善', t.improve));
-    if (isOwner) { const r = E('div', 'row'); r.style.marginTop = '6px'; r.appendChild(btn('mini', t.improve ? '直す' : '直す・改善を書く', () => openTl(e, t, box))); it.appendChild(r); }
-    box.appendChild(it);
-  });
 }
-function openEvent(id) {
-  curEvent = ''; curStore = ''; renderFilters(); renderList();
-  const d = [...document.querySelectorAll('details.ev')].find(x => x.dataset.id === id); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); }
-}
-function ask(title, text) {
+// 流れの1行：ふだんはタイトルと「済／まだ○店」だけ。押すと中身
+function tlRow(e, t, box, mine, see) {
+  const it = E('details', 'ln'), sm = E('summary'), c = E('div', 'in2'), done = (t.done || []).filter(see), todo = (t.todo || []).filter(see);
+  sm.appendChild(E('div', 'tt', t.title));
+  if (todo.length) sm.appendChild(E('span', 'st no', mine && mine.length === 1 ? 'まだ' : `まだ${todo.length}店`)); else if (done.length) sm.appendChild(E('span', 'st', '済'));
+  it.append(sm, c); it.open = box._rows.has(t.id); it.addEventListener('toggle', () => it.open ? box._rows.add(t.id) : box._rows.delete(t.id));
+  const meta = [t.time, t.group, t.store && t.store !== 'all' ? SHORT[t.store] : '', done.length + todo.length && !(mine && mine.length === 1) ? `${done.length} / ${done.length + todo.length} 店が報告` : ''].filter(Boolean).join('　'); if (meta) c.appendChild(E('div', 'meta', meta));
+  if (t.body) c.appendChild(E('div', 'tx', t.body));
+  if (t.total && !mine) c.appendChild(E('div', 'tx', t.total));
+  if (todo.length) { const ch = E('div', 'chips'); todo.forEach(k => ch.appendChild(E('span', '', 'まだ：' + (SHORT[k] || k)))); c.appendChild(ch); }
+  const num = Object.entries(t.numbers || {}).filter(([k]) => see(k)).sort((a, b) => b[1] - a[1]), notes = Object.entries(t.notes || {}).filter(([k, v]) => v && see(k));
+  if (num.length) {
+    const tb = E('table', 'sales'), bd = E('tbody'), add = (a, v, w) => { const r = E('tr'); r.append(E('td', '', a), E('td', '', yen(v) + (t.unit || ''))); if (w) r.style.fontWeight = '700'; bd.appendChild(r); };
+    if (!mine && num.length > 1) add('合計', num.reduce((a, x) => a + (+x[1] || 0), 0), true); num.forEach(([k, v]) => add(SHORT[k] || k, v)); tb.appendChild(bd); c.appendChild(tb);
+  }
+  if (notes.length) { const ul = E('ul', 'nt2'); notes.forEach(([k, v]) => { const li = E('li'); li.append(E('b', '', SHORT[k] || k), E('span', '', v)); ul.appendChild(li); }); c.appendChild(ul); }
+  if (t.prevImprove) c.appendChild(impBox('去年の改善メモ', t.prevImprove, true));
+  if (t.improve) c.appendChild(impBox('来年への改善', t.improve));
+  if (isOwner) { const r = E('div', 'row'); r.appendChild(btn('mini', '直す・改善を書く', () => openTl(e, t, box))); c.appendChild(r); }
+  return it;
+}function openEvent(id) {
+  curStore = ''; renderFilters();
+  if (decodeURIComponent(location.hash.slice(1)) === id) { renderList(); window.scrollTo(0, 0); } else location.hash = id;
+}function ask(title, text) {
   return new Promise(res => { $('cT').textContent = title; $('cP').textContent = text; $('cDlg').hidden = false; $('cNo').focus();
     const end = v => { $('cDlg').hidden = true; res(v); }; $('cYes').onclick = () => end(true); $('cNo').onclick = () => end(false); });
 }
