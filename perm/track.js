@@ -10,7 +10,7 @@ import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/fireb
 const CFG = { apiKey: "AIzaSyA3vBi-6kHgifiJfI46pQG02D2QRK2OKnA", authDomain: "shift-manager-df1f9.firebaseapp.com",
   projectId: "shift-manager-df1f9", appId: "1:649573674845:web:60736d9284fc0d536082b4" };
 const OWNER = 'admin@shift.ykousandx.com';
-const APP_NAMES = { portal: '総合管理画面', shift: 'シフト管理', shiftphoto: 'シフト表の写真', event: 'イベント記録', houkoku: '報告まとめ', hachu: '発注', dakoku: '打刻',
+const APP_NAMES = { portal: '総合管理画面', shift: 'シフト管理', shiftphoto: 'シフト表の写真', event: 'イベント記録', houkoku: '報告まとめ', xmasreport: 'クリスマス報告', hachu: '発注', dakoku: '打刻',
   laborcost: '人件費', shinchoku: '業務確認表' };
 const appId = new URL(import.meta.url).searchParams.get('app') || 'other';
 

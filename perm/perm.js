@@ -34,6 +34,7 @@ export const APPS = [
   { id: 'shiftphoto', name: 'シフト表の写真', href: 'shiftphoto/' },
   { id: 'event', name: 'イベント記録', href: 'event/' },
   { id: 'houkoku', name: '報告まとめ', href: 'houkoku/' },
+  { id: 'xmasreport', name: 'クリスマス報告', href: 'christmas-report/' },
   { id: 'hachu', name: '発注', href: 'hachu/' },
   { id: 'dakoku', name: '打刻', href: 'dakoku/' },
   { id: 'laborcost', name: '人件費', href: 'laborcost/' },
@@ -56,7 +57,7 @@ const ALL_APPS = APPS.map(a => a.id);
 const DEF_ROLES = [
   { id: 'public', name: 'ログインなし', apps: ['shift', 'hachu', 'dakoku'] },
   { id: 'exec', name: '役員', apps: ALL_APPS.slice() },
-  { id: 'sv', name: '指導員', apps: ['shift', 'shiftphoto', 'event', 'houkoku', 'hachu', 'dakoku', 'laborcost', 'shinchoku'] },
+  { id: 'sv', name: '指導員', apps: ['shift', 'shiftphoto', 'event', 'houkoku', 'xmasreport', 'hachu', 'dakoku', 'laborcost', 'shinchoku'] },
   { id: 'mgr', name: '店長', apps: ['shift', 'shiftphoto', 'event', 'hachu', 'dakoku'] }
 ];
 
