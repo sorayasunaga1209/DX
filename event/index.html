@@ -100,6 +100,30 @@ details.ev .acts{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px
 .dlg h3{margin:0 0 8px;font-size:18px}
 .dlg p{margin:0 0 6px;font-size:15px;color:#344054;word-break:break-all}
 .dlg .row{justify-content:flex-end;margin-top:14px}
+/* 時系列（2026-12-25） */
+.tl{margin-top:14px;border-top:2px solid #1d2330;padding-top:10px}
+.tl .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tl .hd h4{margin:0;font-size:16px;flex:1 1 auto}
+.tl .day{margin:16px 0 4px;font-weight:700;color:#2b5ce6;font-size:15px}
+.tl .it{border-left:3px solid #c9d0db;padding:6px 0 10px 12px;margin-left:4px}
+.tl .it .m{display:flex;gap:8px;align-items:center;font-size:12px;color:#667085;flex-wrap:wrap}
+.tl .it .m .g{background:#eef1f5;border-radius:999px;padding:1px 9px;color:#344054}
+.tl .it b.t{display:block;font-size:15px;margin-top:2px;word-break:break-word}
+.tl .it .tx{font-size:14px;color:#344054}
+.tl .it details{font-size:13px;margin-top:4px}.tl .it details summary{cursor:pointer;color:#2b5ce6;padding:6px 0}
+.tl .chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.tl .chips span{font-size:12px;border-radius:6px;padding:2px 7px;background:#dcfce7;color:#166534}
+.tl .chips span.no{background:#fee4e2;color:#b42318}
+.imp{background:#fff7e6;border-left:3px solid #f59e0b;border-radius:4px;padding:6px 10px;margin-top:6px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.imp.old{background:#eef4ff;border-color:#2b5ce6}
+.imp strong{display:block;font-size:12px;color:#92400e}.imp.old strong{color:#1e40af}
+.mini{border:1px solid #b9c8f5;background:#fff;color:#2b5ce6;border-radius:8px;font:inherit;font-size:13px;padding:6px 12px;min-height:36px;cursor:pointer}
+.mini.on{background:#1d2330;color:#fff;border-color:#1d2330}
+.mini:disabled{opacity:.5}
+.dlg.big{align-items:start;overflow:auto}.dlg.big .in{max-width:600px}
+.srow{display:grid;grid-template-columns:1fr 92px 84px;gap:6px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px solid #eef1f5}
+.srow input,.srow select{margin:0!important;padding:7px!important;min-width:0}
+.srow input.nt{grid-column:1/-1}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -132,6 +156,7 @@ details.ev .acts{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px
    <label>結果（売上・数・気づき）<textarea id="fResult" maxlength="1000" placeholder="例：予約 85本（去年 70本）。夕方の声かけが効いた"></textarea></label>
    <label>売上の表（1行に「商品／個数／単価／金額」。金額を空けると 個数×単価。単価に「600円換算」のように書いてもよい）<textarea id="fSales" maxlength="4000" placeholder="例：おにぎり／50／150／7500"></textarea></label>
    <label>補足メモ（1行に1つ）<textarea id="fMemo" maxlength="2000" placeholder="例：雨で午後は人が少なかった"></textarea></label>
+   <label>来年への改善（1行に1つ）<textarea id="fImprove" maxlength="2000" placeholder="例：発注を1週間早くする"></textarea></label>
    <label>写真（4枚まで。大きい写真は自動で小さくします）</label>
    <div class="pics" id="fPics"></div>
    <div class="row"><input type="file" id="fFile" accept="image/*" multiple hidden><button type="button" class="btn sub" id="fPick">写真をえらぶ</button></div>
@@ -145,7 +170,16 @@ details.ev .acts{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px
   </section>
  </div>
 </main>
-<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgTitle"><div class="in"><h3 id="dlgTitle">この記録を消しますか？</h3><p id="dlgText"></p><p style="color:#c8371e;font-size:14px">写真もいっしょに消えます。元に戻せません。</p><div class="row"><button type="button" class="btn sub" id="dlgNo">やめる</button><button type="button" class="btn danger" id="dlgYes">消す</button></div></div></div>
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgTitle"><div class="in"><h3 id="dlgTitle">この記録を消しますか？</h3><p id="dlgText"></p><p style="color:#c8371e;font-size:14px">写真と時系列もいっしょに消えます。元に戻せません。</p><div class="row"><button type="button" class="btn sub" id="dlgNo">やめる</button><button type="button" class="btn danger" id="dlgYes">消す</button></div></div></div>
+<div class="dlg big" id="tDlg" hidden role="dialog" aria-modal="true" aria-labelledby="tTitleH"><div class="in form"><h3 id="tTitleH">時系列に足す</h3>
+ <div class="two"><label>日付<span class="req">必須</span><input type="date" id="tDate"></label><label>時刻（分からなければ空）<input type="time" id="tTime" style="display:block;width:100%;border:1px solid #c9d0db;border-radius:8px;padding:9px;font:inherit;font-size:16px;margin-top:2px"></label></div>
+ <div class="two"><label>グループ<input type="text" id="tGroup" maxlength="30" placeholder="例：2報告"></label><label>店舗<select id="tStore"></select></label></div>
+ <label>タイトル<span class="req">必須</span><input type="text" id="tTitle" maxlength="100"></label>
+ <label>内容<textarea id="tBody" maxlength="2000"></textarea></label>
+ <label>来年への改善<textarea id="tImprove" maxlength="1000" placeholder="例：3日早く指示を出す"></textarea></label>
+ <details style="margin-top:10px"><summary style="cursor:pointer;color:#2b5ce6;padding:8px 0">店ごとの報告・数字を直す</summary><label>数字の単位<input type="text" id="tUnit" maxlength="10" placeholder="例：個"></label><div id="tStores"></div></details>
+ <div class="msg" id="tMsg"></div><div class="row"><button type="button" class="btn del" id="tDel">消す</button><span style="flex:1"></span><button type="button" class="btn sub" id="tNo">やめる</button><button type="button" class="btn pri" id="tSave">保存する</button></div></div></div>
+<div class="dlg" id="cDlg" hidden role="dialog" aria-modal="true" aria-labelledby="cT"><div class="in"><h3 id="cT"></h3><p id="cP" style="white-space:pre-wrap;word-break:break-word"></p><div class="row"><button type="button" class="btn sub" id="cNo">やめる</button><button type="button" class="btn pri" id="cYes">はい</button></div></div></div>
 <div class="zoom fit" id="zoom" hidden><div class="bar"><button type="button" id="zoomFit">大きく</button><button type="button" id="zoomClose">✕ 閉じる</button></div><img id="zoomImg" alt=""></div>
 
 <script type="module">
@@ -153,9 +187,10 @@ details.ev .acts{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px
 // 保存：Firestore eventRecords/{id}（文と小さい写真 thumbs[]・photoIds[]）と eventPhotos/{写真id}（大きい写真）
 // 書く・直す・消す：オーナー(admin@)だけ。見る：オーナーと合言葉(apps@)
 // 売上の表・補足メモ（2026-12-23）：eventSales/{id} に分けて、オーナーと担当の指導員・店長だけ（canSales）
+// 時系列（2026-12-25）：eventTimeline/{id} に1行ずつ。見る＝オーナー・役員・指導員・担当店舗のある店長（合言葉には出さない）。直す＝オーナー
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, getDocs, writeBatch, serverTimestamp }
+import { getFirestore, collection, doc, getDoc, getDocs, query, where, writeBatch, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { portalPerm } from "../perm/mystores.js";
 
@@ -305,12 +340,15 @@ function renderList() {
       memo.forEach(s => { const li = document.createElement('li'); li.textContent = s.replace(/^[・\-]\s*/, ''); ul.appendChild(li); });
       bd.append(l, ul);
     }
+    if (e.prevImprove) bd.appendChild(impBox('去年の改善メモ', e.prevImprove, true));
+    if (e.improve) bd.appendChild(impBox('来年への改善', e.improve));
     if (e.thumbs && e.thumbs.length) {
       const th = document.createElement('div'); th.className = 'th';
       e.thumbs.forEach((src, i) => { const im = document.createElement('img'); im.src = src; im.alt = (e.title || '') + ' 写真' + (i + 1); im.onclick = () => zoomPhoto(src, (e.photoIds || [])[i]); th.appendChild(im); });
       bd.appendChild(th);
     }
-    it.appendChild(bd);
+    if (canTimeline()) { const tl = document.createElement('div'); tl.className = 'tl'; tl.textContent = '時系列を読んでいます…'; bd.appendChild(tl); it.addEventListener('toggle', () => { if (it.open && !tl.dataset.ok) { tl.dataset.ok = 1; loadTl(e, tl); } }); }
+    it.dataset.id = e.id; it.appendChild(bd);
     list.appendChild(it);
   });
 }
@@ -388,7 +426,7 @@ function openForm(e) {
   $('fDate').value = e ? e.date : ymd(new Date()); $('fEnd').value = e ? (e.end || '') : '';
   $('fStore').value = e ? e.store : (curStore || 'all');
   $('fTitle').value = e ? e.title || '' : ''; $('fBody').value = e ? e.body || '' : ''; $('fResult').value = e ? e.result || '' : '';
-  $('fSales').value = e ? salesToText(e.sales) : ''; $('fMemo').value = e ? e.memo || '' : '';
+  $('fSales').value = e ? salesToText(e.sales) : ''; $('fMemo').value = e ? e.memo || '' : ''; $('fImprove').value = e ? e.improve || '' : '';
   // pics：{thumb, pid}（今ある写真）か {thumb, big}（新しく足す写真）
   pics = e ? (e.thumbs || []).map((t, i) => ({ thumb: t, pid: (e.photoIds || [])[i] })) : [];
   renderPics(); say($('fMsg'), ''); $('form').hidden = false; $('form').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -436,6 +474,8 @@ $('fSave').onclick = async () => {
     if (editing) (editing.photoIds || []).filter(pid => !photoIds.includes(pid)).forEach(pid => b.delete(doc(db, 'eventPhotos', pid)));
     const data = { date, end: end && end !== date ? end : '', store, title, body: $('fBody').value.trim(), result: $('fResult').value.trim(),
       thumbs, photoIds, by: auth.currentUser.email, updatedAt: serverTimestamp() };
+    data.improve = $('fImprove').value.trim();
+    if (editing) ['prevImprove', 'from'].forEach(k => { if (editing[k]) data[k] = editing[k]; });
     data.at = editing && editing.at ? editing.at : serverTimestamp();
     b.set(doc(db, 'eventRecords', id), data);
     // 売上の表・補足メモは eventSales に分けて保存（見られる人を絞るため）
@@ -464,13 +504,157 @@ function askDelete(e) {
 async function removeEvent(e) {
   if (!await askDelete(e)) return;
   try {
+    const tls = await getDocs(query(collection(db, 'eventTimeline'), where('event', '==', e.id)));
     const b = writeBatch(db);
+    tls.docs.forEach(d => b.delete(doc(db, 'eventTimeline', d.id)));
     (e.photoIds || []).forEach(pid => b.delete(doc(db, 'eventPhotos', pid)));
     b.delete(doc(db, 'eventSales', e.id));
     b.delete(doc(db, 'eventRecords', e.id)); await b.commit();
     if (editing && editing.id === e.id) { $('form').hidden = true; editing = null; }
     await load();
   } catch (err) { alert('消せませんでした：' + (err.code || err.message)); }
+}
+// ---- 時系列（2026-12-25） ----
+const SHORT = { 'koku-jietai-tsuki':'築城','monorail-katano':'モノレール','kokura-katano4':'片四','kokura-tokuryoku5':'徳力','kikugaoka-ekimae':'企救丘','sangidai-dori':'産医大','yahata-rikimaru':'力丸','yahata-fujiwara':'藤原','yahata-tamachi':'田町','yahata-norimatu':'則松','ebistu-ekimae':'海老津','munakata-saburomaru':'三郎丸','munakata-zone':'ゾーン','munakata-togo5':'東郷','shingu-fukamachi':'深町' };
+const E = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+const btn = (cls, text, fn) => { const x = E('button', cls, text); x.type = 'button'; x.onclick = fn; return x; };
+function impBox(title, text, old) { const d = E('div', 'imp' + (old ? ' old' : '')); d.append(E('strong', '', title), document.createTextNode(text)); return d; }
+// 見てよい店：null＝全部、[]＝何も出さない
+function myStores() {
+  if (isOwner) return null;
+  if (P.kind !== 'person' || !P.ok) return [];
+  return P.stores || (['exec', 'sv'].includes(P.role) ? null : []);
+}
+function canTimeline() { const s = myStores(); return !s || s.length > 0; }
+const tlSort = (a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')) || (a.order || 0) - (b.order || 0);
+async function readTl(id) { const s = await getDocs(query(collection(db, 'eventTimeline'), where('event', '==', id))); return s.docs.map(d => ({ id: d.id, ...d.data() })).sort(tlSort); }
+async function loadTl(e, box) {
+  try { e.tl = await readTl(e.id); renderTl(e, box); }
+  catch (err) { box.textContent = '時系列を読めませんでした（' + (err.code || err.message) + '）'; }
+}
+function renderTl(e, box) {
+  const mine = myStores(), see = id => !mine || mine.includes(id);
+  const all = e.tl.filter(t => !t.store || t.store === 'all' || see(t.store)), rows = box._imp ? all.filter(t => t.improve || t.prevImprove) : all;
+  box.textContent = '';
+  const hd = E('div', 'hd'); hd.appendChild(E('h4', '', `時系列（${all.length}件）`));
+  if (all.length) hd.appendChild(btn('mini' + (box._imp ? ' on' : ''), '改善だけ見る', () => { box._imp = !box._imp; renderTl(e, box); }));
+  if (isOwner) {
+    hd.appendChild(btn('mini', '＋ 足す', () => openTl(e, null, box)));
+    hd.appendChild(btn('mini', '報告アプリから取り込む', ev => pullReports(e, box, ev.target)));
+    hd.appendChild(btn('mini', '来年の分を作る', () => copyNext(e)));
+  }
+  const prev = e.from && events.find(x => x.id === e.from);
+  if (prev) hd.appendChild(btn('mini', '去年の記録を見る', () => openEvent(prev.id)));
+  box.appendChild(hd);
+  if (!rows.length) { box.appendChild(E('p', 'empty', box._imp ? '改善はまだ書かれていません。' : '時系列はまだありません。')); return; }
+  let day = '';
+  rows.forEach(t => {
+    if (t.date !== day) { day = t.date; box.appendChild(E('div', 'day', dtx(day))); }
+    const it = E('div', 'it'), m = E('div', 'm');
+    if (t.time) m.appendChild(E('span', '', t.time));
+    if (t.group) m.appendChild(E('span', 'g', t.group));
+    if (t.store && t.store !== 'all') m.appendChild(E('span', 'g', SHORT[t.store] || t.store));
+    it.append(m, E('b', 't', t.title));
+    if (t.body) it.appendChild(E('div', 'tx', t.body));
+    const done = (t.done || []).filter(see), todo = (t.todo || []).filter(see), num = Object.entries(t.numbers || {}).filter(([k]) => see(k)), notes = Object.entries(t.notes || {}).filter(([k, v]) => v && see(k));
+    if (t.total && !mine) it.appendChild(E('div', 'tx', t.total));
+    if (done.length || todo.length || num.length || notes.length) {
+      const d = E('details'), n = done.length + todo.length;
+      d.appendChild(E('summary', '', n ? `報告済み ${done.length} / ${n} 店` : '店ごとの内容'));
+      const c = E('div', 'chips'); todo.forEach(k => c.appendChild(E('span', 'no', (SHORT[k] || k) + ' まだ'))); done.forEach(k => c.appendChild(E('span', '', (SHORT[k] || k) + ' 済'))); if (n) d.appendChild(c);
+      if (num.length) {
+        const tb = E('table', 'sales'), bd = E('tbody'); num.sort((a, b) => b[1] - a[1]).forEach(([k, v]) => { const r = E('tr'); r.append(E('td', '', SHORT[k] || k), E('td', '', yen(v) + (t.unit || ''))); bd.appendChild(r); });
+        if (!mine && num.length > 1) { const r = E('tr'); r.append(E('td', '', '合計'), E('td', '', yen(num.reduce((a, x) => a + (+x[1] || 0), 0)) + (t.unit || ''))); r.style.fontWeight = '700'; bd.appendChild(r); }
+        tb.appendChild(bd); d.appendChild(tb);
+      }
+      notes.forEach(([k, v]) => d.appendChild(E('div', '', `${SHORT[k] || k}：${v}`)));
+      it.appendChild(d);
+    }
+    if (t.prevImprove) it.appendChild(impBox('去年の改善メモ', t.prevImprove, true));
+    if (t.improve) it.appendChild(impBox('来年への改善', t.improve));
+    if (isOwner) { const r = E('div', 'row'); r.style.marginTop = '6px'; r.appendChild(btn('mini', t.improve ? '直す' : '直す・改善を書く', () => openTl(e, t, box))); it.appendChild(r); }
+    box.appendChild(it);
+  });
+}
+function openEvent(id) {
+  curMonth = ''; curStore = ''; renderFilters(); renderList();
+  const d = [...document.querySelectorAll('details.ev')].find(x => x.dataset.id === id); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); }
+}
+function ask(title, text) {
+  return new Promise(res => { $('cT').textContent = title; $('cP').textContent = text; $('cDlg').hidden = false; $('cNo').focus();
+    const end = v => { $('cDlg').hidden = true; res(v); }; $('cYes').onclick = () => end(true); $('cNo').onclick = () => end(false); });
+}
+let tNow = null;
+function openTl(e, t, box) {
+  tNow = { e, t, box }; const v = t || {};
+  $('tTitleH').textContent = t ? '時系列を直す' : '時系列に足す'; $('tDel').hidden = !t; say($('tMsg'), '');
+  $('tDate').value = v.date || e.date; $('tTime').value = v.time || ''; $('tGroup').value = v.group || ''; $('tTitle').value = v.title || ''; $('tBody').value = v.body || ''; $('tImprove').value = v.improve || ''; $('tUnit').value = v.unit || '';
+  const s = $('tStore'); s.textContent = ''; s.add(new Option('全店舗', 'all')); STORES.forEach(([id, nm]) => s.add(new Option(nm, id))); s.value = v.store || 'all';
+  const w = $('tStores'); w.textContent = '';
+  STORES.forEach(([id]) => {
+    const r = E('div', 'srow'); r.dataset.id = id; const sel = E('select'); [['', '対象外'], ['done', '済'], ['todo', 'まだ']].forEach(([a, b]) => sel.add(new Option(b, a)));
+    sel.value = (v.done || []).includes(id) ? 'done' : (v.todo || []).includes(id) ? 'todo' : ''; sel.setAttribute('aria-label', SHORT[id] + ' の報告');
+    const n = E('input'); n.type = 'text'; n.inputMode = 'numeric'; n.placeholder = '数字'; n.value = (v.numbers || {})[id] ?? ''; const nt = E('input', 'nt'); nt.type = 'text'; nt.maxLength = 200; nt.placeholder = 'メモ'; nt.value = (v.notes || {})[id] || '';
+    r.append(E('span', '', SHORT[id]), sel, n, nt); w.appendChild(r);
+  });
+  $('tDlg').hidden = false; $('tDlg').scrollTop = 0;
+}
+$('tNo').onclick = () => { $('tDlg').hidden = true; };
+$('tSave').onclick = async () => {
+  const { e, t, box } = tNow, date = $('tDate').value, title = $('tTitle').value.trim();
+  if (!date || !title) { say($('tMsg'), '日付とタイトルを入れてください', true); return; }
+  const d = { event: e.id, date, time: $('tTime').value, group: $('tGroup').value.trim(), store: $('tStore').value, title, body: $('tBody').value.trim(), improve: $('tImprove').value.trim(), unit: $('tUnit').value.trim(), done: [], todo: [], numbers: {}, notes: {}, order: t ? t.order || 0 : Date.now(), updatedAt: serverTimestamp() };
+  let bad = '';
+  document.querySelectorAll('#tStores .srow').forEach(r => { const id = r.dataset.id, [n, nt] = r.querySelectorAll('input'), s = r.querySelector('select').value; if (s) d[s].push(id);
+    const x = n.value.normalize('NFKC').replace(/,/g, '').trim(); if (x !== '') { if (isNaN(+x)) bad = SHORT[id]; else d.numbers[id] = +x; } if (nt.value.trim()) d.notes[id] = nt.value.trim(); });
+  if (bad) { say($('tMsg'), bad + ' の数字が読めません', true); return; }
+  if (t) ['prevImprove', 'src', 'total'].forEach(k => { if (t[k]) d[k] = t[k]; });
+  $('tSave').disabled = true;
+  try { const b = writeBatch(db), id = t ? t.id : doc(collection(db, 'eventTimeline')).id; b.set(doc(db, 'eventTimeline', id), d); await b.commit(); $('tDlg').hidden = true; await loadTl(e, box); }
+  catch (err) { say($('tMsg'), '保存できませんでした（' + (err.code || err.message) + '）', true); }
+  $('tSave').disabled = false;
+};
+$('tDel').onclick = async () => {
+  const { e, t, box } = tNow; $('tDlg').hidden = true;
+  if (!await ask('この1件を消しますか？', `${dtx(t.date)}「${t.title}」\n元に戻せません。`)) { $('tDlg').hidden = false; return; }
+  try { const b = writeBatch(db); b.delete(doc(db, 'eventTimeline', t.id)); await b.commit(); await loadTl(e, box); } catch (err) { alert('消せませんでした：' + (err.code || err.message)); }
+};
+// 報告アプリの同じ名前のイベントから、新しい指示と報告を足す（書いた文・改善・手で直した「済」は変えない）
+async function pullReports(e, box, b0) {
+  b0.disabled = true;
+  try {
+    const ts = (await getDocs(collection(db, 'reportTasks'))).docs.map(d => ({ id: d.id, ...d.data() })).filter(t => t.event === e.title);
+    if (!ts.length) { await ask('取り込むものがありません', `報告アプリに「${e.title}」という名前のイベントの指示がありません。`); b0.disabled = false; return; }
+    const ps = (await getDocs(collection(db, 'reportPosts'))).docs.map(d => d.data()), ms = x => x && x.toMillis ? x.toMillis() : Date.parse(x) || 0;
+    const cur = await readTl(e.id), b = writeBatch(db); let add = 0, upd = 0;
+    ts.forEach(t => {
+      const mine = ps.filter(p => p.task === t.id).sort((x, y) => ms(x.at) - ms(y.at)), old = cur.find(c => c.src === 'task:' + t.id);
+      const done = new Set([...(old ? old.done || [] : []), ...(t.lineDone || []), ...mine.filter(p => p.done).map(p => p.store)]);
+      const target = new Set([...(t.stores || []), ...(old ? [...(old.done || []), ...(old.todo || [])] : [])]);
+      const numbers = { ...(t.lineNumbers || {}), ...(old ? old.numbers || {} : {}) }, notes = { ...(t.lineNotes || {}), ...(old ? old.notes || {} : {}) };
+      mine.forEach(p => { if (typeof p.number === 'number') numbers[p.store] = p.number; if (p.text) notes[p.store] = p.text; });
+      const st = { done: [...done], todo: [...target].filter(x => !done.has(x)), numbers, notes };
+      const key = o => JSON.stringify([[...(o.done || [])].sort(), [...(o.todo || [])].sort(), Object.entries(o.numbers || {}).sort(), Object.entries(o.notes || {}).sort()]);
+      if (old) { if (key(old) === key(st)) return; const { id, ...rest } = old; b.set(doc(db, 'eventTimeline', id), { ...rest, ...st, updatedAt: serverTimestamp() }); upd++; }
+      else { const w = new Date(ms(t.createdAt)), p2 = n => String(n).padStart(2, '0'); b.set(doc(collection(db, 'eventTimeline')), { event: e.id, date: ymd(w), time: p2(w.getHours()) + ':' + p2(w.getMinutes()), group: t.group || '', store: 'all', title: t.title || '', body: t.body || '', improve: '', unit: t.unit || '', ...st, src: 'task:' + t.id, order: w.getTime(), updatedAt: serverTimestamp() }); add++; }
+    });
+    if (add || upd) await b.commit();
+    await loadTl(e, box); await ask('取り込みました', add || upd ? `新しく足した ${add}件・報告を更新した ${upd}件` : '新しい報告はありませんでした。');
+  } catch (err) { alert('取り込めませんでした：' + (err.code || err.message)); b0.disabled = false; }
+}
+// 来年の分：流れを1年後の日付で写し、今年の改善を「去年の改善メモ」として引きつぐ。今年の記録は変えない
+async function copyNext(e) {
+  const made = events.find(x => x.from === e.id);
+  if (made) { if (await ask('来年の分はもうあります', `「${made.title}」を開きますか？`)) openEvent(made.id); return; }
+  const next = s => { if (!s) return ''; const [y, m, d] = s.split('-').map(Number); return ymd(new Date(y + 1, m - 1, m === 2 && d === 29 ? 28 : d)); };
+  const y = +e.date.slice(0, 4), title = e.title.includes(String(y)) ? e.title.replace(String(y), String(y + 1)) : (e.title + ' ' + (y + 1)).slice(0, 60);
+  if (!await ask('来年の分を作りますか？', `「${title}」を作ります。\n流れ（時系列 ${e.tl.length}件）は1年後の日付で写します。改善は「去年の改善メモ」として付きます。\n店ごとの報告・数字・売上・写真は空から始まります。今年の記録はそのまま残ります。`)) return;
+  try {
+    const b = writeBatch(db), ref = doc(collection(db, 'eventRecords')), rec = { date: next(e.date), end: next(e.end), store: e.store, title, body: e.body || '', result: '', improve: '', from: e.id, thumbs: [], photoIds: [], by: OWNER, at: serverTimestamp(), updatedAt: serverTimestamp() };
+    if (e.improve) rec.prevImprove = e.improve; b.set(ref, rec);
+    e.tl.forEach(t => { const n = { event: ref.id, date: next(t.date), time: t.time || '', group: t.group || '', store: t.store || 'all', title: t.title, body: t.body || '', improve: '', unit: t.unit || '', done: [], todo: [...(t.done || []), ...(t.todo || [])], numbers: {}, notes: {}, order: t.order || 0, updatedAt: serverTimestamp() }; if (t.improve) n.prevImprove = t.improve; b.set(doc(collection(db, 'eventTimeline')), n); });
+    await b.commit(); await load(); openEvent(ref.id);
+  } catch (err) { alert('作れませんでした：' + (err.code || err.message)); }
 }
 </script>
 <!-- ログイン端末の記録（総合管理画面の権限の設定で見る。2026-12-21） -->
