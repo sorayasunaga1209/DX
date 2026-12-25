@@ -58,7 +58,7 @@ const DEF_ROLES = [
   { id: 'public', name: 'ログインなし', apps: ['shift', 'hachu', 'dakoku'] },
   { id: 'exec', name: '役員', apps: ALL_APPS.slice() },
   { id: 'sv', name: '指導員', apps: ['shift', 'shiftphoto', 'event', 'houkoku', 'xmasreport', 'hachu', 'dakoku', 'laborcost', 'shinchoku'] },
-  { id: 'mgr', name: '店長', apps: ['shift', 'shiftphoto', 'event', 'hachu', 'dakoku'] }
+  { id: 'mgr', name: '店長', apps: ['shift', 'shiftphoto', 'event', 'xmasreport', 'hachu', 'dakoku'] }
 ];
 
 const rolesDoc = () => doc(db, 'stores', '_common', 'data', 'portalRoles');

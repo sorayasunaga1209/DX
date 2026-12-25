@@ -18,75 +18,106 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#eef1f5;color:#1d2330;font:16px/1.5 "Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif}
-header{background:#14532d;color:#fff;padding:16px}
+header{background:#14532d;color:#fff;padding:14px 16px}
 header .in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header h1{margin:0;font-size:22px;letter-spacing:.04em}
 header a{color:#d1fadf;font-size:14px}
 header .sp{flex:1}
 header .who{font-size:13px;color:#d1fadf}
 header button{background:transparent;border:1px solid #86efac;color:#fff;border-radius:6px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
-main{max-width:900px;margin:0 auto;padding:16px 16px 60px}
+main{max-width:900px;margin:0 auto;padding:14px 16px 70px}
 .box{background:#fff;border:1px solid #d6dbe3;border-radius:12px;padding:16px;margin-bottom:14px}
 h2{margin:0 0 6px;font-size:20px}
 h3{margin:0 0 10px;font-size:17px}
 .sub{font-size:13px;color:#667085}
 .gate p{margin:0 0 10px;font-size:14px;color:#475467}
-.gate input{width:100%;max-width:320px;border:1px solid #c9d0db;border-radius:8px;padding:10px;font:inherit;font-size:16px}
+input,textarea,select{font:inherit;font-size:16px;border:1px solid #c9d0db;border-radius:8px;padding:9px 10px;background:#fff;color:inherit}
+textarea{width:100%;min-height:80px;resize:vertical}
+.gate input{width:100%;max-width:320px}
 .btn{border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;background:#15803d;color:#fff}
+.btn.sub2{background:#fff;color:#14532d;border:1px solid #86b59a}
+.btn.red{background:#fff;color:#b42318;border:1px solid #f4a29a}
+.btn:disabled{opacity:.5;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .msg{font-size:14px;margin-top:8px;min-height:1em;color:#c8371e}
-/* イベントを選ぶ */
-.evs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:thin}
-.evs button{flex:none;border:1px solid #c9d0db;background:#fff;border-radius:999px;padding:7px 16px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.bar .sp{flex:1}
+.evs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+.evs button{flex:none;border:1px solid #c9d0db;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
 .evs button.on{background:#344054;color:#fff;border-color:#344054}
-.asof{display:inline-block;background:#fef0c7;color:#93370d;border-radius:8px;padding:4px 12px;font-weight:700;font-size:15px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px;position:sticky;top:0;z-index:5;background:#eef1f5;padding:6px 0}
-.tabs button{border:1px solid #d6dbe3;background:#fff;border-radius:10px;padding:10px 4px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;min-height:46px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px;position:sticky;top:0;z-index:5;background:#eef1f5;padding:6px 0}
+.tabs button{border:1px solid #d6dbe3;background:#fff;border-radius:10px;padding:9px 2px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;min-height:46px}
 .tabs button.on{background:#14532d;color:#fff;border-color:#14532d}
-.tabs .n{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:999px;background:#c8371e;color:#fff;font-size:12px;line-height:20px}
+.tabs .n{display:inline-block;min-width:20px;margin-left:3px;padding:0 6px;border-radius:999px;background:#c8371e;color:#fff;font-size:12px;line-height:20px}
 .tabs button.on .n{background:#fff;color:#c8371e}
-.item{border-top:1px solid #eef1f5;padding:12px 0}
-.item:first-of-type{border-top:none;padding-top:2px}
-.it{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.it .tt{font-weight:700;font-size:16px;flex:1 1 200px}
-.when{font-size:13px;color:#667085}
-.cnt{font-size:13px;color:#475467;font-weight:700;white-space:nowrap}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
-.chip{border-radius:999px;padding:4px 12px;font-size:15px;font-weight:700;background:#fee4e2;color:#b42318}
-.chip.check{background:#fef0c7;color:#93370d}
-.chip small{font-weight:400;font-size:12px}
-.note{font-size:13px;color:#475467}
-.badge{font-size:13px;border-radius:6px;padding:1px 10px;font-weight:700;white-space:nowrap}
-.badge.ok{background:#dcfae6;color:#067647}.badge.todo{background:#fee4e2;color:#b42318}
 .gh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .gh h3{margin:0;flex:1}
-.gl{list-style:none;margin:0;padding:0}
-.gl li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #eef1f5}
-.gl li:first-child{border-top:none}
-.gl .st{flex:none;width:44px;text-align:center;border-radius:6px;font-weight:800;font-size:14px;padding:2px 0}
-.gl .st.ok{background:#dcfae6;color:#067647}.gl .st.todo{background:#fee4e2;color:#b42318}
-.gl .bd{flex:1;min-width:0}
-.gl .bd b{font-size:15px}
-.gl .chips{margin-top:4px}.gl .chip{font-size:14px;padding:2px 10px}
+.task{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #eef1f5;padding:11px 0;font:inherit;color:inherit;cursor:pointer}
+.task:first-of-type{border-top:none}
+.task .it{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.task .tt{font-weight:700;font-size:16px;flex:1 1 180px}
+.task .tt::after{content:" ›";color:#98a2b3}
+.meta{font-size:13px;color:#667085;white-space:nowrap}
+.meta.late{color:#b42318;font-weight:700}
+.cnt{font-size:13px;color:#475467;font-weight:700;white-space:nowrap}
+.kind{font-size:12px;border-radius:6px;padding:0 7px;background:#eef1f5;color:#344054;font-weight:700;white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;align-items:center}
+.chip{border-radius:999px;padding:3px 11px;font-size:14px;font-weight:700;background:#fee4e2;color:#b42318;border:0;font-family:inherit}
+.chip.posted,.chip.check{background:#fef0c7;color:#93370d}
+.chip.ok{background:#dcfae6;color:#067647}
+.chip small{font-weight:400;font-size:12px}
+.badge{font-size:13px;border-radius:6px;padding:1px 10px;font-weight:700;white-space:nowrap}
+.badge.ok{background:#dcfae6;color:#067647}.badge.todo{background:#fee4e2;color:#b42318}
+.st{flex:none;display:inline-block;width:42px;text-align:center;border-radius:6px;font-weight:800;font-size:13px;padding:1px 0}
+.st.ok{background:#dcfae6;color:#067647}.st.todo{background:#fee4e2;color:#b42318}
+.gl .task .it{flex-wrap:nowrap;align-items:flex-start}
+.daysep{font-weight:800;color:#2b5ce6;font-size:14px;margin:14px 0 2px;padding-top:10px;border-top:2px solid #eef1f5}
+.daysep:first-of-type{border-top:none;margin-top:0;padding-top:0}
+/* 詳細 */
+.back{border:0;background:none;color:#14532d;font:inherit;font-weight:700;cursor:pointer;padding:6px 0;margin-bottom:6px}
+.body{white-space:pre-wrap;font-size:15px;margin:8px 0;background:#f8fafc;border-radius:8px;padding:10px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;margin-top:8px}
+.grid div{border-radius:8px;padding:6px 8px;font-size:14px;font-weight:700;text-align:center;line-height:1.3}
+.grid .ok{background:#dcfae6;color:#067647}.grid .todo{background:#fee4e2;color:#b42318}.grid .posted{background:#fef0c7;color:#93370d}
+.grid small{display:block;font-weight:400;font-size:11px}
+.post{border-top:1px solid #eef1f5;padding:12px 0}
+.post:first-of-type{border-top:none}
+.post .ph{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.post .sn{font-weight:800}
+.post .tx{white-space:pre-wrap;margin-top:4px}
+.post .num{font-size:20px;font-weight:800;margin-top:2px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.thumbs img{width:92px;height:92px;object-fit:cover;border-radius:8px;cursor:pointer;background:#eef1f5}
+.donebadge{background:#16a34a;color:#fff;border-radius:6px;padding:0 8px;font-size:12px;font-weight:800}
 .totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:6px 0 12px}
 .totals div{border:1px solid #d6dbe3;border-radius:10px;padding:8px;text-align:center}
 .totals .k{font-size:13px;color:#475467;font-weight:700}
 .totals .v{font-size:22px;font-weight:800}
 .rank{list-style:none;margin:0;padding:0}
-.rank li{display:grid;grid-template-columns:28px 72px 1fr 52px;gap:8px;align-items:center;padding:4px 0;font-size:15px}
+.rank li{display:grid;grid-template-columns:26px 78px 1fr 60px;gap:8px;align-items:center;padding:4px 0;font-size:15px}
 .rank .no{color:#98a2b3;font-size:13px;text-align:right}
 .rank .nm{font-weight:700}
 .rank .tr{height:12px;border-radius:6px;background:#eef1f5;overflow:hidden}
 .rank .tr i{display:block;height:100%;background:#16a34a;border-radius:6px}
 .rank .v{text-align:right;font-weight:700}
-.done{list-style:none;margin:0;padding:0}
-.done li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #eef1f5;font-size:15px}
-.done li:first-child{border-top:none}
-.done .g{flex:none;background:#eef1f5;border-radius:6px;padding:0 8px;font-size:12px;color:#344054;font-weight:700;white-space:nowrap}
-.done .tt{flex:1;min-width:0}
+/* フォーム */
+.f{display:grid;gap:12px}
+.f label.l{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+.f input[type=text],.f input[type=number],.f input[type=datetime-local],.f select{width:100%}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opts label{display:flex;align-items:center;gap:6px;border:1px solid #c9d0db;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:15px;min-height:44px}
+.opts label:has(input:checked){border-color:#15803d;background:#ecfdf3;font-weight:700}
+.stpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-top:8px}
+.stpick label{display:flex;align-items:center;gap:6px;border:1px solid #e4e7ec;border-radius:8px;padding:6px 8px;font-size:14px;cursor:pointer}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:50;padding:10px}
+.ov img{max-width:100%;max-height:100%;border-radius:6px}
+.ov .x{position:absolute;top:10px;right:14px;color:#fff;font-size:30px;background:none;border:0;cursor:pointer}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+.dlg .in{background:#fff;border-radius:12px;padding:18px;max-width:400px;width:100%}
 .empty{color:#98a2b3;font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2330;color:#fff;border-radius:8px;padding:10px 18px;font-size:14px;z-index:70}
 [hidden]{display:none!important}
-@media (max-width:600px){main{padding:10px 10px 50px}.box{padding:12px}header{padding:12px}header h1{font-size:20px}.totals .v{font-size:19px}.rank li{grid-template-columns:24px 64px 1fr 46px;font-size:14px}}
+@media (max-width:600px){main{padding:10px 10px 60px}.box{padding:12px}header{padding:12px}header h1{font-size:20px}.tabs button{font-size:13px}.rank li{grid-template-columns:22px 70px 1fr 54px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -94,47 +125,62 @@ h3{margin:0 0 10px;font-size:17px}
 <main>
  <section class="box gate" id="gate" hidden>
   <h2>ログイン</h2>
-  <p>指導員の方は、総合管理画面の「ログイン」で名前を選んで入ってから開いてください。オーナーはここでパスワードを入れても入れます。</p>
+  <p>店長・指導員の方は、総合管理画面の「ログイン」で名前を選んで入ってから開いてください。オーナーはここでパスワードを入れても入れます。</p>
   <input type="password" id="pw" autocomplete="current-password" placeholder="オーナーのパスワード">
   <div class="row"><button type="button" class="btn" id="asOwner">オーナーでログイン</button><a href="../" style="font-size:14px">総合管理画面でログインする</a></div>
   <div class="msg" id="gateMsg"></div>
  </section>
  <div id="app" hidden>
-  <div class="evs" id="evs"></div>
-  <div id="top"></div>
-  <div class="tabs" id="tabs"></div>
-  <div id="view"></div>
+  <div id="list">
+   <div class="bar"><div class="evs" id="evs"></div><span class="sp"></span><button type="button" class="btn sub2" id="reload">更新</button><button type="button" class="btn" id="newTask" hidden>＋ 指示を出す</button></div>
+   <div class="tabs" id="tabs"></div>
+   <div id="view"></div>
+  </div>
+  <div id="detail" hidden></div>
+  <div id="form" hidden></div>
  </div>
 </main>
 
 <script type="module">
-// 報告（2026-12-25）：LINE の報告グループの指示と、店ごとの報告状況を見る。イベントごと（クリスマス2026 など）に使い回す
-// データ：Firestore reports/{イベントid} = { json: 本体の JSON 文字列, at }（Claude が書く。社内情報なので公開ファイルには置かない）
-//   本体＝{ id, title, order, asOf, source, stores:[店id], excluded,
-//          groups:[{ name, tasks:[{ title, when?, states:{店id:'done'|'todo'|'check'}, notes?:{店id:メモ}, note? }], counts?:[{ title, totals:[[名,数]], byStoreLabel, byStore:{店id:数}, unit, memo }] }] }
-//   states に無い店はその指示の対象外。'check'＝未確認。新しいイベントは reports に1件足す、指示は tasks に足す
-// 見られる人：オーナーと、総合管理画面でログインして役割に「報告」がある人（担当店舗があればその店だけ）
+// 報告（2026-12-25）：LINE の報告グループと同じ流れ。指示を出す → 各店が報告（写真・数字・文章・済）→ 集める
+// データ（Firestore。社内情報なので公開ファイルには置かない）：
+//   reportTasks/{id}  = 指示 { event, group, title, body, due('YYYY-MM-DDTHH:mm'), targetMode('all'|'exceptTsuki'|'pick'), stores:[店id], kind('photo'|'number'|'text'|'done'), unit,
+//                              createdAt(ISO), by, imported?, lineDone?:[店id], lineCheck?:[店id], lineNotes?:{店id:メモ}, lineNumbers?:{店id:数}, lineTotals?:[{k:名,v:数}], lineMemo? }
+//   reportPosts/{id}  = 投稿 { task, event, store, by, at(ISO), text, number, thumbs:[小さい写真], photoCount, done }
+//   reportPhotos/{投稿id} = { post, photos:[大きい写真] }（押したときに読む）
+//   店の「済」＝ その店の投稿に done:true がある（文章の最後が「済」なら自動で done）か、LINE から取り込んだ lineDone。対象の店が全部済 → 完了
+// 見られる人：オーナー・役員・指導員は全部（担当店舗が決まっている人はその店だけ）。店長は自店の分を見て投稿。指示を出せるのはオーナー・役員・指導員
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, collection, getDocs, getDoc, addDoc, setDoc, deleteDoc, doc, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { portalPerm } from "../perm/mystores.js";
 
-// 店の短い名前（報告グループでの呼び方）
-const SHORT = {
-  'koku-jietai-tsuki': '築城', 'monorail-katano': 'モノレール', 'kokura-katano4': '片四', 'kokura-tokuryoku5': '徳力', 'kikugaoka-ekimae': '企救丘',
-  'sangidai-dori': '産医大', 'yahata-rikimaru': '力丸', 'yahata-fujiwara': '藤原', 'yahata-tamachi': '田町', 'yahata-norimatu': '則松', 'ebistu-ekimae': '海老津',
-  'munakata-saburomaru': '三郎丸', 'munakata-zone': 'ゾーン', 'munakata-togo5': '東郷', 'shingu-fukamachi': '深町'
-};
+// 店（ほかのアプリと同じ並び）と、報告グループでの呼び方
+const STORES = [
+  ['koku-jietai-tsuki','築城'],
+  ['monorail-katano','モノレール'],['kokura-katano4','片四'],['kokura-tokuryoku5','徳力'],['kikugaoka-ekimae','企救丘'],
+  ['sangidai-dori','産医大'],['yahata-rikimaru','力丸'],['yahata-fujiwara','藤原'],['yahata-tamachi','田町'],['yahata-norimatu','則松'],['ebistu-ekimae','海老津'],
+  ['munakata-saburomaru','三郎丸'],['munakata-zone','ゾーン'],['munakata-togo5','東郷'],
+  ['shingu-fukamachi','深町']
+];
+const SHORT = Object.fromEntries(STORES), ORDER = Object.fromEntries(STORES.map((s, i) => [s[0], i]));
+const GROUPS = ['1 報告', '2 報告', '3 報告', '❹報告', '❺報告', '月末計数報告'];
+const KINDS = { photo: '写真', number: '数字', done: '「済」のみ', text: '文章' };
 const OWNER = 'admin@shift.ykousandx.com';
 const app = initializeApp({ apiKey: "AIzaSyA3vBi-6kHgifiJfI46pQG02D2QRK2OKnA", authDomain: "shift-manager-df1f9.firebaseapp.com",
   projectId: "shift-manager-df1f9", appId: "1:649573674845:web:60736d9284fc0d536082b4" }, 'reports');
 const auth = getAuth(app), pageDb = getFirestore(app);
 const P = await portalPerm('xmasreport');
-const LIMITED = P.kind === 'person' && !!P.stores;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nm = id => SHORT[id] || id;
-let EVENTS = [], E = null, tab = 'todo';
+const DOW = '日月火水木金土';
+const fmt = s => { if (!s) return ''; const d = new Date(s); if (isNaN(d)) return String(s); return `${d.getMonth() + 1}/${d.getDate()}(${DOW[d.getDay()]}) ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const dayOf = s => { const d = new Date(s); return isNaN(d) ? '' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const dayLabel = k => { const [y, m, d] = k.split('-').map(Number); return `${y}年${m}月${d}日（${DOW[new Date(y, m - 1, d).getDay()]}）`; };
+
+let db = null, ME = null;   // ME = { name, owner, issuer, stores(null=全店) }
+let TASKS = [], POSTS = [], evSel = '', tab = 'todo';
 
 // ---- ログイン ----
 $('asOwner').onclick = async () => {
@@ -150,101 +196,291 @@ onAuthStateChanged(auth, async u => {
   const ok = pageOwner || viaPortal;
   $('gate').hidden = ok; $('app').hidden = !ok; $('logout').hidden = !pageOwner;
   $('toPortal').hidden = !(ok && (pageOwner || P.kind === 'owner'));
-  $('who').textContent = ok ? (pageOwner || P.kind === 'owner' ? 'オーナー' : P.name + ' さん' + (LIMITED ? '（担当店舗）' : '')) : '';
   if (P.kind === 'person' && !P.ok) $('gateMsg').textContent = 'このアプリを使う権限がありません。オーナーに確認してください。';
   if (u && !pageOwner) { await signOut(auth); return; }
-  if (!ok) { EVENTS = []; E = null; ['evs', 'top', 'tabs', 'view'].forEach(k => $(k).innerHTML = ''); return; }
-  await load(pageOwner ? pageDb : P.db);
+  if (!ok) { ME = null; TASKS = []; POSTS = []; ['evs', 'tabs', 'view', 'detail', 'form'].forEach(k => $(k).innerHTML = ''); $('who').textContent = ''; return; }
+  const owner = pageOwner || P.kind === 'owner';
+  const role = owner ? 'owner' : (P.role || '');
+  const wide = owner || role === 'exec' || role === 'sv';   // 全部見られるのはオーナー・役員・指導員だけ。役割が未設定の人は担当店舗だけ
+  const stores = owner ? null : (P.stores || (wide ? null : []));
+  ME = { name: owner ? 'オーナー' : P.name, owner, issuer: owner || role === 'exec' || role === 'sv', stores };
+  db = pageOwner ? pageDb : P.db;
+  $('who').textContent = owner ? 'オーナー' : P.name + ' さん' + (stores ? '（' + (stores.map(nm).join('・') || '店の設定なし') + '）' : '');
+  $('newTask').hidden = !ME.issuer;
+  await load();
 });
+$('reload').onclick = () => load();
 
-async function load(db) {
+async function load() {
   try {
-    const snap = await getDocs(collection(db, 'reports'));
-    EVENTS = snap.docs.map(d => { try { return JSON.parse(d.data().json); } catch (e) { return null; } }).filter(Boolean)
-      .sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || String(b.asOf).localeCompare(String(a.asOf)));
-  } catch (e) { EVENTS = []; }
-  if (!EVENTS.length) { $('view').innerHTML = '<section class="box"><p class="empty">まだ報告のデータがありません。</p></section>'; return; }
-  const [he, ht] = location.hash.slice(1).split('/');
-  E = EVENTS.find(e => e.id === he) || EVENTS[0];
-  if (['todo', 'group', 'done'].includes(ht)) tab = ht;
-  render();
+    const t = await getDocs(collection(db, 'reportTasks'));
+    TASKS = t.docs.map(d => ({ id: d.id, ...d.data() }));
+    let ps;
+    if (ME.stores) ps = ME.stores.length ? await getDocs(query(collection(db, 'reportPosts'), where('store', 'in', ME.stores.slice(0, 30)))) : { docs: [] };
+    else ps = await getDocs(collection(db, 'reportPosts'));
+    POSTS = ps.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { TASKS = []; POSTS = []; toast('読み込めませんでした'); }
+  route();
 }
 
-// 自分に見える店（担当店舗だけの人はその店だけ）
-const mine = id => !LIMITED || P.stores.includes(id);
-const sts = t => Object.entries(t.states || {}).filter(([id]) => mine(id));
-const visible = t => sts(t).length > 0;
-const leftOf = t => sts(t).filter(([, s]) => s !== 'done');
-const isTodo = t => leftOf(t).length > 0;
-const chipsOf = t => leftOf(t).map(([id, s]) => { const n = t.notes && t.notes[id];
-  return `<span class="chip${s === 'check' ? ' check' : ''}">${esc(nm(id))}${n ? `<small>（${esc(n)}）</small>` : ''}</span>`; }).join('');
-const cntOf = t => { const a = sts(t); return a.length > 1 ? `<span class="cnt">${a.filter(([, s]) => s === 'done').length} / ${a.length} 店 報告済み</span>` : ''; };
-const leftLabel = t => leftOf(t).every(([, s]) => s === 'check') ? '確認：' : '残り：';
+// ---- 見える範囲・状態 ----
+const mine = id => !ME.stores || ME.stores.includes(id);
+const targetOf = t => (t.stores || []).filter(mine).sort((a, b) => ORDER[a] - ORDER[b]);
+const visibleTask = t => targetOf(t).length > 0;
+const postsOf = (t, id) => POSTS.filter(p => p.task === t.id && (!id || p.store === id)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+function storeState(t, id) {   // 'ok' | 'posted'（投稿はあるが済ではない）| 'check'（未確認）| 'todo'
+  if ((t.lineDone || []).includes(id) || postsOf(t, id).some(p => p.done)) return 'ok';
+  if (postsOf(t, id).length) return 'posted';
+  if ((t.lineCheck || []).includes(id)) return 'check';
+  return 'todo';
+}
+const leftOf = t => targetOf(t).filter(id => storeState(t, id) !== 'ok');
+const isDone = t => leftOf(t).length === 0;
+const events = () => { const m = new Map(); TASKS.filter(visibleTask).forEach(t => { const k = t.event || '（イベントなし）'; m.set(k, Math.max(m.get(k) || 0, Date.parse(t.createdAt) || 0)); }); return [...m.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]); };
+const late = t => t.due && !isDone(t) && Date.parse(t.due) < Date.now();
+function numbersOf(t) {   // 店ごとの数字（いちばん新しい投稿。無ければ LINE から取り込んだ数字）
+  const r = {};
+  targetOf(t).forEach(id => { const p = postsOf(t, id).find(x => x.number != null && x.number !== ''); if (p) r[id] = Number(p.number); else if (t.lineNumbers && t.lineNumbers[id] != null) r[id] = Number(t.lineNumbers[id]); });
+  return r;
+}
 
-function render() {
-  const groups = (E.groups || []).map(g => ({ ...g, tasks: (g.tasks || []).filter(visible) }));
-  const all = groups.flatMap(g => g.tasks.map(t => ({ g: g.name, t })));
-  const nTodo = all.filter(x => isTodo(x.t)).length;
-  const myStores = (E.stores || []).filter(mine);
-  $('evs').innerHTML = EVENTS.length > 1 ? EVENTS.map(e => `<button type="button" data-ev="${esc(e.id)}"${e.id === E.id ? ' class="on"' : ''}>${esc(e.title)}</button>`).join('') : '';
-  $('evs').querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { E = EVENTS.find(e => e.id === b.dataset.ev); tab = 'todo'; go(); });
-  $('top').innerHTML = `<section class="box"><h2>${esc(E.title)}</h2><span class="asof">${esc(E.asOf)} 時点</span>` +
-    (E.source ? `<div class="sub" style="margin-top:8px">${esc(E.source)}</div>` : '') +
-    `<div class="sub">対象：${LIMITED ? '担当店舗（' + myStores.map(nm).join('・') + '）' : myStores.length + ' 店舗（' + myStores.map(nm).join('・') + '）'}</div>` +
-    (E.excluded ? `<div class="sub">数えていないもの：${esc(E.excluded)}</div>` : '') + `</section>`;
+// ---- 画面の切りかえ（#t/指示id、#new、#list/タブ）----
+function route() {
+  const h = location.hash.slice(1);
+  $('list').hidden = $('detail').hidden = $('form').hidden = true;
+  if (h.startsWith('t/')) { const t = TASKS.find(x => x.id === h.slice(2)); if (t && visibleTask(t)) { $('detail').hidden = false; renderDetail(t); return; } }
+  if (h === 'new' && ME.issuer) { $('form').hidden = false; renderForm(); return; }
+  if (['todo', 'group', 'done', 'log'].includes(h)) tab = h;
+  $('list').hidden = false; renderList();
+}
+window.addEventListener('hashchange', () => { if (ME) route(); });
+const go = h => { location.hash = h; };
+$('newTask').onclick = () => go('new');
+
+// ---- 一覧 ----
+function renderList() {
+  const evList = events();
+  if (evSel && !evList.includes(evSel)) evSel = '';
+  if (!evSel && evList.length) evSel = evList[0];
+  $('evs').innerHTML = evList.length > 1 ? evList.map(e => `<button type="button" data-ev="${esc(e)}"${e === evSel ? ' class="on"' : ''}>${esc(e)}</button>`).join('') : (evList[0] ? `<b style="font-size:17px">${esc(evList[0])}</b>` : '');
+  $('evs').querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { evSel = b.dataset.ev; renderList(); });
+  const tasks = TASKS.filter(visibleTask).filter(t => tab === 'log' || (t.event || '（イベントなし）') === evSel);
+  const todo = tasks.filter(t => !isDone(t));
   const tb = $('tabs'); tb.textContent = '';
-  [['todo', '未完了', nTodo], ['group', 'グループ別', 0], ['done', '完了済み', 0]].forEach(([k, label, n]) => {
+  [['todo', '未完了', tab === 'log' ? 0 : todo.length], ['group', 'グループ別', 0], ['done', '完了済み', 0], ['log', '記録', 0]].forEach(([k, label, n]) => {
     const b = document.createElement('button'); b.type = 'button'; if (k === tab) b.className = 'on';
     b.innerHTML = esc(label) + (n ? `<span class="n">${n}</span>` : '');
-    b.onclick = () => { tab = k; go(); window.scrollTo({ top: $('tabs').offsetTop - 4 }); };
-    tb.appendChild(b);
+    b.onclick = () => go(k); tb.appendChild(b);
   });
-  $('view').innerHTML = tab === 'todo' ? todoHtml(groups) : tab === 'group' ? groupHtml(groups) : doneHtml(all);
+  if (ME.stores && !ME.stores.length) { $('view').innerHTML = '<section class="box"><p class="empty">担当の店舗がまだ決まっていません。オーナーに、総合管理画面の「権限の設定」で担当店舗を選んでもらってください。</p></section>'; return; }
+  if (!TASKS.filter(visibleTask).length) { $('view').innerHTML = `<section class="box"><p class="empty">まだ指示がありません。${ME.issuer ? '「＋ 指示を出す」から作れます。' : ''}</p></section>`; return; }
+  $('view').innerHTML = tab === 'todo' ? todoHtml(tasks) : tab === 'group' ? groupHtml(tasks) : tab === 'done' ? doneHtml(tasks) : logHtml(TASKS.filter(visibleTask));
+  $('view').querySelectorAll('[data-task]').forEach(b => b.onclick = () => go('t/' + b.dataset.task));
+  const cp = $('copyLack'); if (cp) cp.onclick = () => copyText(lackText(todo));
 }
-function go() { history.replaceState(null, '', '#' + E.id + '/' + tab); render(); }
-
-// 「未完了」：グループ名を見出しにして、残り店舗をチップで
-function todoHtml(groups) {
-  const h = groups.map(g => {
-    const list = g.tasks.filter(isTodo); if (!list.length) return '';
-    return `<section class="box"><div class="gh"><h3>${esc(g.name)}</h3><span class="badge todo">未完了 ${list.length}</span></div>` +
-      list.map(t => `<div class="item"><div class="it"><span class="tt">${esc(t.title)}</span>${t.when ? `<span class="when">${esc(t.when)}</span>` : ''}${cntOf(t)}</div>` +
-        `<div class="chips"><span class="sub">${leftLabel(t)}</span>${chipsOf(t)}${t.note ? `<span class="note">${esc(t.note)}</span>` : ''}</div></div>`).join('') + `</section>`;
-  }).join('');
-  return h || '<section class="box"><p class="empty">未完了の指示はありません。</p></section>';
+const groupsOf = tasks => { const g = GROUPS.slice(); tasks.forEach(t => { if (t.group && !g.includes(t.group)) g.push(t.group); }); return g; };
+const byNew = (a, b) => String(b.createdAt).localeCompare(String(a.createdAt));
+function taskRow(t, withChips) {
+  const all = targetOf(t), done = all.filter(id => storeState(t, id) === 'ok').length;
+  return `<button type="button" class="task" data-task="${esc(t.id)}"><div class="it"><span class="tt">${esc(t.title)}</span><span class="kind">${esc(KINDS[t.kind] || '')}</span>` +
+    `<span class="meta${late(t) ? ' late' : ''}">${t.due ? '期限 ' + fmt(t.due) : fmt(t.createdAt) + (t.imported ? '' : ' 指示')}</span>` +
+    (all.length > 1 ? `<span class="cnt">${done} / ${all.length} 店</span>` : '') + `</div>` +
+    (withChips && !isDone(t) ? `<div class="chips"><span class="sub">未報告：</span>${leftOf(t).map(id => chip(t, id)).join('')}</div>` : '') + `</button>`;
 }
-
-// 「グループ別」：グループごとに、指示ごとの状態
-function groupHtml(groups) {
-  return groups.map(g => {
-    const list = g.tasks.slice().sort((a, b) => isTodo(b) - isTodo(a));
-    const n = list.filter(isTodo).length;
-    let h = `<section class="box"><div class="gh"><h3>${esc(g.name)}</h3>${n ? `<span class="badge todo">未完了 ${n}</span>` : `<span class="badge ok">全部 済</span>`}</div>`;
-    h += list.length ? `<ul class="gl">` + list.map(t => isTodo(t)
-      ? `<li><span class="st todo">まだ</span><span class="bd"><b>${esc(t.title)}</b>${t.when ? ` <span class="when">${esc(t.when)}</span>` : ''} ${cntOf(t)}<div class="chips"><span class="sub">${leftLabel(t)}</span>${chipsOf(t)}</div></span></li>`
-      : `<li><span class="st ok">済</span><span class="bd"><b>${esc(t.title)}</b></span></li>`).join('') + `</ul>` : '<p class="empty">指示はありません。</p>';
-    (g.counts || []).forEach(c => { h += countsHtml(c); });
-    return h + `</section>`;
-  }).join('');
+function chip(t, id) {
+  const s = storeState(t, id), note = t.lineNotes && t.lineNotes[id];
+  const label = s === 'posted' ? '（投稿あり・済まだ）' : s === 'check' ? '（未確認）' : note ? `（${note}）` : '';
+  return `<span class="chip ${s}">${esc(nm(id))}${label ? `<small>${esc(label)}</small>` : ''}</span>`;
 }
-
-function countsHtml(c) {
-  const rows = Object.entries(c.byStore || {}).filter(([id]) => mine(id)).sort((a, b) => b[1] - a[1]);
-  const max = Math.max(1, ...rows.map(r => r[1])), u = c.unit || '';
-  let h = `<div style="margin-top:14px;border-top:2px solid #eef1f5;padding-top:12px"><b>${esc(c.title)}</b>`;
-  if (!LIMITED && c.totals) h += `<div class="totals">${c.totals.map(([k, v]) => `<div><div class="k">${esc(k)}</div><div class="v">${Number(v).toLocaleString()}<span style="font-size:13px">${esc(u)}</span></div></div>`).join('')}</div>`;
-  if (rows.length) h += `<div class="sub" style="margin:6px 0">${esc(c.byStoreLabel || '店舗別')}（多い順）</div><ol class="rank">` +
-    rows.map(([id, v], i) => `<li><span class="no">${i + 1}</span><span class="nm">${esc(nm(id))}</span><span class="tr"><i style="width:${Math.round(v / max * 100)}%"></i></span><span class="v">${Number(v).toLocaleString()}</span></li>`).join('') + `</ol>`;
-  return h + (c.memo ? `<div class="sub" style="margin-top:6px">※${esc(c.memo)}</div>` : '') + `</div>`;
+function todoHtml(tasks) {
+  const todo = tasks.filter(t => !isDone(t));
+  if (!todo.length) return '<section class="box"><p class="empty">未完了の指示はありません。全部そろっています。</p></section>';
+  const gs = groupsOf(todo);
+  return `<div class="row" style="margin:0 0 10px"><button type="button" class="btn sub2" id="copyLack">不足をLINE用にコピー</button><span class="sub">グループ名の下に未報告の店を並べた文をコピーします</span></div>` +
+    gs.map(g => { const list = todo.filter(t => t.group === g).sort(byNew); if (!list.length) return '';
+      return `<section class="box"><div class="gh"><h3>${esc(g)}</h3><span class="badge todo">未完了 ${list.length}</span></div>${list.map(t => taskRow(t, true)).join('')}</section>`; }).join('');
 }
-
-// 「完了済み」
-function doneHtml(all) {
-  const done = all.filter(x => !isTodo(x.t));
+function lackText(todo) {
+  return `【不足】${evSel}（${fmt(new Date().toISOString())} 時点）\n` + groupsOf(todo).map(g => { const list = todo.filter(t => t.group === g); if (!list.length) return '';
+    return `\n${g}\n` + list.map(t => `・${t.title}：${leftOf(t).map(nm).join('・')}`).join('\n'); }).join('\n');
+}
+function groupHtml(tasks) {
+  return groupsOf(tasks).map(g => { const list = tasks.filter(t => t.group === g).sort((a, b) => isDone(a) - isDone(b) || byNew(a, b)); if (!list.length) return '';
+    const n = list.filter(t => !isDone(t)).length;
+    return `<section class="box gl"><div class="gh"><h3>${esc(g)}</h3>${n ? `<span class="badge todo">未完了 ${n}</span>` : `<span class="badge ok">全部 済</span>`}</div>` +
+      list.map(t => taskRow(t, true).replace('<div class="it">', `<div class="it"><span class="st ${isDone(t) ? 'ok">済' : 'todo">まだ'}</span>`)).join('') + `</section>`; }).join('');
+}
+function doneHtml(tasks) {
+  const done = tasks.filter(isDone).sort(byNew);
   if (!done.length) return '<section class="box"><p class="empty">完了した指示はまだありません。</p></section>';
-  return `<section class="box"><div class="gh"><h3>完了した指示</h3><span class="badge ok">${done.length} 件</span></div><ul class="done">` +
-    done.map(({ g, t }) => `<li><span class="badge ok">済</span><span class="tt">${esc(t.title)}</span><span class="g">${esc(g)}</span></li>`).join('') +
-    `</ul><div class="sub" style="margin-top:8px">${LIMITED ? '担当店舗がそろって報告済みの指示' : '対象の店がそろって報告済みの指示'}</div></section>`;
+  return `<section class="box"><div class="gh"><h3>完了した指示</h3><span class="badge ok">${done.length} 件</span></div>` +
+    done.map(t => taskRow(t, false).replace('<div class="it">', `<div class="it"><span class="st ok">済</span>`).replace('<span class="tt">', `<span class="tt"><span class="sub">${esc(t.group)}</span>　`)).join('') +
+    `<div class="sub" style="margin-top:8px">対象の店がそろって「済」になった指示です</div></section>`;
+}
+function logHtml(tasks) {   // 記録：日付ごと（指示を出した日）
+  const days = new Map(); tasks.slice().sort(byNew).forEach(t => { const k = dayOf(t.createdAt) || '日付なし'; if (!days.has(k)) days.set(k, []); days.get(k).push(t); });
+  return `<section class="box"><div class="gh"><h3>記録（日付別）</h3><span class="sub">${tasks.length} 件</span></div>` +
+    [...days.entries()].map(([k, list]) => `<div class="daysep">${k === '日付なし' ? k : dayLabel(k)}</div>` +
+      list.map(t => taskRow(t, false).replace('<div class="it">', `<div class="it"><span class="st ${isDone(t) ? 'ok">済' : 'todo">まだ'}</span>`).replace('<span class="tt">', `<span class="tt"><span class="sub">${esc(t.event || '')}・${esc(t.group)}</span><br>`)).join('')).join('') + `</section>` +
+    (ME.issuer ? `<section class="box"><h3>以前のまとめ（報告まとめ）</h3><div class="sub" style="margin-bottom:8px">このアプリを作る前に、LINE の報告を Claude がまとめたものです</div>` +
+      `<div class="row" style="margin:0"><a class="btn sub2" style="text-decoration:none" href="../houkoku/#xmas2026">クリスマス準備の報告（12/21 時点）</a><a class="btn sub2" style="text-decoration:none" href="../houkoku/#koukusai2026">築城 航空祭の記録</a></div></section>` : '');
+}
+
+// ---- 指示の詳細（報告済み・未報告、投稿、数字の集計、投稿する）----
+function renderDetail(t) {
+  const all = targetOf(t), ok = all.filter(id => storeState(t, id) === 'ok');
+  const canPost = ME.owner || ME.issuer ? all : all.filter(id => ME.stores && ME.stores.includes(id));
+  let h = `<button type="button" class="back" id="back">‹ 一覧にもどる</button><section class="box">` +
+    `<div class="sub">${esc(t.event || '')}・${esc(t.group)}</div><h2>${esc(t.title)}</h2>` +
+    `<div class="row" style="margin-top:2px"><span class="kind">報告の形：${esc(KINDS[t.kind] || '')}${t.kind === 'number' && t.unit ? '（' + esc(t.unit) + '）' : ''}</span>` +
+    `<span class="meta">${t.imported ? 'LINE から取り込み ' + fmt(t.createdAt) + ' 時点' : fmt(t.createdAt) + ' 指示' + (t.by ? '（' + esc(t.by) + '）' : '')}</span>${t.due ? `<span class="meta${late(t) ? ' late' : ''}">期限 ${fmt(t.due)}</span>` : ''}</div>` +
+    (t.body ? `<div class="body">${esc(t.body)}</div>` : '') +
+    `<div class="row" style="margin-top:12px"><b>${isDone(t) ? '<span class="badge ok">済' + (ME.stores ? '' : '（全店そろった）') + '</span>' : `<span class="badge todo">未完了</span>`}</b><span class="cnt">報告済み ${ok.length} / ${all.length} 店</span></div>` +
+    `<div class="grid">${all.map(id => { const s = storeState(t, id), lp = postsOf(t, id)[0];
+      return `<div class="${s === 'ok' ? 'ok' : s === 'todo' ? 'todo' : 'posted'}">${esc(nm(id))}<small>${s === 'ok' ? (lp && lp.done ? '済 ' + fmt(lp.at).split(' ')[1] : '済') : s === 'posted' ? '投稿あり' : s === 'check' ? '未確認' : '未報告'}</small></div>`; }).join('')}</div>` +
+    (t.lineMemo ? `<div class="sub" style="margin-top:8px">※${esc(t.lineMemo)}</div>` : '') + `</section>`;
+  if (t.kind === 'number') h += numberHtml(t);
+  if (canPost.length) h += postFormHtml(t, canPost);
+  const ps = postsOf(t);
+  h += `<section class="box"><div class="gh"><h3>報告（${ps.length}件）</h3></div>` + (ps.length ? ps.map(p => postHtml(p)).join('') : `<p class="empty">${t.imported ? 'LINE から取り込んだ指示です（取り込む前の投稿はここにはありません）。' : 'まだ報告はありません。'}</p>`) + `</section>`;
+  if (ME.owner) h += `<div class="row"><button type="button" class="btn red" id="delTask">この指示を消す</button></div>`;
+  $('detail').innerHTML = h;
+  $('back').onclick = () => go(tab);
+  $('detail').querySelectorAll('[data-photo]').forEach(im => im.onclick = () => openPhoto(im.dataset.photo, Number(im.dataset.i)));
+  $('detail').querySelectorAll('[data-delpost]').forEach(b => b.onclick = () => ask('この報告を消しますか？', async () => { await delPost(b.dataset.delpost); }));
+  const dt = $('delTask'); if (dt) dt.onclick = () => ask('この指示と、ついている報告を全部消しますか？元に戻せません。', async () => { await delTask(t); });
+  if (canPost.length) bindPostForm(t);
+  window.scrollTo({ top: 0 });
+}
+function numberHtml(t) {
+  const n = numbersOf(t), rows = Object.entries(n).sort((a, b) => b[1] - a[1]);
+  const sum = rows.reduce((s, r) => s + r[1], 0), max = Math.max(1, ...rows.map(r => r[1])), u = t.unit || '';
+  let h = `<section class="box"><h3>店舗別の集計</h3>`;
+  if (t.lineTotals && !ME.stores) h += `<div class="totals">${t.lineTotals.map(({ k, v }) => `<div><div class="k">${esc(k)}</div><div class="v">${Number(v).toLocaleString()}<span style="font-size:13px">${esc(u)}</span></div></div>`).join('')}</div>`;
+  else h += `<div class="totals"><div><div class="k">合計（${rows.length}店）</div><div class="v">${sum.toLocaleString()}<span style="font-size:13px">${esc(u)}</span></div></div></div>`;
+  h += rows.length ? `<ol class="rank">${rows.map(([id, v], i) => `<li><span class="no">${i + 1}</span><span class="nm">${esc(nm(id))}</span><span class="tr"><i style="width:${Math.round(v / max * 100)}%"></i></span><span class="v">${v.toLocaleString()}</span></li>`).join('')}</ol>` : '<p class="empty">まだ数字の報告はありません。</p>';
+  const miss = targetOf(t).filter(id => n[id] == null);
+  if (rows.length && miss.length) h += `<div class="sub" style="margin-top:6px">数字がまだの店：${miss.map(nm).join('・')}</div>`;
+  return h + `</section>`;
+}
+function postHtml(p) {
+  const canDel = ME.owner;
+  return `<div class="post"><div class="ph"><span class="sn">${esc(nm(p.store))}</span><span class="sub">${esc(p.by || '')}</span><span class="meta">${fmt(p.at)}</span>${p.done ? '<span class="donebadge">済</span>' : ''}` +
+    (canDel ? `<span style="flex:1"></span><button type="button" class="chip" style="cursor:pointer" data-delpost="${esc(p.id)}">消す</button>` : '') + `</div>` +
+    (p.number != null && p.number !== '' ? `<div class="num">${Number(p.number).toLocaleString()}</div>` : '') +
+    (p.text ? `<div class="tx">${esc(p.text)}</div>` : '') +
+    ((p.thumbs || []).length ? `<div class="thumbs">${p.thumbs.map((s, i) => `<img src="${esc(s)}" alt="写真${i + 1}" data-photo="${esc(p.id)}" data-i="${i}">`).join('')}</div>` : '') + `</div>`;
+}
+function postFormHtml(t, stores) {
+  const k = t.kind;
+  return `<section class="box"><h3>報告する</h3><div class="f">` +
+    (stores.length > 1 ? `<div><label class="l" for="pStore">店舗</label><select id="pStore">${stores.map(id => `<option value="${id}">${esc(nm(id))}${storeState(t, id) === 'ok' ? '（済）' : ''}</option>`).join('')}</select></div>` : `<div class="sub">店舗：<b>${esc(nm(stores[0]))}</b>　投稿する人：<b>${esc(ME.name)}</b>（日時は自動で付きます）</div>`) +
+    (k === 'number' ? `<div><label class="l" for="pNum">数字${t.unit ? '（' + esc(t.unit) + '）' : ''}</label><input type="number" id="pNum" inputmode="decimal"></div>` : '') +
+    (k !== 'done' ? `<div><label class="l" for="pPhoto">写真${k === 'photo' ? '（1枚以上）' : '（あれば）'}・4枚まで</label><input type="file" id="pPhoto" accept="image/*" multiple><div class="thumbs" id="pPrev"></div></div>` : '') +
+    `<div><label class="l" for="pText">${k === 'text' ? '内容' : 'コメント（あれば）'}</label><textarea id="pText" placeholder="最後に「済」と書くと完了になります"></textarea></div>` +
+    (k === 'done' ? '' : `<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="pDone" checked style="width:22px;height:22px"> これで完了（済）にする</label>`) +
+    `<div class="row" style="margin:0"><button type="button" class="btn" id="pSend">${k === 'done' ? '「済」を報告する' : '報告する'}</button></div><div class="msg" id="pMsg"></div></div></section>`;
+}
+let pending = [];
+function bindPostForm(t) {
+  pending = [];
+  const ph = $('pPhoto');
+  if (ph) ph.onchange = async () => {
+    const files = [...ph.files].slice(0, 4); $('pMsg').textContent = files.length ? '写真を小さくしています…' : '';
+    pending = [];
+    for (const f of files) { try { pending.push({ thumb: await shrink(f, 360, 0.7, 40000), big: await shrink(f, 1400, 0.72, 200000) }); } catch (e) {} }
+    $('pPrev').innerHTML = pending.map(p => `<img src="${p.thumb}" alt="">`).join(''); $('pMsg').textContent = ph.files.length > 4 ? '写真は4枚までです（5枚目からは入れません）' : '';
+  };
+  const tx = $('pText'), dn = $('pDone');
+  if (tx && dn) tx.oninput = () => { if (/済[。．.!！\s]*$/.test(tx.value.trim())) dn.checked = true; };
+  $('pSend').onclick = async () => {
+    const store = $('pStore') ? $('pStore').value : targetOf(t).find(id => ME.owner || ME.issuer || (ME.stores || []).includes(id));
+    const text = (tx.value || '').trim(), num = $('pNum') ? $('pNum').value.trim() : '';
+    const k = t.kind, m = $('pMsg');
+    if (k === 'number' && num === '') { m.textContent = '数字を入れてください'; return; }
+    if (k === 'photo' && !pending.length) { m.textContent = '写真を1枚以上えらんでください'; return; }
+    if (k === 'text' && !text) { m.textContent = '内容を書いてください'; return; }
+    const done = k === 'done' ? true : (dn.checked || /済[。．.!！\s]*$/.test(text));
+    $('pSend').disabled = true; m.textContent = '送っています…';
+    try {
+      const post = { task: t.id, event: t.event || '', store, by: ME.name, at: new Date().toISOString(), text, number: num === '' ? null : Number(num), thumbs: pending.map(p => p.thumb), photoCount: pending.length, done };
+      const ref = await addDoc(collection(db, 'reportPosts'), post);
+      if (pending.length) await setDoc(doc(db, 'reportPhotos', ref.id), { post: ref.id, photos: pending.map(p => p.big) });
+      POSTS.push({ id: ref.id, ...post }); toast(done ? '報告しました（済）' : '報告しました'); renderDetail(t);
+    } catch (e) { m.textContent = '送れませんでした。もう一度ためしてください'; $('pSend').disabled = false; }
+  };
+}
+// 写真を小さくする（長い辺 max、だいたい bytes 以下の JPEG に）
+function shrink(file, max, q, bytes) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { let w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, max / Math.max(w, h)); let out = '';
+      for (let i = 0; i < 6; i++) { const c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL('image/jpeg', q); if (out.length * 0.75 <= bytes) break; s *= 0.8; q = Math.max(0.5, q - 0.05); }
+      URL.revokeObjectURL(url); res(out); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
+    img.src = url;
+  });
+}
+async function openPhoto(postId, i) {
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.innerHTML = '<button type="button" class="x" aria-label="閉じる">×</button><span style="color:#fff">読み込み中…</span>';
+  ov.onclick = e => { if (e.target === ov || e.target.className === 'x') ov.remove(); }; document.body.appendChild(ov);
+  try { const s = await getDoc(doc(db, 'reportPhotos', postId)); const src = s.exists() ? s.data().photos[i] : (POSTS.find(p => p.id === postId) || {}).thumbs[i];
+    ov.querySelector('span').outerHTML = `<img src="${esc(src)}" alt="">`; } catch (e) { ov.querySelector('span').textContent = '読み込めませんでした'; }
+}
+async function delPost(id) {
+  try { await deleteDoc(doc(db, 'reportPosts', id)); try { await deleteDoc(doc(db, 'reportPhotos', id)); } catch (e) {} POSTS = POSTS.filter(p => p.id !== id); toast('消しました'); route(); }
+  catch (e) { toast('消せませんでした'); }
+}
+async function delTask(t) {
+  try { for (const p of postsOf(t)) { await deleteDoc(doc(db, 'reportPosts', p.id)); try { await deleteDoc(doc(db, 'reportPhotos', p.id)); } catch (e) {} }
+    await deleteDoc(doc(db, 'reportTasks', t.id)); TASKS = TASKS.filter(x => x.id !== t.id); POSTS = POSTS.filter(p => p.task !== t.id); toast('消しました'); go(tab); }
+  catch (e) { toast('消せませんでした'); }
+}
+
+// ---- 指示を出す ----
+function renderForm() {
+  const evList = events(), gs = groupsOf(TASKS);
+  $('form').innerHTML = `<button type="button" class="back" id="fBack">‹ 一覧にもどる</button><section class="box"><h2>指示を出す</h2><div class="f">` +
+    `<div><label class="l" for="fEvent">イベント</label><input type="text" id="fEvent" list="evlist" value="${esc(evSel || evList[0] || '')}" placeholder="例：クリスマス2026"><datalist id="evlist">${evList.map(e => `<option value="${esc(e)}">`).join('')}</datalist></div>` +
+    `<div><label class="l" for="fGroup">グループ</label><select id="fGroup">${gs.map(g => `<option>${esc(g)}</option>`).join('')}<option value="__new">（新しいグループ）</option></select><input type="text" id="fGroupNew" placeholder="グループ名" hidden style="margin-top:6px"></div>` +
+    `<div><label class="l" for="fTitle">タイトル</label><input type="text" id="fTitle" placeholder="例：売り場在庫写メ"></div>` +
+    `<div><label class="l" for="fBody">内容</label><textarea id="fBody" placeholder="指示の内容"></textarea></div>` +
+    `<div><label class="l" for="fDue">期限（あれば）</label><input type="datetime-local" id="fDue"></div>` +
+    `<div><span class="l" style="font-weight:700;font-size:14px">対象店舗</span><div class="opts" style="margin-top:4px">` +
+      `<label><input type="radio" name="fTarget" value="exceptTsuki" checked> 築城を除く</label><label><input type="radio" name="fTarget" value="all"> 全店</label><label><input type="radio" name="fTarget" value="pick"> 店舗を選ぶ</label></div>` +
+      `<div class="stpick" id="fStores" hidden>${STORES.map(([id, n]) => `<label><input type="checkbox" value="${id}"> ${esc(n)}</label>`).join('')}</div></div>` +
+    `<div><span class="l" style="font-weight:700;font-size:14px">報告の形</span><div class="opts" style="margin-top:4px">${Object.entries(KINDS).map(([k, n], i) => `<label><input type="radio" name="fKind" value="${k}"${i === 0 ? ' checked' : ''}> ${esc(n)}</label>`).join('')}</div>` +
+      `<input type="text" id="fUnit" placeholder="数字の単位（例：個）" hidden style="margin-top:6px"></div>` +
+    `<div class="row" style="margin:0"><button type="button" class="btn" id="fSave">この指示を出す</button></div><div class="msg" id="fMsg"></div></div></section>`;
+  $('fBack').onclick = () => go(tab);
+  $('fGroup').onchange = () => { $('fGroupNew').hidden = $('fGroup').value !== '__new'; };
+  document.querySelectorAll('[name=fTarget]').forEach(r => r.onchange = () => { $('fStores').hidden = document.querySelector('[name=fTarget]:checked').value !== 'pick'; });
+  document.querySelectorAll('[name=fKind]').forEach(r => r.onchange = () => { $('fUnit').hidden = document.querySelector('[name=fKind]:checked').value !== 'number'; });
+  $('fSave').onclick = async () => {
+    const m = $('fMsg'), title = $('fTitle').value.trim(), event = $('fEvent').value.trim();
+    const group = $('fGroup').value === '__new' ? $('fGroupNew').value.trim() : $('fGroup').value;
+    const mode = document.querySelector('[name=fTarget]:checked').value, kind = document.querySelector('[name=fKind]:checked').value;
+    const stores = mode === 'all' ? STORES.map(s => s[0]) : mode === 'exceptTsuki' ? STORES.map(s => s[0]).filter(id => id !== 'koku-jietai-tsuki') : [...document.querySelectorAll('#fStores input:checked')].map(i => i.value);
+    if (!event) { m.textContent = 'イベントを入れてください'; return; }
+    if (!group) { m.textContent = 'グループを入れてください'; return; }
+    if (!title) { m.textContent = 'タイトルを入れてください'; return; }
+    if (!stores.length) { m.textContent = '対象の店舗をえらんでください'; return; }
+    $('fSave').disabled = true; m.textContent = '保存しています…';
+    const t = { event, group, title, body: $('fBody').value.trim(), due: $('fDue').value || '', targetMode: mode, stores, kind, unit: kind === 'number' ? $('fUnit').value.trim() : '', createdAt: new Date().toISOString(), by: ME.name };
+    try { const ref = await addDoc(collection(db, 'reportTasks'), t); TASKS.push({ id: ref.id, ...t }); evSel = event; toast('指示を出しました'); go('t/' + ref.id); }
+    catch (e) { m.textContent = '保存できませんでした'; $('fSave').disabled = false; }
+  };
+}
+
+// ---- 小物 ----
+function toast(s) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = s; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+async function copyText(s) { try { await navigator.clipboard.writeText(s); toast('コピーしました。LINE に貼り付けられます'); } catch (e) { prompt('コピーしてください', s); } }
+function ask(q, yes) {
+  const d = document.createElement('div'); d.className = 'dlg';
+  d.innerHTML = `<div class="in"><p style="margin:0 0 14px">${esc(q)}</p><div class="row"><button type="button" class="btn red" data-y>消す</button><button type="button" class="btn sub2" data-n>やめる</button></div></div>`;
+  d.onclick = e => { if (e.target === d || e.target.hasAttribute('data-n')) d.remove(); if (e.target.hasAttribute('data-y')) { d.remove(); yes(); } };
+  document.body.appendChild(d);
 }
 </script>
 <!-- ログイン端末の記録（総合管理画面の権限の設定で見る） -->
