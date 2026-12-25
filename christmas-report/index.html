@@ -444,7 +444,7 @@ function renderForm() {
   $('form').innerHTML = `<button type="button" class="back" id="fBack">‹ 一覧にもどる</button><section class="box"><h2>指示を出す</h2><div class="f">` +
     `<div><label class="l" for="fEvent">イベント</label><input type="text" id="fEvent" list="evlist" value="${esc(evSel || evList[0] || '')}" placeholder="例：クリスマス2026"><datalist id="evlist">${evList.map(e => `<option value="${esc(e)}">`).join('')}</datalist></div>` +
     `<div><label class="l" for="fGroup">グループ</label><select id="fGroup">${gs.map(g => `<option>${esc(g)}</option>`).join('')}<option value="__new">（新しいグループ）</option></select><input type="text" id="fGroupNew" placeholder="グループ名" hidden style="margin-top:6px"></div>` +
-    `<div><label class="l" for="fTitle">タイトル</label><input type="text" id="fTitle" placeholder="例：売り場在庫写メ"></div>` +
+    `<div><label class="l" for="fTitle">タイトル</label><input type="text" id="fTitle" placeholder="例：売り場の写真"></div>` +
     `<div><label class="l" for="fBody">内容</label><textarea id="fBody" placeholder="指示の内容"></textarea></div>` +
     `<div><label class="l" for="fDue">期限（あれば）</label><input type="datetime-local" id="fDue"></div>` +
     `<div><span class="l" style="font-weight:700;font-size:14px">対象店舗</span><div class="opts" style="margin-top:4px">` +
